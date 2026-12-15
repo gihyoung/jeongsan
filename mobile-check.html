@@ -14,15 +14,17 @@
 </style>
 </head>
 <body>
-  <div class="col"><b id="l1"></b><iframe id="f1" class="p390" src="index.html"></iframe></div>
-  <div class="col"><b id="l2"></b><iframe id="f2" class="p768" src="index.html"></iframe></div>
+  <div class="col"><b id="l1"></b><iframe id="f1" class="p390"></iframe></div>
+  <div class="col"><b id="l2"></b><iframe id="f2" class="p768"></iframe></div>
 <script>
   const p = new URLSearchParams(location.search);
   const tab = p.get('tab') || 'entry';
   const sc = +(p.get('scroll') || 0);
+  const bust = '?r=' + Date.now();
   document.getElementById('l1').textContent = '390 × 844 · ' + tab + ' · scroll ' + sc;
   document.getElementById('l2').textContent = '768 × 844 · ' + tab + ' · scroll ' + sc;
   for (const f of document.querySelectorAll('iframe')) {
+    f.src = 'index.html' + bust;
     f.addEventListener('load', () => {
       try {
         const d = f.contentDocument, w = f.contentWindow;
