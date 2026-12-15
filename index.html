@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d2330">
 <title>직영점 월별 정산</title>
 <style>
   :root {
@@ -143,9 +144,55 @@
   #sList .amt { font-weight: 700; font-variant-numeric: tabular-nums; }
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1d2330; color: #fff; padding: 11px 18px;
            border-radius: 22px; font-size: 14px; z-index: 30; max-width: 90%; }
-  @media (max-width: 900px) { .entry, .ivgrid { grid-template-columns: 1fr; } .groups, .wide .rows { grid-template-columns: 1fr; } }
+  /* 표를 옆으로 밀어 볼 때 첫 열(매장·월 이름)은 고정 */
+  .scroll table.grid td:first-child, .scroll table.grid th:first-child { position: sticky; left: 0; z-index: 1; }
+  .scroll table.grid td:first-child { background: #fff; }
+  .scroll table.grid tr.total td:first-child { background: #fafbfc; }
+  .scroll table.grid tr.subtotal td:first-child { background: #f3f6fb; }
+  .mini { display: none; }
+  @media (max-width: 900px) {
+    .entry, .ivgrid { grid-template-columns: 1fr; } .groups, .wide .rows { grid-template-columns: 1fr; }
+    .summary { position: static; }
+    /* 입력 중에도 매출·영업이익이 보이도록 화면 아래에 고정 */
+    #tab-entry.on .mini { display: flex; justify-content: space-between; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      background: #1d2330; color: #cfd5e0; font-size: 13px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    .mini b { color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; margin-left: 4px; }
+    .mini b.neg { color: #ff9a9a; }
+    main { padding-bottom: 90px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    select, input[type=month], input[type=date], input[type=text], input[type=password], textarea { font-size: 16px; }  /* 16px 미만이면 아이폰이 화면을 확대함 */
+    header.top { padding: 0 12px; gap: 0 12px; }
+    header.top h1 { font-size: 16px; padding: 12px 0 4px; }
+    header.top .right { padding-top: 8px; }
+    #saveState { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 6px; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    nav button { padding: 10px 10px 9px; white-space: nowrap; flex: none; }
+    main { padding: 12px 12px 90px; }
+    .card { padding: 14px; }
+    .bar { gap: 8px; }
+    .bar .sp { display: none; }
+    .bar > button.btn { flex: 1 1 auto; padding: 10px 12px; }
+    .bar > select, .bar > input[type=month] { flex: 1 1 120px; min-width: 0; }
+    .bar > .hint { flex-basis: 100%; }
+    .row input { width: 46%; padding: 9px 10px; }
+    table.grid th, table.grid td { padding: 8px 9px; font-size: 13px; }
+    .chart { gap: 3px; height: 160px; padding: 6px 0 0; }
+    .chart .lbl { font-size: 10px; }
+    .stores li { padding: 12px 0; }
+    .stores li select, .stores input.name { flex: 1 1 40%; width: auto; min-width: 0; }
+    .stores input.link { flex-basis: 100%; }
+    .stores li button { flex: 1; padding: 9px 6px; }
+    #tab-settings .bar > input, #tab-settings .bar > select { flex: 1 1 100%; width: auto !important; }
+    .overlay { padding: 0; }
+    .modal { width: 100%; height: 100%; border-radius: 0; padding: 14px 12px; }
+    .modal .bar > label { flex-basis: 100%; }
+    .ivimg { min-height: 180px; }
+  }
   @media print {
-    header.top, .bar button, .bar label.btn, .noprint, .overlay { display: none !important; }
+    header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini { display: none !important; }
     body { background: #fff; } main { padding: 0; max-width: none; }
     .card { break-inside: avoid; border-color: #999; }
     .print-title { display: block; font-size: 20px; font-weight: 700; margin: 0 0 12px; }
@@ -212,6 +259,7 @@
       <div class="delta" id="eDelta"></div>
     </div>
   </div>
+  <div class="mini" id="eMini"></div>
 </section>
 
 <section id="tab-inv">
@@ -588,6 +636,8 @@ function renderSummary() {
     row('mid', '총매출', c.sales) + row('sub', '매출원가', c.cogs, 1) + row('mid', '매출총이익', c.gross, 1) +
     row('sub', '인건비', c.labor, 1) + row('sub', '고정비', c.fixed, 1) + row('sub', '변동비·기타', c.variable, 1) +
     `<tr class="strong"><td>영업이익</td><td class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}</td><td>${pct(c.op, c.sales)}</td></tr>`;
+  $('eMini').innerHTML = `<span>매출<b>${fmt(c.sales)}</b></span>` +
+    `<span>영업이익<b class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}</b> (${pct(c.op, c.sales)})</span>`;
   const d = (name, now, was) => {
     if (!was) return '';
     const diff = now - was, r = (diff / Math.abs(was) * 100).toFixed(1);
