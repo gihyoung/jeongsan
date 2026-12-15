@@ -48,7 +48,7 @@
   .toolbar { gap: 10px 14px; }
   .toolbar .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
   .toolbar .seg.acts { margin-left: auto; justify-content: flex-end; }
-  .toolbar .btn { font-size: 13.5px; padding: 8px 12px; }
+  .toolbar .btn { font-size: 13.5px; padding: 8px 12px; white-space: nowrap; }
   .segbtns { display: inline-flex; }
   .segbtns .btn { border-radius: 0; padding-left: 10px; padding-right: 10px; }
   .segbtns .btn:first-child { border-radius: 9px 0 0 9px; }
@@ -240,6 +240,11 @@
     .entry, .ivgrid { grid-template-columns: 1fr; } .groups, .wide .rows { grid-template-columns: 1fr; }
     .summary { position: static; }
     .toolbar .seg.acts { margin-left: 0; justify-content: flex-start; }
+    header.top .wrap { padding: 0 16px; }
+    #saveState { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 8px; scrollbar-width: none; }
+    nav::-webkit-scrollbar { display: none; }
+    nav button { padding: 11px 11px 10px; white-space: nowrap; flex: none; }
     /* 입력 중에도 매출·영업이익이 보이도록 화면 아래에 고정 */
     #tab-entry.on .mini { display: flex; justify-content: space-between; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
       background: #3a1a12; color: #f3ddd3; font-size: 13px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
@@ -269,9 +274,9 @@
     .toolbar .seg > select, .toolbar .seg > input[type=month] { flex: 1 1 110px; min-width: 0; }
     .segbtns { flex: 1 1 100%; }
     .segbtns .btn { flex: 1; padding: 10px 12px; }
-    .toolbar .seg.acts > button.btn { flex: 1 1 40%; padding: 10px 12px; }
+    .toolbar .seg.acts > button.btn { flex: 1 1 45%; padding: 10px 12px; }
     .toolbar .seg.acts > button.btn.primary { flex-basis: 100%; }
-    .toolbar .seg.acts > button.btn.quiet { flex-basis: 100%; }
+    .toolbar .seg.acts > #eCopy { flex-basis: 100%; }
     .row input { width: 46%; padding: 9px 10px; }
     .sum-row.strong { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
     table.grid th, table.grid td { padding: 9px; font-size: 13px; }
