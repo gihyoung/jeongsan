@@ -160,6 +160,10 @@
   #staff .shoot { display: block; text-align: center; padding: 22px; font-size: 19px; font-weight: 700; border-radius: 12px; }
   #staff .pick { display: block; text-align: center; padding: 12px; margin-top: 8px; color: var(--accent); cursor: pointer; }
   #staff .field input, #staff .field select { padding: 12px; font-size: 17px; }
+  /* 아이폰은 날짜 칸을 제멋대로 넓히고 가운데 정렬하므로, 다른 칸과 같은 폭·왼쪽 정렬로 맞춘다 */
+  input[type=date], input[type=month] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input::-webkit-date-and-time-value { text-align: left; }
+  #staff .field input[type=date] { display: block; width: 100%; min-height: 49px; }
   #staff .preview { width: 100%; border-radius: 8px; margin-bottom: 12px; max-height: 320px; object-fit: contain; background: #eceaf2; }
   #staff .actions { display: flex; gap: 10px; }
   #staff .actions button { flex: 1; padding: 14px; font-size: 17px; }
