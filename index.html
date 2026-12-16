@@ -163,7 +163,14 @@
   /* 아이폰은 날짜 칸을 제멋대로 넓히고 가운데 정렬하므로, 다른 칸과 같은 폭·왼쪽 정렬로 맞춘다 */
   input[type=date], input[type=month] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
   input::-webkit-date-and-time-value { text-align: left; }
-  #staff .field input[type=date] { display: block; width: 100%; min-height: 49px; }
+  /* 직원 화면 날짜 칸: 보이는 상자는 우리가 그리고, 실제 날짜 입력은 투명하게 그 위에 덮는다.
+     아이폰이 날짜 입력의 폭을 멋대로 키워도 상자 밖으로는 나오지 못한다. */
+  .datebox { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 6px;
+             padding: 12px; font-size: 17px; min-height: 49px; display: flex; align-items: center; justify-content: space-between; }
+  .datebox::after { content: "📅"; font-size: 18px; }
+  .datebox:focus-within { outline: 2px solid var(--accent); outline-offset: -1px; }
+  #staff .datebox input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+  .ver { text-align: center; color: var(--sub); font-size: 11px; margin-top: 18px; opacity: .7; }
   #staff .preview { width: 100%; border-radius: 8px; margin-bottom: 12px; max-height: 320px; object-fit: contain; background: #eceaf2; }
   #staff .actions { display: flex; gap: 10px; }
   #staff .actions button { flex: 1; padding: 14px; font-size: 17px; }
@@ -432,6 +439,7 @@
     <button class="tile" data-v="sales"><i>💰</i><span><b>매출 입력</b><small id="tSales"></small></span><em>›</em></button>
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
+    <div class="ver">화면 버전 12.16-3</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -443,7 +451,7 @@
       <div class="notice" id="sNote" hidden></div>
       <div id="sForm" hidden>
         <div class="field"><label>거래처</label><input type="text" id="sfSupplier" placeholder="납품한 업체 이름"></div>
-        <div class="field"><label>거래일</label><input type="date" id="sfDate"></div>
+        <div class="field"><label>거래일</label><div class="datebox"><span id="sfDateTxt"></span><input type="date" id="sfDate"></div></div>
         <div class="field"><label>합계 금액 (원)</label><input type="text" inputmode="numeric" id="sfTotal" placeholder="0"></div>
         <div class="field"><label>분류</label><select id="sfCat"></select></div>
         <div class="actions">
@@ -457,7 +465,7 @@
    </div>
    <div id="vSales" class="sview" hidden>
     <div class="card" id="dCard">
-      <div class="field"><label>날짜</label><input type="date" id="dDay"></div>
+      <div class="field"><label>날짜</label><div class="datebox"><span id="dDayTxt"></span><input type="date" id="dDay"></div></div>
       <div class="field"><label>카드 매출 (원)</label><input type="text" inputmode="numeric" id="dCardAmt" placeholder="0"></div>
       <div class="field"><label>현금 매출 (원)</label><input type="text" inputmode="numeric" id="dCashAmt" placeholder="0"></div>
       <div class="field"><label>배달 매출 (원)</label><input type="text" inputmode="numeric" id="dDeliAmt" placeholder="0"></div>
@@ -1519,7 +1527,7 @@ async function compress(file) {
 }
 function staffForm(v, note) {
   sCur = v;
-  $('sfSupplier').value = v.supplier || ''; $('sfDate').value = v.inv_date || sToday;
+  $('sfSupplier').value = v.supplier || ''; $('sfDate').value = v.inv_date || sToday; syncDates();
   $('sfTotal').value = v.total ? fmt(v.total) : '';
   $('sfCat').value = STAFF_CATS.includes(v.category) ? v.category : 'misc';
   $('sNote').hidden = !note; $('sNote').textContent = note || '';
@@ -1572,6 +1580,15 @@ $('sList').addEventListener('click', async e => {
   if (v.has_image) try { const { url } = await api('staffImage', { id: v.id }); if (sCur?.id === v.id) $('sPreview').src = url; } catch (err) {}
 });
 
+/* 날짜 상자에 보이는 글자를 실제 날짜 입력 값과 맞춘다 */
+function syncDates() {
+  for (const id of ['dDay', 'sfDate']) {
+    const v = $(id).value, [y, m, d] = v.split('-').map(Number);
+    $(id + 'Txt').textContent = v ? `${y}년 ${m}월 ${d}일 (${'일월화수목금토'[new Date(y, m - 1, d).getDay()]})` : '날짜를 골라 주세요';
+  }
+}
+['dDay', 'sfDate'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, syncDates)));
+
 /* ---------- 직원 화면 이동: 처음 화면(큰 메뉴) ↔ 각 기능 ---------- */
 const SVIEWS = { home: ['vHome', '무엇을 하시겠어요?'], inv: ['vInv', '거래명세서 올리기'], sales: ['vSales', '매출 입력'], pay: ['vPay', '매입처 결제 요청'] };
 function showView(v) {
@@ -1611,6 +1628,7 @@ function setSales(d) {
 }
 async function loadSales() { try { setSales(await api('staffSales', {}, API_SALES)); } catch (e) { renderSales(); } }
 function fillSalesForm() {
+  syncDates();
   const r = dRows.find(x => x.day === $('dDay').value);
   ['card', 'cash', 'delivery'].forEach((k, i) => dAmts[i].value = r && r[k] ? fmt(r[k]) : '');
   $('dSave').textContent = r ? '매출 고치기' : '매출 저장';
