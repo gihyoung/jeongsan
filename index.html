@@ -4,28 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#c8321c">
+<meta name="theme-color" content="#06004c">
 <link rel="icon" type="image/png" href="icon-jogae.png" id="icoFav">
 <link rel="apple-touch-icon" href="icon-jogae.png" id="icoApple">
 <meta name="apple-mobile-web-app-title" content="택이네 정산" id="icoTitle">
 <title>직영점 월별 정산</title>
 <style>
   :root {
-    --bg: #faf6f2; --card: #fff; --line: #eadfd6; --text: #2b1d18; --sub: #7d6b62;
-    --accent: #d1341b; --accent-weak: #fdece6; --good: #0a7f4f; --bad: #c62828; --warn: #b26a00;
+    --bg: #f6f5f9; --card: #fff; --line: #e3e0ea; --text: #1c1a26; --sub: #6b6880;
+    --accent: #241f8f; --accent-weak: #ecebfa; --good: #0a7f4f; --bad: #c62828; --warn: #b26a00;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  .htitle { font-size: 16px; margin: 6px 0 10px; }
+  .htitle small { font-weight: 400; font-size: 12px; color: var(--sub); margin-left: 8px; }
+  #hTodo { margin-bottom: 26px; }
+  .todo, .hstore { font: inherit; color: var(--text); text-align: left; background: var(--card); border: 1px solid var(--line);
+                   border-radius: 12px; box-shadow: 0 1px 3px rgba(20,15,60,.05); }
+  .todo { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
+          border-left: 5px solid var(--warn); }
+  .todo.none { border-left-color: var(--good); cursor: default; }
+  .todo i { font-style: normal; font-size: 24px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: var(--bg); border-radius: 12px; }
+  .todo span { flex: 1; min-width: 0; } .todo b { display: block; font-size: 16px; }
+  .todo small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
+  .todo em { font-style: normal; font-size: 24px; color: var(--sub); }
+  button.todo:hover, button.hstore:hover { border-color: var(--accent); }
+  .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .hstore { display: block; padding: 16px 18px; cursor: pointer; }
+  .hstore.sum { background: var(--accent-weak); cursor: default; }
+  .hstore > b { display: block; font-size: 16px; margin-bottom: 10px; }
+  .hnum { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; }
+  .hnum span { color: var(--sub); } .hnum strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .hnum strong small { font-size: 12px; font-weight: 400; color: var(--sub); }
+  .hstore > small { display: block; color: var(--sub); font-size: 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
   body { margin: 0; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
          background: var(--bg); color: var(--text); font-size: 14px; }
-  header.top { background: #c8321c; color: #fff; padding: 0 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  header.top { background: #06004c; color: #fff; padding: 0 24px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
   header.top h1 { font-size: 17px; margin: 0; padding: 16px 0; font-weight: 700; white-space: nowrap; }
   nav { display: flex; gap: 4px; flex-wrap: wrap; }
   nav button { background: none; border: 0; color: rgba(255,255,255,.78); font: inherit; font-size: 14px; padding: 18px 12px;
                cursor: pointer; border-bottom: 3px solid transparent; }
   nav button:hover { color: #fff; }
   nav button.on { color: #fff; border-bottom-color: #ffd166; font-weight: 700; }
-  nav .badge { background: #fff; color: #c8321c; font-weight: 700; border-radius: 10px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+  nav .badge { background: #fff; color: #06004c; font-weight: 700; border-radius: 10px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
   header.top .right { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 12px; color: rgba(255,255,255,.78); }
   header.top .right button { background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
   #saveState.err { color: #ffe08a; }
@@ -40,10 +61,10 @@
   select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   button.btn, label.btn { font: inherit; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
                color: var(--text); cursor: pointer; display: inline-block; }
-  button.btn:hover { background: #f7efe8; }
+  button.btn:hover { background: #efedf6; }
   button.btn:disabled { opacity: .5; cursor: default; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.btn.primary:hover { background: #b52c16; }
+  button.btn.primary:hover { background: #16127a; }
   button.btn.danger { color: var(--bad); }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 3px rgba(70,30,10,.05); padding: 16px 18px; margin-bottom: 14px; }
   .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; }
@@ -53,7 +74,7 @@
   .groups .card { margin: 0; }
   .groups .card.wide { grid-column: 1 / -1; }
   .row { display: flex; align-items: center; gap: 10px; padding: 4px 0; flex-wrap: wrap; }
-  .row label { flex: 1; color: #4a3a33; }
+  .row label { flex: 1; color: #3a3752; }
   .row input { width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
   .row small { flex-basis: 100%; text-align: right; color: var(--good); font-size: 12px; margin-top: -2px; }
   .row small:empty { display: none; }
@@ -65,24 +86,24 @@
   textarea { width: 100%; min-height: 60px; resize: vertical; }
   .summary { position: sticky; top: 16px; }
   .summary table { width: 100%; border-collapse: collapse; }
-  .summary td { padding: 7px 0; border-bottom: 1px solid #f1e8e1; font-variant-numeric: tabular-nums; }
+  .summary td { padding: 7px 0; border-bottom: 1px solid #eceaf2; font-variant-numeric: tabular-nums; }
   .summary td:nth-child(2) { text-align: right; font-weight: 600; }
   .summary td:nth-child(3) { text-align: right; width: 62px; color: var(--sub); font-size: 12px; }
   .summary tr.strong td { font-weight: 700; border-top: 2px solid var(--text); border-bottom: 0; font-size: 15px; padding-top: 10px; }
   .summary tr.sub td:first-child { padding-left: 12px; color: var(--sub); }
-  .summary tr.mid td { background: #fbf7f3; font-weight: 700; }
+  .summary tr.mid td { background: #f8f7fb; font-weight: 700; }
   .delta { font-size: 12px; color: var(--sub); margin-top: 10px; line-height: 1.7; }
   .pos { color: var(--good); } .neg { color: var(--bad); }
   table.grid { width: 100%; border-collapse: collapse; background: #fff; }
   table.grid th, table.grid td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: right;
                                  font-variant-numeric: tabular-nums; white-space: nowrap; }
-  table.grid th { background: #f7efe8; font-size: 13px; color: #4a3a33; }
+  table.grid th { background: #efedf6; font-size: 13px; color: #3a3752; }
   table.grid th:first-child, table.grid td:first-child, table.grid .l { text-align: left; }
-  table.grid tr.total td { font-weight: 700; background: #fbf7f3; border-top: 2px solid var(--text); }
-  table.grid tr.subtotal td { font-weight: 700; background: #fdf1e8; }
+  table.grid tr.total td { font-weight: 700; background: #f8f7fb; border-top: 2px solid var(--text); }
+  table.grid tr.subtotal td { font-weight: 700; background: #efedf6; }
   table.grid td.empty { color: #b0b6c2; text-align: center; }
   table.grid tr.click { cursor: pointer; }
-  table.grid tr.click:hover td { background: #fff5ee; }
+  table.grid tr.click:hover td { background: #f4f3fa; }
   .tag { display: inline-block; font-size: 12px; border-radius: 4px; padding: 1px 7px; }
   .tag.pend { background: #fff1d6; color: var(--warn); } .tag.done { background: #e2f5ec; color: var(--good); }
   .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -90,12 +111,12 @@
   .chart .m { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
   .chart .bars { flex: 1; display: flex; align-items: flex-end; gap: 3px; width: 100%; justify-content: center; }
   .chart .b { width: 38%; max-width: 26px; border-radius: 3px 3px 0 0; min-height: 1px; }
-  .chart .b.s { background: #f6b48e; } .chart .b.p { background: var(--good); } .chart .b.l { background: var(--bad); }
+  .chart .b.s { background: #b9b5ec; } .chart .b.p { background: var(--good); } .chart .b.l { background: var(--bad); }
   .chart .lbl { font-size: 12px; color: var(--sub); padding: 6px 0 2px; }
   .legend { display: flex; gap: 16px; font-size: 12px; color: var(--sub); margin-top: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
   .stores { list-style: none; padding: 0; margin: 0 0 12px; }
-  .stores li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1e8e1; flex-wrap: wrap; }
+  .stores li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eceaf2; flex-wrap: wrap; }
   .stores input.name { width: 150px; }
   .stores input.link { flex: 1; min-width: 220px; color: var(--sub); font-size: 12px; }
   .hint { color: var(--sub); font-size: 13px; line-height: 1.7; }
@@ -112,7 +133,7 @@
   .modal tr.un td { background: #fff8e6; }
   .modal .bar label { color: var(--text); }
   .ivgrid { display: grid; grid-template-columns: 1fr 320px; gap: 18px; overflow: auto; margin: 10px 0; }
-  .ivimg { background: #f1e8e1; border-radius: 8px; min-height: 300px; display: flex; align-items: center; justify-content: center; color: var(--sub); overflow: auto; }
+  .ivimg { background: #eceaf2; border-radius: 8px; min-height: 300px; display: flex; align-items: center; justify-content: center; color: var(--sub); overflow: auto; }
   .ivimg img { max-width: 100%; display: block; }
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
@@ -132,14 +153,14 @@
   .err { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
   /* 직원용 화면 */
   #staff { max-width: 520px; margin: 0 auto; padding: 0 0 60px; font-size: 16px; }
-  #staff .s-head { background: #c8321c; color: #fff; padding: 16px 18px; }
+  #staff .s-head { background: #06004c; color: #fff; padding: 16px 18px; }
   #staff .s-head b { display: block; font-size: 18px; }
   #staff .s-head span { font-size: 13px; color: rgba(255,255,255,.78); }
   #staff .s-body { padding: 16px; }
   #staff .shoot { display: block; text-align: center; padding: 22px; font-size: 19px; font-weight: 700; border-radius: 12px; }
   #staff .pick { display: block; text-align: center; padding: 12px; margin-top: 8px; color: var(--accent); cursor: pointer; }
   #staff .field input, #staff .field select { padding: 12px; font-size: 17px; }
-  #staff .preview { width: 100%; border-radius: 8px; margin-bottom: 12px; max-height: 320px; object-fit: contain; background: #f1e8e1; }
+  #staff .preview { width: 100%; border-radius: 8px; margin-bottom: 12px; max-height: 320px; object-fit: contain; background: #eceaf2; }
   #staff .actions { display: flex; gap: 10px; }
   #staff .actions button { flex: 1; padding: 14px; font-size: 17px; }
   #staff h3 { font-size: 15px; margin: 26px 0 8px; }
@@ -149,7 +170,7 @@
   .tile { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; color: var(--text);
           border: 1px solid var(--line); border-radius: 14px; padding: 20px 16px; margin-bottom: 12px; font: inherit; cursor: pointer;
           box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-  .tile:active { background: #f6f1ec; }
+  .tile:active { background: #efedf5; }
   .tile i { font-style: normal; font-size: 30px; width: 54px; height: 54px; flex: none; display: grid; place-items: center;
             background: var(--bg); border-radius: 14px; }
   .tile span { flex: 1; min-width: 0; }
@@ -173,23 +194,23 @@
   .acct { display: grid; grid-template-columns: 110px 1fr 110px; gap: 8px; }
   .acct input { width: 100%; min-width: 0; }
   .pvlist { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; }
-  .pvlist div { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #f1e8e1; font-variant-numeric: tabular-nums; }
+  .pvlist div { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #eceaf2; font-variant-numeric: tabular-nums; }
   .pvlist div:last-child { border-bottom: 0; }
   .pvbig { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 14px; }
-  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #3a1a12; color: #fff; padding: 11px 18px;
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #17143a; color: #fff; padding: 11px 18px;
            border-radius: 22px; font-size: 14px; z-index: 30; max-width: 90%; }
   /* 표를 옆으로 밀어 볼 때 첫 열(매장·월 이름)은 고정 */
   .scroll table.grid td:first-child, .scroll table.grid th:first-child { position: sticky; left: 0; z-index: 1; }
   .scroll table.grid td:first-child { background: #fff; }
-  .scroll table.grid tr.total td:first-child { background: #fbf7f3; }
-  .scroll table.grid tr.subtotal td:first-child { background: #fdf1e8; }
+  .scroll table.grid tr.total td:first-child { background: #f8f7fb; }
+  .scroll table.grid tr.subtotal td:first-child { background: #efedf6; }
   .mini { display: none; }
   @media (max-width: 900px) {
     .entry, .ivgrid { grid-template-columns: 1fr; } .groups, .wide .rows { grid-template-columns: 1fr; }
     .summary { position: static; }
     /* 입력 중에도 매출·영업이익이 보이도록 화면 아래에 고정 */
     #tab-entry.on .mini { display: flex; justify-content: space-between; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      background: #3a1a12; color: #f3ddd3; font-size: 13px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+      background: #17143a; color: #dddaf3; font-size: 13px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
     .mini b { color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; margin-left: 4px; }
     .mini b.neg { color: #ffe08a; }
     main { padding-bottom: 90px; }
@@ -260,7 +281,8 @@
 <header class="top">
   <h1>직영점 월별 정산</h1>
   <nav>
-    <button data-tab="entry" class="on">월 정산 입력</button>
+    <button data-tab="home" class="on">홈</button>
+    <button data-tab="entry">월 정산 입력</button>
     <button data-tab="inv">거래명세서<span class="badge" id="invBadge" hidden></span></button>
     <button data-tab="pay">결제 요청<span class="badge" id="payBadge" hidden></span></button>
     <button data-tab="compare">매장별 비교</button>
@@ -271,7 +293,14 @@
 </header>
 <main>
 
-<section id="tab-entry" class="on">
+<section id="tab-home" class="on">
+  <h2 class="htitle">지금 할 일</h2>
+  <div id="hTodo"></div>
+  <h2 class="htitle"><span id="hMonth"></span> 매장 현황 <small>매장을 누르면 그 매장 정산으로 이동합니다</small></h2>
+  <div class="hgrid" id="hStores"></div>
+</section>
+
+<section id="tab-entry">
   <div class="print-title" id="entryPrintTitle"></div>
   <div class="bar">
     <label>매장</label><select id="eStore"></select>
@@ -349,7 +378,7 @@
   </div>
   <div class="card">
     <div class="chart" id="tChart"></div>
-    <div class="legend"><span><i style="background:#f6b48e"></i>매출</span><span><i style="background:var(--good)"></i>영업이익</span><span><i style="background:var(--bad)"></i>영업손실</span></div>
+    <div class="legend"><span><i style="background:#b9b5ec"></i>매출</span><span><i style="background:var(--good)"></i>영업이익</span><span><i style="background:var(--bad)"></i>영업손실</span></div>
   </div>
   <div class="scroll"><table class="grid" id="tTable"></table></div>
 </section>
@@ -766,14 +795,16 @@ function saveRec(sid, ym, now) {
 addEventListener('beforeunload', e => { if (pendingSave.size || saveFailed) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- 탭 ---------- */
-let tab = 'entry';
+let tab = 'home';
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
   render();
 });
+function goTab(name) { document.querySelector(`nav button[data-tab=${name}]`).click(); scrollTo(0, 0); }
 function render() {
+  if (tab === 'home') renderHome();
   if (tab === 'entry') renderEntry();
   if (tab === 'inv') renderInv();
   if (tab === 'pay') renderPay();
@@ -796,6 +827,41 @@ function fillStores(sel, mode) {
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 }
 const storeName = id => { const s = state.stores.find(x => x.id === id); return s ? label(s) : ''; };
+
+/* ---------- 홈: 할 일과 이번 달 매장 현황 ---------- */
+function renderHome() {
+  const ym = thisYm();
+  const pend = Object.values(state.pending).reduce((a, b) => a + b, 0), pay = state.payReq || 0;
+  const todo = (tabName, icon, text, hint) => `<button class="todo" data-go="${tabName}"><i>${icon}</i><span><b>${text}</b><small>${hint}</small></span><em>›</em></button>`;
+  $('hTodo').innerHTML =
+    (pend ? todo('inv', '📷', `확인이 필요한 거래명세서 ${pend}건`, '사진을 자동으로 읽지 못했거나 직원이 아직 등록을 마치지 않은 명세서입니다') : '') +
+    (pay ? todo('pay', '🧾', `결제를 기다리는 요청 ${pay}건`, '매장에서 매입처 결제를 요청했습니다') : '') ||
+    '<div class="todo none"><i>✓</i><span><b>지금 처리할 일이 없습니다</b><small>확인할 명세서와 결제 요청이 없습니다</small></span></div>';
+  $('hMonth').textContent = ymLabel(ym);
+  const total = blank();
+  const cards = sortedStores().map(st => {
+    const c = calc(st.id, ym), ds = getSales(st.id, ym), inv = state.sums[rkey(st.id, ym)] || {};
+    addCalc(total, c);
+    const invN = Object.values(inv).reduce((a, x) => a + x.n, 0);
+    return `<button class="hstore" data-store="${st.id}">
+      <b>${esc(label(st))}</b>
+      <div class="hnum"><span>매출</span><strong>${fmt(c.sales)}</strong></div>
+      <div class="hnum"><span>영업이익</span><strong class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)} <small>${pct(c.op, c.sales)}</small></strong></div>
+      <small>매장 매출 입력 ${ds ? ds.n : 0}일 · 거래명세서 ${invN}건</small></button>`;
+  }).join('');
+  $('hStores').innerHTML = (state.stores.length > 1 ? `<div class="hstore sum">
+      <b>전체 매장 합계</b>
+      <div class="hnum"><span>매출</span><strong>${fmt(total.sales)}</strong></div>
+      <div class="hnum"><span>영업이익</span><strong class="${total.op < 0 ? 'neg' : ''}">${fmt(total.op)} <small>${pct(total.op, total.sales)}</small></strong></div>
+      <small>${state.stores.length}개 매장</small></div>` : '') + cards
+    || '<div class="hint">등록된 매장이 없습니다. [매장·설정]에서 매장을 추가해 주세요.</div>';
+}
+$('hTodo').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTab(b.dataset.go); });
+$('hStores').addEventListener('click', e => {
+  const b = e.target.closest('[data-store]'); if (!b) return;
+  fillStores($('eStore'), 0); $('eStore').value = b.dataset.store; $('eMonth').value = thisYm();
+  goTab('entry');
+});
 
 /* ---------- 월 정산 입력 ---------- */
 $('eMonth').value = $('cMonth').value = $('iMonth').value = thisYm();
@@ -1637,7 +1703,7 @@ $('pReqs').addEventListener('click', async e => {
 
 /* ---------- 매입처 결제 요청 (본사) ---------- */
 let payReqs = [], paySup = {}, payCur = null;
-function setPayBadge(n) { $('payBadge').hidden = !n; $('payBadge').textContent = n; }
+function setPayBadge(n) { if (state) state.payReq = n; $('payBadge').hidden = !n; $('payBadge').textContent = n; }
 const acctText = name => { const s = paySup[name]; return s && s.account ? [s.bank, s.account, s.holder && `(${s.holder})`].filter(Boolean).join(' ') : ''; };
 async function renderPay() {
   fillStores($('pStore'), 2);
