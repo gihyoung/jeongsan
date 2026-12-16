@@ -143,6 +143,20 @@
   #staff .actions { display: flex; gap: 10px; }
   #staff .actions button { flex: 1; padding: 14px; font-size: 17px; }
   #staff h3 { font-size: 15px; margin: 26px 0 8px; }
+  #staff .s-head { position: sticky; top: 0; z-index: 5; }
+  #sBack { background: rgba(255,255,255,.16); border: 0; color: #fff; font: inherit; font-size: 15px; font-weight: 700;
+           border-radius: 8px; padding: 8px 12px; margin: -4px 0 10px -4px; cursor: pointer; display: block; }
+  .tile { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #fff; color: var(--text);
+          border: 1px solid var(--line); border-radius: 14px; padding: 20px 16px; margin-bottom: 12px; font: inherit; cursor: pointer;
+          box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .tile:active { background: #f6f1ec; }
+  .tile i { font-style: normal; font-size: 30px; width: 54px; height: 54px; flex: none; display: grid; place-items: center;
+            background: var(--bg); border-radius: 14px; }
+  .tile span { flex: 1; min-width: 0; }
+  .tile b { display: block; font-size: 19px; }
+  .tile small { display: block; font-size: 14px; color: var(--sub); margin-top: 3px; }
+  .tile small.todo { color: var(--accent); font-weight: 700; }
+  .tile em { font-style: normal; font-size: 26px; color: var(--sub); }
   .slist { list-style: none; margin: 0; padding: 0; }
   .slist li { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px; margin-bottom: 8px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
   .slist .who { flex: 1; min-width: 0; }
@@ -378,12 +392,18 @@
 </div>
 
 <div id="staff" hidden>
-  <div class="s-head"><b id="sStoreName"></b><span>거래명세서 등록</span></div>
+  <div class="s-head"><button id="sBack" hidden aria-label="처음 화면으로">‹ 처음으로</button><b id="sStoreName"></b><span id="sSub">무엇을 하시겠어요?</span></div>
   <div class="s-body">
+   <div id="vHome" class="sview">
+    <button class="tile" data-v="inv"><i>📷</i><span><b>거래명세서 올리기</b><small id="tInv"></small></span><em>›</em></button>
+    <button class="tile" data-v="sales"><i>💰</i><span><b>매출 입력</b><small id="tSales"></small></span><em>›</em></button>
+    <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
+    <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
+   </div>
+   <div id="vInv" class="sview" hidden>
     <div id="sStart">
       <label class="btn primary shoot">거래명세서 사진 찍기<input type="file" id="sCam" accept="image/*" capture="environment" hidden></label>
       <label class="pick">앨범에서 사진 고르기<input type="file" id="sPick" accept="image/*" hidden></label>
-      <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:10px">📱 휴대폰 홈 화면에 추가</button>
     </div>
     <div id="sWork" hidden>
       <img class="preview" id="sPreview" alt="거래명세서 사진">
@@ -399,7 +419,10 @@
         </div>
       </div>
     </div>
-    <h3>매출 입력</h3>
+    <h3>최근 올린 명세서</h3>
+    <ul id="sList" class="slist"></ul>
+   </div>
+   <div id="vSales" class="sview" hidden>
     <div class="card" id="dCard">
       <div class="field"><label>날짜</label><input type="date" id="dDay"></div>
       <div class="field"><label>카드 매출 (원)</label><input type="text" inputmode="numeric" id="dCardAmt" placeholder="0"></div>
@@ -408,12 +431,11 @@
       <div class="dsum">합계 <b id="dSum">0원</b></div>
       <div class="actions"><button class="btn primary" id="dSave" style="flex:1">매출 저장</button></div>
     </div>
+    <h3>최근 입력한 매출 (눌러서 고치기)</h3>
     <ul id="dList" class="slist"></ul>
-
-    <h3>최근 올린 명세서</h3>
-    <ul id="sList" class="slist"></ul>
-
-    <h3>매입처 결제 요청</h3>
+   </div>
+   <div id="vPay" class="sview" hidden>
+    <h3 style="margin-top:4px">결제받을 매입처 고르기</h3>
     <p class="hint" style="margin:0 0 8px">등록된 명세서를 매입처별로 모아 본사에 결제를 요청합니다. 매입처를 눌러 주세요.</p>
     <ul id="pUnpaid" class="slist"></ul>
     <div class="card" id="pWork" hidden>
@@ -428,6 +450,7 @@
     </div>
     <h3>결제 요청 내역</h3>
     <ul id="pReqs" class="slist"></ul>
+   </div>
   </div>
 </div>
 
@@ -1402,6 +1425,7 @@ async function startStaff() {
   show('staff'); renderStaffList(); loadPay(); loadSales();
 }
 function renderStaffList() {
+  updateHome();
   $('sList').innerHTML = sInvoices.map(v => `<li data-id="${v.id}">
       <div class="who"><b>${esc(v.supplier || '(거래처 미입력)')}</b><span>${esc(v.inv_date || '')} · ${esc(LABEL[v.category] || '')}</span></div>
       <span class="amt">${fmt(v.total)}원</span>
@@ -1478,6 +1502,33 @@ $('sList').addEventListener('click', async e => {
   if (v.has_image) try { const { url } = await api('staffImage', { id: v.id }); if (sCur?.id === v.id) $('sPreview').src = url; } catch (err) {}
 });
 
+/* ---------- 직원 화면 이동: 처음 화면(큰 메뉴) ↔ 각 기능 ---------- */
+const SVIEWS = { home: ['vHome', '무엇을 하시겠어요?'], inv: ['vInv', '거래명세서 올리기'], sales: ['vSales', '매출 입력'], pay: ['vPay', '매입처 결제 요청'] };
+function showView(v) {
+  if (!SVIEWS[v]) v = 'home';
+  for (const k in SVIEWS) $(SVIEWS[k][0]).hidden = k !== v;
+  $('sSub').textContent = SVIEWS[v][1];
+  $('sBack').hidden = v === 'home';
+  scrollTo(0, 0);
+}
+$('vHome').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  history.pushState({ v: t.dataset.v }, '');     // 휴대폰의 뒤로 가기 버튼으로 처음 화면에 돌아오게 한다
+  showView(t.dataset.v);
+});
+$('sBack').onclick = () => history.state && history.state.v ? history.back() : showView('home');
+addEventListener('popstate', e => { if (!$('staff').hidden) showView(e.state && e.state.v || 'home'); });
+function updateHome() {
+  const todo = (el, on, text) => { el.textContent = text; el.classList.toggle('todo', on); };
+  const pend = sInvoices.filter(v => v.status !== 'done').length;
+  const mine = sInvoices.filter(v => (v.inv_date || '') === sToday).length;
+  todo($('tInv'), !!pend, pend ? `확인이 필요한 명세서 ${pend}건` : mine ? `오늘 날짜 명세서 ${mine}건 올림` : '사진을 찍으면 자동으로 읽습니다');
+  const t = dRows.find(r => r.day === sToday);
+  todo($('tSales'), !t, t ? `오늘 ${fmt(t.card + t.cash + t.delivery)}원 입력함` : '오늘 매출을 아직 입력하지 않았습니다');
+  const sup = new Set(pUnpaid.map(v => v.supplier)).size, wait = pReqs.filter(r => r.status !== 'paid').length;
+  todo($('tPay'), false, [sup && `요청할 수 있는 매입처 ${sup}곳`, wait && `결제 대기 ${wait}건`].filter(Boolean).join(' · ') || '요청할 명세서가 없습니다');
+}
+
 /* ---------- 매출 입력 (직원) ---------- */
 let dRows = [];
 const dAmts = ['dCardAmt', 'dCashAmt', 'dDeliAmt'].map($);
@@ -1497,6 +1548,7 @@ function fillSalesForm() {
 }
 function salesSum() { $('dSum').textContent = fmt(dAmts.reduce((t, el) => t + num(el.value), 0)) + '원'; }
 function renderSales() {
+  updateHome();
   $('dList').innerHTML = dRows.slice(0, 7).map(r => `<li data-day="${r.day}">
       <div class="who"><b>${r.day.slice(5).replace('-', '/')} (${weekday(r.day)})</b><span>카드 ${fmt(r.card)} · 현금 ${fmt(r.cash)} · 배달 ${fmt(r.delivery)}</span></div>
       <span class="amt">${fmt(r.card + r.cash + r.delivery)}원</span></li>`).join('')
@@ -1519,6 +1571,7 @@ $('dSave').onclick = async () => {
   try {
     setSales(await api('staffSaveSales', { day, card, cash, delivery }, API_SALES));
     toast(`${day.slice(5).replace('-', '/')} 매출을 저장했습니다.`);
+    $('sBack').click();
   } catch (e) { alert(e.message); }
   $('dSave').disabled = false;
 };
@@ -1529,6 +1582,7 @@ const dateK = iso => new Date(iso).toLocaleDateString('ko-KR', { month: 'numeric
 function setPayData(d) { pUnpaid = d.unpaid; pReqs = d.requests; renderPayStaff(); }
 async function loadPay() { try { setPayData(await api('staffPay')); } catch (e) { renderPayStaff(); } }
 function renderPayStaff() {
+  updateHome();
   const g = {};
   pUnpaid.forEach(v => { const o = g[v.supplier] ||= { n: 0, total: 0 }; o.n++; o.total += v.total; });
   $('pUnpaid').innerHTML = Object.keys(g).sort().map(k => `<li data-sup="${esc(k)}">
