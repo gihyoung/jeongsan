@@ -289,6 +289,7 @@
   <div class="bar">
     <label>매장</label><select id="iStore"></select>
     <label>거래월</label><input type="month" id="iMonth">
+    <label>거래처</label><input type="text" id="iSearch" placeholder="거래처 이름 검색" autocomplete="off" style="width:180px">
     <button class="btn" id="iReload">새로고침</button>
     <span class="sp"></span>
     <span class="hint">직원용 등록 링크는 [매장·설정]에 있습니다.</span>
@@ -1019,9 +1020,16 @@ async function renderInv() {
   try {
     invList = (await api('invoices', { ym: $('iMonth').value, store_id: $('iStore').value || undefined })).invoices;
   } catch (e) { $('iTable').innerHTML = `<tr><td class="empty">${esc(e.message)}</td></tr>`; return; }
+  drawInv();
+}
+function drawInv() {
+  // 거래처 검색: 띄어쓰기·대소문자·(주) 표기를 무시하고 이름 일부만 맞아도 찾는다
+  const norm = t => (t || '').toLowerCase().replace(/\(주\)|㈜|주식회사|\s/g, '');
+  const q = norm($('iSearch').value);
+  const rows = q ? invList.filter(v => norm(v.supplier).includes(q)) : invList;
   const head = '<tr><th>상태</th><th class="l">거래일</th><th class="l">매장</th><th class="l">거래처</th><th class="l">정산 항목</th><th>합계</th><th>올린 시각</th></tr>';
   let total = 0;
-  const body = invList.map(v => {
+  const body = rows.map(v => {
     if (v.status === 'done') total += v.total;
     return `<tr class="click" data-id="${v.id}">
       <td><span class="tag ${v.status === 'done' ? 'done' : 'pend'}">${v.status === 'done' ? '등록됨' : '확인 필요'}</span></td>
@@ -1029,10 +1037,11 @@ async function renderInv() {
       <td class="l">${esc(v.supplier || '(거래처 미입력)')}</td><td class="l">${esc(LABEL[v.category] || '')}</td>
       <td>${fmt(v.total)}</td><td>${new Date(v.created_at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })}</td></tr>`;
   }).join('');
-  $('iTable').innerHTML = head + (body || '<tr><td class="empty" colspan="7">이 달에 등록된 거래명세서가 없습니다.</td></tr>') +
-    (body ? `<tr class="total"><td colspan="5">등록됨 합계 (${ymLabel($('iMonth').value)})</td><td>${fmt(total)}</td><td></td></tr>` : '');
+  $('iTable').innerHTML = head + (body || `<tr><td class="empty" colspan="7">${q ? '검색한 거래처의 명세서가 이 달에 없습니다.' : '이 달에 등록된 거래명세서가 없습니다.'}</td></tr>`) +
+    (body ? `<tr class="total"><td colspan="5">${q ? esc($('iSearch').value.trim()) + ' ' : ''}등록됨 합계 (${ymLabel($('iMonth').value)}) · ${rows.length}건</td><td>${fmt(total)}</td><td></td></tr>` : '');
 }
 $('iStore').onchange = $('iMonth').onchange = $('iReload').onclick = async () => { await reload(); renderInv(); };
+$('iSearch').oninput = drawInv;
 $('iTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openInv(tr.dataset.id); });
 $('ivCat').innerHTML = GROUPS.slice(1).map(g => `<optgroup label="${g.name}">` +
   g.items.map(([id, l]) => `<option value="${id}">${l}</option>`).join('') + '</optgroup>').join('');
