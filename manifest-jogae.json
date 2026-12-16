@@ -1,0 +1,25 @@
+{
+  "name": "택이네조개전골 명세서",
+  "short_name": "조개전골 명세서",
+  "id": "staff-jogae",
+  "start_url": "./#staff",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ko",
+  "background_color": "#06004c",
+  "theme_color": "#06004c",
+  "icons": [
+    {
+      "src": "icon-jogae-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-jogae.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

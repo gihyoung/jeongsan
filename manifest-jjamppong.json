@@ -1,0 +1,25 @@
+{
+  "name": "택이짬뽕 명세서",
+  "short_name": "택이짬뽕 명세서",
+  "id": "staff-jjamppong",
+  "start_url": "./#staff",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ko",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon-jjamppong-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-jjamppong.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

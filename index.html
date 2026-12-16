@@ -249,7 +249,7 @@
     <button data-tab="trend">월별 추이</button>
     <button data-tab="settings">매장·설정</button>
   </nav>
-  <div class="right"><span id="saveState"></span><button id="logout">로그아웃</button></div>
+  <div class="right"><span id="saveState"></span><button id="installHq" class="inst">홈 화면에 추가</button><button id="logout">로그아웃</button></div>
 </header>
 <main>
 
@@ -379,6 +379,7 @@
     <div id="sStart">
       <label class="btn primary shoot">거래명세서 사진 찍기<input type="file" id="sCam" accept="image/*" capture="environment" hidden></label>
       <label class="pick">앨범에서 사진 고르기<input type="file" id="sPick" accept="image/*" hidden></label>
+      <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:10px">📱 휴대폰 홈 화면에 추가</button>
     </div>
     <div id="sWork" hidden>
       <img class="preview" id="sPreview" alt="거래명세서 사진">
@@ -435,6 +436,14 @@
       <button class="btn" id="impCancel">취소</button>
       <button class="btn primary" id="impApply">정산에 반영</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="ig">
+  <div class="modal" style="width:min(440px,100%); height:auto">
+    <h2>홈 화면에 추가하기</h2>
+    <div id="igBody" style="overflow:auto; line-height:1.75; font-size:15px"></div>
+    <div class="bar" style="margin:14px 0 0"><span class="sp"></span><button class="btn primary" id="igClose">확인</button></div>
   </div>
 </div>
 
@@ -575,8 +584,53 @@ $('authForm').addEventListener('submit', async e => {
 });
 $('logout').onclick = async () => { try { await api('logout'); } catch (e) {} setSession(''); showAuth(false); };
 
+/* ---------- 홈 화면에 추가 ---------- */
+const TKEY = 'jeongsan-staff';
+const UA = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+// 아이폰은 설정 파일 없이 "현재 주소"를 그대로 홈 화면에 넣어야 직원용 링크가 유지된다
+function setManifest(file) {
+  if (isIOS) return;
+  let l = $('mf');
+  if (!l) { l = document.createElement('link'); l.rel = 'manifest'; l.id = 'mf'; document.head.appendChild(l); }
+  if (l.getAttribute('href') !== file) l.href = file;
+}
+function hideInstall() { document.querySelectorAll('.inst').forEach(b => b.hidden = true); }
+if (isStandalone) hideInstall();
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; hideInstall(); toast('홈 화면에 추가했습니다.'); });
+async function installApp() {
+  if (installEvt) {
+    const e = installEvt; installEvt = null;
+    e.prompt();
+    try { await e.userChoice; } catch (err) {}
+    return;
+  }
+  const inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(UA);
+  const steps = a => '<ol style="margin:0;padding-left:20px">' + a.map(x => `<li>${x}</li>`).join('') + '</ol>';
+  let html = '';
+  if (inApp) html += '<div class="notice">지금은 카카오톡 같은 앱 안에서 열려 있어 추가할 수 없습니다. 화면 아래(또는 위)의 메뉴에서 <b>다른 브라우저로 열기</b>' + (isIOS ? ' / <b>Safari로 열기</b>' : '') + '를 먼저 눌러 주세요.</div>';
+  if (isIOS) html += steps(['화면 아래 가운데 <b>공유</b> 버튼(네모에서 화살표가 위로 나가는 모양)을 누릅니다.', '목록을 아래로 내려 <b>홈 화면에 추가</b>를 누릅니다.', '오른쪽 위 <b>추가</b>를 누릅니다.'])
+    + '<p class="hint">아이폰은 버튼으로 바로 추가할 수 없게 되어 있어, 이 세 단계를 직접 눌러야 합니다. Safari에서만 됩니다.</p>';
+  else if (/Android/i.test(UA)) html += steps(['브라우저 메뉴를 엽니다. Chrome은 오른쪽 위 <b>점 세 개(⋮)</b>, 삼성 인터넷은 아래쪽 <b>줄 세 개(≡)</b>입니다.', '<b>홈 화면에 추가</b>(삼성 인터넷은 <b>현재 페이지 추가 → 홈 화면</b>)를 누릅니다.', '<b>추가</b>를 누릅니다.']);
+  else html += '<p>이 화면을 <b>휴대폰</b>에서 연 뒤 이 버튼을 누르면 홈 화면에 아이콘이 생깁니다.</p><p class="hint">컴퓨터 Chrome·Edge에서는 주소창 오른쪽의 설치 아이콘으로 앱처럼 설치할 수 있습니다.</p>';
+  $('igBody').innerHTML = html;
+  $('ig').classList.add('on');
+}
+$('igClose').onclick = () => $('ig').classList.remove('on');
+document.querySelectorAll('.inst').forEach(b => b.onclick = installApp);
+
 async function boot() {
-  const m = location.hash.match(/^#s=([0-9a-f]{16,})$/);
+  let m = location.hash.match(/^#s=([0-9a-f]{16,})$/);
+  // 홈 화면 아이콘(직원용)으로 열면 주소에 매장 링크가 없으므로, 이 휴대폰에 저장해 둔 링크를 쓴다
+  if (!m && location.hash === '#staff') {
+    let t = ''; try { t = localStorage.getItem(TKEY) || ''; } catch (e) {}
+    m = t.match(/^([0-9a-f]{16,})$/) && [0, t];
+    if (!m) { $('boot').textContent = '이 휴대폰에 저장된 매장 링크가 없습니다. 본사에서 받은 직원용 링크를 다시 열어 주세요.'; return show('boot'); }
+  }
+  if (!m) setManifest('manifest.json');
   try {
     if (m) { STORE = m[1]; SESSION = ''; return await startStaff(); }
     if (SESSION) return await startAdmin();
@@ -1259,6 +1313,8 @@ async function startStaff() {
   const jj = /짬뽕/.test(d.store.brand + d.store.name), col = jj ? '#390c0f' : '#06004c';
   $('icoFav').href = $('icoApple').href = jj ? 'icon-jjamppong.png' : 'icon-jogae.png';
   $('icoTitle').content = d.store.name + ' 명세서';
+  try { localStorage.setItem(TKEY, STORE); } catch (e) {}
+  setManifest(jj ? 'manifest-jjamppong.json' : 'manifest-jogae.json');
   document.documentElement.style.setProperty('--accent', col);
   document.querySelector('#staff .s-head').style.background = col;
   document.querySelector('meta[name=theme-color]').content = col;
