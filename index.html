@@ -57,6 +57,10 @@
   .row input { width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
   .row small { flex-basis: 100%; text-align: right; color: var(--good); font-size: 12px; margin-top: -2px; }
   .row small:empty { display: none; }
+  .row small.link { cursor: pointer; text-decoration: underline; }
+  #dvTable input { width: 100px; text-align: right; padding: 5px 8px; }
+  .dsum { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 12px; font-weight: 700; }
+  .dsum b { font-size: 20px; font-variant-numeric: tabular-nums; }
   .wide .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   textarea { width: 100%; min-height: 60px; resize: vertical; }
   .summary { position: sticky; top: 16px; }
@@ -395,6 +399,17 @@
         </div>
       </div>
     </div>
+    <h3>매출 입력</h3>
+    <div class="card" id="dCard">
+      <div class="field"><label>날짜</label><input type="date" id="dDay"></div>
+      <div class="field"><label>카드 매출 (원)</label><input type="text" inputmode="numeric" id="dCardAmt" placeholder="0"></div>
+      <div class="field"><label>현금 매출 (원)</label><input type="text" inputmode="numeric" id="dCashAmt" placeholder="0"></div>
+      <div class="field"><label>배달 매출 (원)</label><input type="text" inputmode="numeric" id="dDeliAmt" placeholder="0"></div>
+      <div class="dsum">합계 <b id="dSum">0원</b></div>
+      <div class="actions"><button class="btn primary" id="dSave" style="flex:1">매출 저장</button></div>
+    </div>
+    <ul id="dList" class="slist"></ul>
+
     <h3>최근 올린 명세서</h3>
     <ul id="sList" class="slist"></ul>
 
@@ -436,6 +451,15 @@
       <button class="btn" id="impCancel">취소</button>
       <button class="btn primary" id="impApply">정산에 반영</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="dv">
+  <div class="modal" style="width:min(680px,100%)">
+    <h2 id="dvTitle"></h2>
+    <div class="hint">매장 직원이 날짜별로 입력한 매출입니다. 이 합계가 홀 매출(카드·현금)과 배달 매출에 더해집니다. 금액을 고치면 바로 저장됩니다.</div>
+    <div class="scroll" style="overflow:auto; margin-top:12px"><table class="grid" id="dvTable"></table></div>
+    <div class="bar" style="margin:14px 0 0"><span class="sp"></span><button class="btn primary" id="dvClose">닫기</button></div>
   </div>
 </div>
 
@@ -502,6 +526,7 @@
 
 <script>
 const API = 'https://fqtlycyyduqkyshstyzf.supabase.co/functions/v1/jeongsan';
+const API_SALES = API + '-sales';   // 일별 매출(카드·현금)
 const SKEY = 'jeongsan-session';
 const GROUPS = [
   { id: 'sales', name: '매출', wide: true, items: [
@@ -542,10 +567,10 @@ function show(id) { ['boot', 'auth', 'app', 'staff'].forEach(x => $(x).hidden = 
 /* ---------- 서버 통신 ---------- */
 let SESSION = '', STORE = '';
 try { SESSION = localStorage.getItem(SKEY) || ''; } catch (e) {}
-async function api(action, body = {}) {
+async function api(action, body = {}, url = API) {
   let r;
   try {
-    r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, session: SESSION || undefined, store: STORE || undefined, ...body }) });
   } catch (e) { throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   const j = await r.json().catch(() => ({ error: '서버 응답을 읽지 못했습니다.' }));
@@ -645,10 +670,12 @@ addEventListener('hashchange', () => location.reload());
 let state = null;
 const rkey = (sid, ym) => sid + '|' + ym;
 function applyLoad(d) {
-  state = { brands: d.brands, stores: d.stores, records: {}, sums: {}, rules: {}, imports: {}, pending: {},
+  state = { brands: d.brands, stores: d.stores, records: {}, sums: {}, sales: {}, rules: {}, imports: {}, pending: {},
             invCount: d.invCount, ai: d.ai };
   d.settlements.forEach(r => state.records[rkey(r.store_id, r.ym)] = { v: r.v || {}, memo: r.memo || '' });
   d.sums.forEach(r => (state.sums[rkey(r.store_id, r.ym)] ||= {})[r.category] = { total: Number(r.total), n: r.n });
+  // 직원이 입력한 일별 매출의 월 합계: 홀 매출(카드·현금)과 배달 매출에 더해진다
+  (d.sales || []).forEach(r => state.sales[rkey(r.store_id, r.ym)] = { hall_card: Number(r.card), hall_cash: Number(r.cash), delivery: Number(r.delivery || 0), n: r.n });
   d.rules.forEach(r => state.rules[r.key] = r.cat);
   d.imports.forEach(r => state.imports[r.key] = r.at);
   d.pending.forEach(sid => state.pending[sid] = (state.pending[sid] || 0) + 1);
@@ -657,14 +684,19 @@ function applyLoad(d) {
   setPayBadge(d.payReq || 0);
   $('aiNotice').hidden = d.ai;
 }
-async function reload() { applyLoad(await api('load')); }
+async function reload() {
+  const [d, s] = await Promise.all([api('load'), api('salesSums', {}, API_SALES)]);
+  d.sales = s.sums;
+  applyLoad(d);
+}
 async function startAdmin() {
   await reload();
   show('app'); render();
 }
 const getRec = (sid, ym) => state.records[rkey(sid, ym)];
 const getInv = (sid, ym) => state.invCount ? state.sums[rkey(sid, ym)] : null;
-const hasData = (sid, ym) => !!(getRec(sid, ym) || getInv(sid, ym));
+const getSales = (sid, ym) => state.sales[rkey(sid, ym)];
+const hasData = (sid, ym) => !!(getRec(sid, ym) || getInv(sid, ym) || getSales(sid, ym));
 function ensureRec(sid, ym) { return state.records[rkey(sid, ym)] ||= { v: {}, memo: '' }; }
 function pruneRec(sid, ym) {
   const r = getRec(sid, ym);
@@ -675,6 +707,8 @@ function calc(sid, ym) {
   const r = blank(), rec = getRec(sid, ym), inv = getInv(sid, ym);
   if (rec) for (const id in rec.v) if (ITEM_GROUP[id]) r[ITEM_GROUP[id]] += rec.v[id] || 0;
   if (inv) for (const id in inv) if (ITEM_GROUP[id]) r[ITEM_GROUP[id]] += inv[id].total;
+  const ds = getSales(sid, ym);
+  if (ds) r.sales += ds.hall_card + ds.hall_cash + ds.delivery;
   r.gross = r.sales - r.cogs;
   r.cost = r.cogs + r.labor + r.fixed + r.variable;
   r.op = r.sales - r.cost;
@@ -766,6 +800,12 @@ function renderSummary() {
     $('sub-' + g.id).textContent = fmt(c[g.id]) + '원';
     for (const [id] of g.items) $('inv-' + id).textContent = inv[id] ? `+ 거래명세서 ${inv[id].n}건 ${fmt(inv[id].total)}원` : '';
   }
+  const ds = getSales(sid, ym);
+  for (const id of ['hall_card', 'hall_cash', 'delivery']) {
+    const el = $('inv-' + id);
+    el.classList.toggle('link', !!ds);
+    if (ds) el.textContent = `+ 매장 입력 ${ds.n}일 ${fmt(ds[id])}원 ›`;
+  }
   const row = (cls, name, v, ratio) =>
     `<tr class="${cls}"><td>${name}</td><td>${fmt(v)}</td><td>${ratio ? pct(v, c.sales) : ''}</td></tr>`;
   $('eSummary').innerHTML =
@@ -783,6 +823,46 @@ function renderSummary() {
     ? '<b>전월 대비</b><br>' + d('매출', c.sales, p.sales) + d('영업이익', c.op, p.op)
     : '전월 데이터가 없어 증감을 표시하지 않습니다.';
 }
+$('eGroups').addEventListener('click', e => { if (e.target.closest('small.link')) openDaily(); });
+
+/* ---------- 일별 매출 (본사) ---------- */
+let dvCur = null;
+const weekday = day => '일월화수목금토'[new Date(day + 'T00:00:00').getDay()];
+function drawDaily(rows) {
+  let card = 0, cash = 0, deli = 0;
+  const body = rows.map(r => { card += r.card; cash += r.cash; deli += r.delivery; return `<tr data-day="${r.day}">
+      <td class="l">${r.day.slice(5).replace('-', '/')} (${weekday(r.day)})</td>
+      <td><input type="text" inputmode="numeric" data-k="card" value="${fmt(r.card)}"></td>
+      <td><input type="text" inputmode="numeric" data-k="cash" value="${fmt(r.cash)}"></td>
+      <td><input type="text" inputmode="numeric" data-k="delivery" value="${fmt(r.delivery)}"></td>
+      <td>${fmt(r.card + r.cash + r.delivery)}</td></tr>`; }).join('');
+  $('dvTable').innerHTML = '<tr><th class="l">날짜</th><th>카드</th><th>현금</th><th>배달</th><th>합계</th></tr>' +
+    (body || '<tr><td class="empty" colspan="5">이 달에 매장에서 입력한 매출이 없습니다.</td></tr>') +
+    (body ? `<tr class="total"><td class="l">합계 (${rows.length}일)</td><td>${fmt(card)}</td><td>${fmt(cash)}</td><td>${fmt(deli)}</td><td>${fmt(card + cash + deli)}</td></tr>` : '');
+}
+async function openDaily() {
+  dvCur = { sid: $('eStore').value, ym: $('eMonth').value, changed: false };
+  $('dvTitle').textContent = `매장 입력 매출 · ${storeName(dvCur.sid)} ${ymLabel(dvCur.ym)}`;
+  $('dvTable').innerHTML = '<tr><td class="empty">불러오는 중…</td></tr>';
+  $('dv').classList.add('on');
+  try { drawDaily((await api('salesList', { store_id: dvCur.sid, ym: dvCur.ym }, API_SALES)).rows); }
+  catch (e) { $('dvTable').innerHTML = `<tr><td class="empty">${esc(e.message)}</td></tr>`; }
+}
+$('dvTable').addEventListener('change', async e => {
+  const tr = e.target.closest('tr[data-day]'); if (!tr) return;
+  const v = k => num(tr.querySelector(`[data-k=${k}]`).value);
+  if (!v('card') && !v('cash') && !v('delivery') && !confirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?')) return openDaily();
+  try {
+    drawDaily((await api('salesSave', { store_id: dvCur.sid, day: tr.dataset.day, card: v('card'), cash: v('cash'), delivery: v('delivery') }, API_SALES)).rows);
+    dvCur.changed = true; toast('고쳤습니다.');
+  } catch (err) { alert(err.message); }
+});
+$('dvClose').onclick = async () => {
+  $('dv').classList.remove('on');
+  if (dvCur && dvCur.changed) { try { await reload(); } catch (e) {} render(); }
+  dvCur = null;
+};
+
 $('eGroups').addEventListener('input', e => {
   const el = e.target; if (!el.dataset.item) return;
   const v = num(el.value);
@@ -1294,10 +1374,10 @@ $('pwChange').onclick = async () => {
 };
 $('sBackup').onclick = async () => {
   try {
-    const [d, inv] = await Promise.all([api('load'), api('exportInvoices')]);
+    const [d, inv, ds] = await Promise.all([api('load'), api('exportInvoices'), api('salesAll', {}, API_SALES)]);
     d.stores.forEach(s => delete s.token);
     download(`직영점정산_전체데이터_${new Date().toISOString().slice(0, 10)}.json`,
-      JSON.stringify({ brands: d.brands, stores: d.stores, settlements: d.settlements, invoices: inv.invoices, rules: d.rules }, null, 1),
+      JSON.stringify({ brands: d.brands, stores: d.stores, settlements: d.settlements, invoices: inv.invoices, dailySales: ds.dailySales, rules: d.rules }, null, 1),
       'application/json');
   } catch (e) { alert(e.message); }
 };
@@ -1319,7 +1399,7 @@ async function startStaff() {
   document.querySelector('#staff .s-head').style.background = col;
   document.querySelector('meta[name=theme-color]').content = col;
   $('sfCat').innerHTML = STAFF_CATS.map(id => `<option value="${id}">${LABEL[id]}</option>`).join('');
-  show('staff'); renderStaffList(); loadPay();
+  show('staff'); renderStaffList(); loadPay(); loadSales();
 }
 function renderStaffList() {
   $('sList').innerHTML = sInvoices.map(v => `<li data-id="${v.id}">
@@ -1397,6 +1477,51 @@ $('sList').addEventListener('click', async e => {
   scrollTo(0, 0);
   if (v.has_image) try { const { url } = await api('staffImage', { id: v.id }); if (sCur?.id === v.id) $('sPreview').src = url; } catch (err) {}
 });
+
+/* ---------- 매출 입력 (직원) ---------- */
+let dRows = [];
+const dAmts = ['dCardAmt', 'dCashAmt', 'dDeliAmt'].map($);
+dAmts.forEach(moneyInput);
+function setSales(d) {
+  dRows = d.rows;
+  $('dDay').max = d.today; $('dDay').min = d.min;
+  if (!$('dDay').value) $('dDay').value = d.today;
+  fillSalesForm(); renderSales();
+}
+async function loadSales() { try { setSales(await api('staffSales', {}, API_SALES)); } catch (e) { renderSales(); } }
+function fillSalesForm() {
+  const r = dRows.find(x => x.day === $('dDay').value);
+  ['card', 'cash', 'delivery'].forEach((k, i) => dAmts[i].value = r && r[k] ? fmt(r[k]) : '');
+  $('dSave').textContent = r ? '매출 고치기' : '매출 저장';
+  salesSum();
+}
+function salesSum() { $('dSum').textContent = fmt(dAmts.reduce((t, el) => t + num(el.value), 0)) + '원'; }
+function renderSales() {
+  $('dList').innerHTML = dRows.slice(0, 7).map(r => `<li data-day="${r.day}">
+      <div class="who"><b>${r.day.slice(5).replace('-', '/')} (${weekday(r.day)})</b><span>카드 ${fmt(r.card)} · 현금 ${fmt(r.cash)} · 배달 ${fmt(r.delivery)}</span></div>
+      <span class="amt">${fmt(r.card + r.cash + r.delivery)}원</span></li>`).join('')
+    || '<li class="none">아직 입력한 매출이 없습니다.</li>';
+}
+$('dDay').onchange = fillSalesForm;
+dAmts.forEach(el => el.addEventListener('input', salesSum));
+$('dList').addEventListener('click', e => {
+  const li = e.target.closest('li[data-day]'); if (!li) return;
+  $('dDay').value = li.dataset.day; fillSalesForm();
+  $('dCard').scrollIntoView({ block: 'center' });
+});
+$('dSave').onclick = async () => {
+  const day = $('dDay').value, [card, cash, delivery] = dAmts.map(el => num(el.value)), any = card || cash || delivery;
+  if (!day) return alert('날짜를 골라 주세요.');
+  const had = dRows.some(x => x.day === day);
+  if (!any && !had) return alert('매출 금액을 입력해 주세요.');
+  if (!any && !confirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?')) return;
+  $('dSave').disabled = true;
+  try {
+    setSales(await api('staffSaveSales', { day, card, cash, delivery }, API_SALES));
+    toast(`${day.slice(5).replace('-', '/')} 매출을 저장했습니다.`);
+  } catch (e) { alert(e.message); }
+  $('dSave').disabled = false;
+};
 
 /* ---------- 매입처 결제 요청 (직원) ---------- */
 let pUnpaid = [], pReqs = [], pSup = null;

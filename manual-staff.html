@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>거래명세서 올리기 · 매장 직원용 설명서</title>
+<link rel="icon" type="image/png" href="icon-jogae.png">
+<style>
+  :root { --navy: #06004c; --wine: #390c0f; --line: #e3e0ea; --sub: #5d5a6b; --bg: #f6f5f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; color: #1c1a26;
+         background: var(--bg); font-size: 16px; line-height: 1.75; word-break: keep-all; }
+  header { background: var(--wine); color: #fff; padding: 28px 20px; }
+  header .in, main { max-width: 760px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; opacity: .8; font-size: 14px; }
+  main { padding: 20px 16px 60px; }
+  nav.toc { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  nav.toc a { flex: 1 1 200px; text-decoration: none; color: #fff; background: var(--navy); border-radius: 10px;
+              padding: 14px 16px; font-weight: 700; }
+  nav.toc a.staff { background: var(--wine); }
+  nav.toc a span { display: block; font-weight: 400; font-size: 13px; opacity: .8; }
+  .part { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 22px 22px; margin-bottom: 24px; }
+  .part > h2 { font-size: 22px; margin: 18px 0 4px; color: var(--navy); }
+  .part.staff > h2 { color: var(--wine); }
+  .part > .who { color: var(--sub); font-size: 14px; margin: 0 0 8px; }
+  h3 { font-size: 17px; margin: 26px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 .n { display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 13px;
+          background: var(--navy); color: #fff; font-size: 14px; margin-right: 8px; }
+  .staff h3 .n { background: var(--wine); }
+  p { margin: 6px 0; }
+  ol, ul { margin: 6px 0; padding-left: 24px; }
+  li { margin: 3px 0; }
+  b.k { background: #eeecf6; border-radius: 5px; padding: 1px 7px; font-weight: 700; white-space: nowrap; }
+  .tip, .warn { border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .tip { background: #eef4ff; border: 1px solid #cfdcf7; }
+  .warn { background: #fff5e6; border: 1px solid #f1d9ad; }
+  .url { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px;
+         font-weight: 700; word-break: break-all; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); white-space: nowrap; }
+  .printbtn { float: right; margin-top: 4px; background: none; border: 1px solid rgba(255,255,255,.6); color: #fff;
+              border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  @media print {
+    body { background: #fff; font-size: 12.5pt; }
+    header { background: none; color: #000; padding: 0 0 8px; border-bottom: 2px solid #000; }
+    nav.toc, .printbtn { display: none; }
+    main { padding: 10px 0 0; max-width: none; }
+    .part { border: 0; padding: 0; }
+    
+    h3 { break-after: avoid; }
+    li, .tip, .warn, tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <button class="printbtn" onclick="print()">인쇄하기</button>
+  <h1>거래명세서 올리기</h1>
+  <p>택이짬뽕 · 택이네조개전골 매장 직원용 설명서</p>
+</div></header>
+<main>
+
+<div class="part staff" id="staff">
+  <p class="who" style="margin-top:16px">납품받은 거래명세서를 휴대폰으로 찍어 본사에 올리고, 매입처 결제를 요청하는 방법입니다.</p>
+
+  <h3><span class="n">1</span>처음 한 번만: 홈 화면에 아이콘 만들기</h3>
+  <ol>
+    <li>본사에서 카카오톡으로 받은 <b>직원용 링크</b>를 누릅니다.</li>
+    <li>카카오톡 안에서 열렸다면 화면 메뉴에서 <b class="k">다른 브라우저로 열기</b>(아이폰은 <b class="k">Safari로 열기</b>)를 누릅니다.</li>
+    <li>맨 위에 우리 매장 이름이 맞게 나오는지 확인합니다.</li>
+    <li><b class="k">📱 휴대폰 홈 화면에 추가</b>를 누릅니다.
+      <ul>
+        <li>갤럭시(안드로이드): 뜨는 창에서 <b class="k">설치</b>를 누릅니다.</li>
+        <li>아이폰: 아래 가운데 <b class="k">공유</b> 버튼 → <b class="k">홈 화면에 추가</b> → <b class="k">추가</b>를 누릅니다.</li>
+      </ul>
+    </li>
+  </ol>
+  <p>다음부터는 홈 화면의 아이콘만 누르면 됩니다. 비밀번호는 없습니다.</p>
+
+  <h3><span class="n">2</span>거래명세서 올리기</h3>
+  <ol>
+    <li><b class="k">거래명세서 사진 찍기</b>를 누르고 명세서를 찍습니다. 이미 찍어 둔 사진은 <b class="k">앨범에서 사진 고르기</b>로 올립니다.</li>
+    <li>잠시 기다리면 거래처, 거래일, 합계 금액, 분류가 자동으로 채워집니다.</li>
+    <li>종이와 맞는지 확인하고 틀린 곳은 고칩니다.</li>
+    <li><b class="k">등록</b>을 누릅니다.</li>
+  </ol>
+  <div class="tip"><b>사진 잘 찍는 법</b>: 명세서 한 장이 화면에 꽉 차게, 밝은 곳에서, 글자가 흐리지 않게 찍습니다. 한 번에 한 장만 찍습니다.</div>
+  <div class="warn"><b>합계 금액</b>은 이번에 들어온 물건값(부가세 포함)만 넣습니다. 전잔금, 미수금, 총잔액은 넣지 않습니다.</div>
+  <div class="warn"><b>거래처 이름은 매번 똑같이</b> 적어 주세요. "(주)한강수산"과 "한강수산"처럼 다르게 적으면 결제 요청 때 따로 묶입니다.</div>
+  <p>잘못 올렸으면 <b>최근 올린 명세서</b>에서 눌러 고치거나 삭제할 수 있습니다.</p>
+
+  <h3><span class="n">3</span>매입처 결제 요청하기</h3>
+  <ol>
+    <li>화면 아래 <b>매입처 결제 요청</b>에서 결제받을 매입처를 누릅니다.</li>
+    <li>이번에 요청할 명세서만 체크합니다. 처음에는 모두 체크되어 있습니다.</li>
+    <li>요청 금액을 확인하고, 필요하면 본사에 전할 말을 적습니다. 예: "금요일까지 부탁드립니다"</li>
+    <li><b class="k">결제 요청</b>을 누릅니다.</li>
+  </ol>
+  <p><b>결제 요청 내역</b>에서 진행 상황을 볼 수 있습니다.</p>
+  <table>
+    <tr><th>결제 대기</th><td>본사가 아직 송금하지 않았습니다. 눌러서 요청을 취소할 수 있습니다.</td></tr>
+    <tr><th>결제 완료</th><td>본사가 송금을 마쳤습니다.</td></tr>
+  </table>
+  <div class="tip">결제 요청에 들어간 명세서는 고치거나 지울 수 없습니다. 고쳐야 하면 요청을 먼저 취소한 뒤 고치고 다시 요청하세요.</div>
+
+  <h3><span class="n">4</span>이럴 때는</h3>
+  <table>
+    <tr><th>"매장 링크가 없습니다"라고 나올 때</th><td>본사에서 받은 직원용 링크를 다시 열어 주세요.</td></tr>
+    <tr><th>링크가 열리지 않을 때</th><td>본사에서 링크를 새로 만들었을 수 있습니다. 본사에 새 링크를 요청하세요.</td></tr>
+    <tr><th>자동으로 채워지지 않을 때</th><td>거래처와 금액을 직접 입력하고 등록하면 됩니다.</td></tr>
+    <tr><th>매입처에 "거래처 미입력"이 보일 때</th><td>최근 올린 명세서에서 그 명세서를 눌러 거래처 이름을 넣어 주세요.</td></tr>
+  </table>
+  <div class="warn">직원용 링크는 우리 매장 직원끼리만 쓰고, 다른 사람에게 보내지 마세요.</div>
+</div>
+
+</main>
+</body>
+</html>
