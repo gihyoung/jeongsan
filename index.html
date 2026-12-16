@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#c8321c">
+<link rel="icon" type="image/png" href="icon-jogae.png" id="icoFav">
+<link rel="apple-touch-icon" href="icon-jogae.png" id="icoApple">
+<meta name="apple-mobile-web-app-title" content="택이네 정산" id="icoTitle">
 <title>직영점 월별 정산</title>
 <style>
   :root {
@@ -1243,6 +1246,13 @@ async function startStaff() {
   $('sStoreName').textContent = (d.store.brand ? d.store.brand + ' ' : '') + d.store.name;
   document.title = '거래명세서 등록 · ' + $('sStoreName').textContent;
   sInvoices = d.invoices; sToday = d.today;
+  // 매장 브랜드에 맞춰 홈 화면 아이콘과 색을 바꾼다 (홈 화면에 추가할 때 이 아이콘이 쓰인다)
+  const jj = /짬뽕/.test(d.store.brand + d.store.name), col = jj ? '#390c0f' : '#06004c';
+  $('icoFav').href = $('icoApple').href = jj ? 'icon-jjamppong.png' : 'icon-jogae.png';
+  $('icoTitle').content = d.store.name + ' 명세서';
+  document.documentElement.style.setProperty('--accent', col);
+  document.querySelector('#staff .s-head').style.background = col;
+  document.querySelector('meta[name=theme-color]').content = col;
   $('sfCat').innerHTML = STAFF_CATS.map(id => `<option value="${id}">${LABEL[id]}</option>`).join('');
   show('staff'); renderStaffList(); loadPay();
 }
