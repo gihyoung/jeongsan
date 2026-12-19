@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>모바일 화면 점검 (임시 파일)</title>
+<style>
+  html, body { margin: 0; background: #2f2f38; }
+  iframe { width: 390px; height: 844px; border: 0; display: block; margin: 12px; background: #fff; border-radius: 12px; }
+</style>
+</head>
+<body>
+<iframe id="f" src="./index.html"></iframe>
+<script>
+/* 임시 점검용 파일: iframe 앱에 예시 줄을 넣어 좁은 화면(390px) 카드 모양을 확인만 한다. 서버에는 아무것도 저장하지 않는다. */
+const f = document.getElementById('f');
+function run() {
+  const w = f.contentWindow, d = w.document;
+  let ready = false;
+  try { ready = w.eval("typeof state !== 'undefined' && !!state && !!document.getElementById('app') && !document.getElementById('app').hidden"); } catch (e) {}
+  if (!ready) return false;
+  const tab = location.hash.slice(1) || 'home';
+  const btn = d.querySelector('nav button[data-tab="' + tab + '"]');
+  if (!btn) return false;
+  if (!btn.classList.contains('on')) btn.click();
+  if (tab === 'inv') setTimeout(() => {
+    w.eval(`
+      invList = [
+        { id: 'demo-1', status: 'done', inv_date: '2026-12-18', store_id: state.stores[0].id, supplier: '한강수산', category: 'food', total: 1234560, created_at: '2026-12-18T05:30:00Z' },
+        { id: 'demo-2', status: 'pending', inv_date: '2026-12-19', store_id: state.stores[1].id, supplier: '바다수산', category: 'supplies', total: 84500, created_at: '2026-12-19T01:10:00Z' }
+      ];
+      drawInv();
+    `);
+  }, 1500);
+  if (tab === 'pay') setTimeout(() => {
+    w.eval(`
+      payReqs = [
+        { id: 'demo-1', status: 'requested', created_at: '2026-12-19T02:00:00Z', store_id: state.stores[0].id, supplier: '한강수산', amount: 1234560, invoices: [{ inv_date: '2026-12-18', total: 1234560 }], memo: '' },
+        { id: 'demo-2', status: 'paid', created_at: '2026-12-15T02:00:00Z', paid_at: '2026-12-16T03:00:00Z', store_id: state.stores[1].id, supplier: '바다수산', amount: 84500, invoices: [{ inv_date: '2026-12-14', total: 84500 }], memo: '' }
+      ];
+      paySup = {};
+      drawPay();
+    `);
+  }, 1500);
+  return true;
+}
+function start() { const iv = setInterval(() => { if (run()) clearInterval(iv); }, 300); }
+f.addEventListener('load', start);
+addEventListener('hashchange', () => { const iv = setInterval(() => { if (run()) clearInterval(iv); }, 300); });
+start();
+</script>
+</body>
+</html>
