@@ -19,16 +19,16 @@
   .htitle { font-size: 16px; margin: 6px 0 10px; }
   .htitle small { font-weight: 400; font-size: 12px; color: var(--sub); margin-left: 8px; }
   #hTodo { margin-bottom: 26px; }
-  .todo, .hstore { font: inherit; color: var(--text); text-align: left; background: var(--card); border: 1px solid var(--line);
+  #hTodo .todo, .hstore { font: inherit; color: var(--text); text-align: left; background: var(--card); border: 1px solid var(--line);
                    border-radius: 12px; box-shadow: 0 1px 3px rgba(20,15,60,.05); }
-  .todo { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
+  #hTodo .todo { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; margin-bottom: 10px; cursor: pointer;
           border-left: 5px solid var(--warn); }
-  .todo.none { border-left-color: var(--good); cursor: default; }
-  .todo i { font-style: normal; font-size: 24px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: var(--bg); border-radius: 12px; }
-  .todo span { flex: 1; min-width: 0; } .todo b { display: block; font-size: 16px; }
-  .todo small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
-  .todo em { font-style: normal; font-size: 24px; color: var(--sub); }
-  button.todo:hover, button.hstore:hover { border-color: var(--accent); }
+  #hTodo .todo.none { border-left-color: var(--good); cursor: default; }
+  #hTodo .todo i { font-style: normal; font-size: 24px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: var(--bg); border-radius: 12px; }
+  #hTodo .todo span { flex: 1; min-width: 0; } #hTodo .todo b { display: block; font-size: 16px; }
+  #hTodo .todo small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
+  #hTodo .todo em { font-style: normal; font-size: 24px; color: var(--sub); }
+  #hTodo button.todo:hover, button.hstore:hover { border-color: var(--accent); }
   .hgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .hstore { display: block; padding: 16px 18px; cursor: pointer; }
   .hstore.sum { background: var(--accent-weak); cursor: default; }
@@ -483,7 +483,7 @@
     <button class="tile" data-v="sales"><i>💰</i><span><b>매출 입력</b><small id="tSales"></small></span><em>›</em></button>
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.20-1</div>
+    <div class="ver">화면 버전 12.20-2</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
