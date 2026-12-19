@@ -20,11 +20,20 @@ function run() {
   try { ready = w.eval("typeof state !== 'undefined' && !!state && !!document.getElementById('app') && !document.getElementById('app').hidden"); } catch (e) {}
   if (!ready) return false;
   const tab = location.hash.slice(1) || 'home';
-  const realTab = tab === 'salescount' ? 'settings' : tab;
+  const realTab = tab === 'salescount' ? 'settings' : tab === 'entrydup' ? 'entry' : tab;
   const btn = d.querySelector('nav button[data-tab="' + realTab + '"]');
   if (!btn) return false;
   if (!btn.classList.contains('on')) btn.click();
   if (tab === 'salescount') setTimeout(() => { d.getElementById('sSalesCount').closest('.card').scrollIntoView({ block: 'start' }); }, 400);
+  if (tab === 'entrydup') setTimeout(() => {
+    w.eval(`
+      state.records[state.stores[0].id + '|2026-12'] = { v: { hall_card: 1000000, hall_cash: 200000 }, memo: '' };
+      state.sales[state.stores[0].id + '|2026-12'] = { hall_card: 500000, hall_cash: 100000, delivery: 50000, n: 3 };
+      document.getElementById('eStore').value = state.stores[0].id;
+      document.getElementById('eMonth').value = '2026-12';
+      renderEntry();
+    `);
+  }, 400);
   if (tab === 'inv') setTimeout(() => {
     w.eval(`
       invList = [
