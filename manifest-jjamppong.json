@@ -2,7 +2,7 @@
   "name": "택이짬뽕 명세서",
   "short_name": "택이짬뽕 명세서",
   "id": "staff-jjamppong",
-  "start_url": "./#staff",
+  "start_url": "./#staff-jjamppong",
   "scope": "./",
   "display": "standalone",
   "lang": "ko",

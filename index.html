@@ -29,7 +29,7 @@
   .todo small { display: block; color: var(--sub); font-size: 12px; margin-top: 2px; }
   .todo em { font-style: normal; font-size: 24px; color: var(--sub); }
   button.todo:hover, button.hstore:hover { border-color: var(--accent); }
-  .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .hgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
   .hstore { display: block; padding: 16px 18px; cursor: pointer; }
   .hstore.sum { background: var(--accent-weak); cursor: default; }
   .hstore > b { display: block; font-size: 16px; margin-bottom: 10px; }
@@ -121,6 +121,8 @@
   .stores input.link { flex: 1; min-width: 220px; color: var(--sub); font-size: 12px; }
   .hint { color: var(--sub); font-size: 13px; line-height: 1.7; }
   .notice { background: #fff8e6; border: 1px solid #f1dca6; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
+  .notice.dup { background: #fff1f0; border-color: #f3b7b2; color: #8a1c1c; }
+  .row small.dup { color: var(--bad); font-weight: 600; }
   .overlay { display: none; position: fixed; inset: 0; background: rgba(20,25,35,.5); z-index: 10;
              align-items: center; justify-content: center; padding: 24px; }
   .overlay.on { display: flex; }
@@ -140,7 +142,7 @@
   .field input, .field select { width: 100%; }
   .items { font-size: 12px; color: var(--sub); line-height: 1.7; max-height: 140px; overflow: auto; }
   body.drag::after { content: '여기에 통장 거래내역 파일을 놓으세요'; position: fixed; inset: 12px; z-index: 20;
-    border: 3px dashed var(--accent); border-radius: 14px; background: rgba(253,236,230,.92); display: flex;
+    border: 3px dashed var(--accent); border-radius: 14px; background: rgba(236,235,250,.94); display: flex;
     align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--accent); pointer-events: none; }
   .print-title { display: none; }
   /* 로그인 · 첫 화면 */
@@ -256,13 +258,49 @@
     .modal { width: 100%; height: 100%; border-radius: 0; padding: 14px 12px; }
     .modal .bar > label { flex-basis: 100%; }
     .ivimg { min-height: 180px; }
+    /* 거래명세서 · 결제 요청 표: 좁은 화면에서는 한 줄을 카드 한 장처럼 보여 준다 */
+    #tab-inv .scroll, #tab-pay .scroll { border: 0; border-radius: 0; overflow: visible; background: none; }
+    #iTable, #pTable { display: block; background: none; }
+    #iTable tr, #pTable tr { display: block; }
+    #iTable tr:first-child, #pTable tr:first-child { display: none; }   /* 열 제목 줄 숨김 */
+    #iTable tr[data-id], #pTable tr[data-id] {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+      margin: 0 0 8px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      white-space: normal;
+    }
+    #iTable tr[data-id] td, #pTable tr[data-id] td {
+      display: block; position: static; border: 0; padding: 0; background: none !important; white-space: normal;
+      text-align: left; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums;
+    }
+    #iTable tr[data-id] td:nth-child(1) { order: 1; }
+    #iTable tr[data-id] td:nth-child(6) { order: 2; margin-left: auto; font-size: 15px; font-weight: 700; color: var(--text); }
+    #iTable tr[data-id] td:nth-child(4) { order: 3; flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--text); }
+    #iTable tr[data-id] td:nth-child(2) { order: 4; } #iTable tr[data-id] td:nth-child(2)::before { content: '거래일 '; }
+    #iTable tr[data-id] td:nth-child(3) { order: 5; } #iTable tr[data-id] td:nth-child(3)::before { content: '· '; }
+    #iTable tr[data-id] td:nth-child(5) { order: 6; } #iTable tr[data-id] td:nth-child(5)::before { content: '· '; }
+    #iTable tr[data-id] td:nth-child(7) { order: 7; flex-basis: 100%; font-size: 12px; }
+    #iTable tr[data-id] td:nth-child(7)::before { content: '올림 '; }
+    #pTable tr[data-id] td:nth-child(1) { order: 1; }
+    #pTable tr[data-id] td:nth-child(7) { order: 2; margin-left: auto; font-size: 15px; font-weight: 700; color: var(--text); }
+    #pTable tr[data-id] td:nth-child(4) { order: 3; flex-basis: 100%; font-size: 15px; font-weight: 700; color: var(--text); }
+    #pTable tr[data-id] td:nth-child(2) { order: 4; } #pTable tr[data-id] td:nth-child(2)::before { content: '요청일 '; }
+    #pTable tr[data-id] td:nth-child(3) { order: 5; } #pTable tr[data-id] td:nth-child(3)::before { content: '· '; }
+    #pTable tr[data-id] td:nth-child(6) { order: 6; } #pTable tr[data-id] td:nth-child(6)::before { content: '· 명세서 '; }
+    #pTable tr[data-id] td:nth-child(5) { order: 7; flex-basis: 100%; font-size: 12px; }
+    #pTable tr[data-id] td:nth-child(5)::before { content: '입금 계좌 '; }
+    #iTable tr.total, #pTable tr.total {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8f7fb;
+    }
+    #iTable tr.total td, #pTable tr.total td { display: block; border: 0; padding: 0; background: none; font-size: 13px; }
+    #iTable tr.total td:last-child { display: none; }
+    #iTable tr td.empty, #pTable tr td.empty { display: block; border: 0; padding: 22px 10px; text-align: center; }
   }
-  /* 컴퓨터 화면에서는 전체를 키워서 보여 준다 */
-  @media (min-width: 901px) { body { zoom: 1.12; } }
+  /* 컴퓨터 화면에서는 글자만 조금 키워 보여 준다 (확대 zoom은 고정 팝업·토스트 위치가 어긋나서 쓰지 않는다) */
+  @media (min-width: 901px) { body { font-size: 15px; } }
   @media (min-width: 901px) and (max-width: 1279px) { .groups, .wide .rows { grid-template-columns: 1fr; } .entry { grid-template-columns: 1fr 300px; } }
-  @media (min-width: 1280px) { body { zoom: 1.25; } main { max-width: 1320px; } }
+  @media (min-width: 1280px) { main { max-width: 1320px; } }
   @media print {
-    body { zoom: 1; }
     header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini { display: none !important; }
     body { background: #fff; } main { padding: 0; max-width: none; }
     .card { break-inside: avoid; border-color: #999; }
@@ -325,6 +363,7 @@
     <button class="btn" id="ePrint">정산서 인쇄</button>
     <button class="btn danger" id="eClear">이 달 비우기</button>
   </div>
+  <div class="notice dup" id="eDupNotice" hidden></div>
   <div class="entry">
     <div>
       <div class="groups" id="eGroups"></div>
@@ -414,6 +453,11 @@
     <p class="hint" style="margin:8px 0 0">켜 두면 명세서 합계가 정산에 자동으로 더해집니다. 같은 거래처 대금을 통장 거래내역에서도 식자재로 넣으면 두 번 잡히니, 그런 출금은 거래내역 불러오기에서 [제외]로 두세요.</p>
   </div>
   <div class="card">
+    <h2>매장 일별 매출 반영</h2>
+    <label><input type="checkbox" id="sSalesCount"> 매장 직원이 입력한 일별 매출을 정산 매출(홀 카드·현금, 배달)에 더한다</label>
+    <p class="hint" style="margin:8px 0 0">켜 두면 직원이 매장 화면에서 날짜별로 입력한 매출 합계가 정산의 해당 항목에 자동으로 더해집니다. 같은 매출을 [월 정산 입력]에 직접 넣으면 두 번 잡히니 한쪽에만 넣어 주세요. 이 설정은 지금 쓰는 브라우저에만 저장됩니다.</p>
+  </div>
+  <div class="card">
     <h2>본사 비밀번호 변경</h2>
     <div class="bar" style="margin:0">
       <input type="password" id="pwOld" placeholder="현재 비밀번호" autocomplete="current-password">
@@ -439,7 +483,7 @@
     <button class="tile" data-v="sales"><i>💰</i><span><b>매출 입력</b><small id="tSales"></small></span><em>›</em></button>
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.16-3</div>
+    <div class="ver">화면 버전 12.20-1</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -675,6 +719,12 @@ $('logout').onclick = async () => { try { await api('logout'); } catch (e) {} se
 
 /* ---------- 홈 화면에 추가 ---------- */
 const TKEY = 'jeongsan-staff';
+// 브랜드별 홈 화면 아이콘(#staff-jjamppong / #staff-jogae)이 가리키는 매장 링크 (기존 #staff 아이콘은 TKEY를 쓴다)
+const TKEY_KIND = { jjamppong: 'jeongsan-staff-jjamppong', jogae: 'jeongsan-staff-jogae' };
+// 매장 일별 매출을 정산 매출에 더할지: 이 브라우저에 저장하고, 저장된 값이 없으면 켜짐(기존 동작 그대로)
+const SALES_COUNT_KEY = 'jeongsan-sales-count';
+let salesCount = true;
+try { salesCount = localStorage.getItem(SALES_COUNT_KEY) !== '0'; } catch (e) {}
 const UA = navigator.userAgent;
 const isIOS = /iPad|iPhone|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -714,10 +764,23 @@ document.querySelectorAll('.inst').forEach(b => b.onclick = installApp);
 async function boot() {
   let m = location.hash.match(/^#s=([0-9a-f]{16,})$/);
   // 홈 화면 아이콘(직원용)으로 열면 주소에 매장 링크가 없으므로, 이 휴대폰에 저장해 둔 링크를 쓴다
-  if (!m && location.hash === '#staff') {
-    let t = ''; try { t = localStorage.getItem(TKEY) || ''; } catch (e) {}
-    m = t.match(/^([0-9a-f]{16,})$/) && [0, t];
-    if (!m) { $('boot').textContent = '이 휴대폰에 저장된 매장 링크가 없습니다. 본사에서 받은 직원용 링크를 다시 열어 주세요.'; return show('boot'); }
+  // 브랜드별 아이콘은 브랜드별로 저장한 링크를 먼저 읽어, 한 폰에 두 매장 아이콘을 둬도 서로 덮어쓰지 않는다
+  if (!m) {
+    const hm = location.hash.match(/^#staff(?:-(jjamppong|jogae))?$/);
+    if (hm) {
+      const kind = hm[1] || '';
+      let t = '';
+      try {
+        t = (kind && localStorage.getItem(TKEY_KIND[kind])) || '';
+        if (!t) t = localStorage.getItem(TKEY) || '';   // 예전 화면에서 저장한 링크(브랜드 구분 없음)
+      } catch (e) {}
+      m = t.match(/^([0-9a-f]{16,})$/) && [0, t];
+      if (!m) {
+        const bn = kind === 'jjamppong' ? '택이짬뽕 ' : kind === 'jogae' ? '택이네 조개전골 ' : '';
+        $('boot').textContent = `이 휴대폰에 ${bn}매장 링크가 없습니다. 본사에서 받은 직원용 링크를 다시 열어 주세요.`;
+        return show('boot');
+      }
+    }
   }
   if (!m) setManifest('manifest.json');
   try {
@@ -759,7 +822,8 @@ async function startAdmin() {
 }
 const getRec = (sid, ym) => state.records[rkey(sid, ym)];
 const getInv = (sid, ym) => state.invCount ? state.sums[rkey(sid, ym)] : null;
-const getSales = (sid, ym) => state.sales[rkey(sid, ym)];
+const getDailySales = (sid, ym) => state.sales[rkey(sid, ym)];
+const getSales = (sid, ym) => salesCount ? getDailySales(sid, ym) : null;
 const hasData = (sid, ym) => !!(getRec(sid, ym) || getInv(sid, ym) || getSales(sid, ym));
 function ensureRec(sid, ym) { return state.records[rkey(sid, ym)] ||= { v: {}, memo: '' }; }
 function pruneRec(sid, ym) {
@@ -852,14 +916,14 @@ function renderHome() {
   $('hMonth').textContent = ymLabel(ym);
   const total = blank();
   const cards = sortedStores().map(st => {
-    const c = calc(st.id, ym), ds = getSales(st.id, ym), inv = state.sums[rkey(st.id, ym)] || {};
+    const c = calc(st.id, ym), ds = getDailySales(st.id, ym), inv = state.sums[rkey(st.id, ym)] || {};
     addCalc(total, c);
     const invN = Object.values(inv).reduce((a, x) => a + x.n, 0);
     return `<button class="hstore" data-store="${st.id}">
       <b>${esc(label(st))}</b>
       <div class="hnum"><span>매출</span><strong>${fmt(c.sales)}</strong></div>
       <div class="hnum"><span>영업이익</span><strong class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)} <small>${pct(c.op, c.sales)}</small></strong></div>
-      <small>매장 매출 입력 ${ds ? ds.n : 0}일 · 거래명세서 ${invN}건</small></button>`;
+      <small>매장 매출 입력 ${ds ? ds.n : 0}일${!salesCount && ds ? ' (반영 안 함)' : ''} · 거래명세서 ${invN}건</small></button>`;
   }).join('');
   $('hStores').innerHTML = (state.stores.length > 1 ? `<div class="hstore sum">
       <b>전체 매장 합계</b>
@@ -897,16 +961,27 @@ function renderEntry() {
 function renderSummary() {
   const sid = $('eStore').value, ym = $('eMonth').value, prev = shiftYm(ym, -1);
   const c = calc(sid, ym), p = calc(sid, prev), inv = getInv(sid, ym) || {};
+  const rec = getRec(sid, ym), daily = getDailySales(sid, ym), ds = getSales(sid, ym);
   for (const g of GROUPS) {
     $('sub-' + g.id).textContent = fmt(c[g.id]) + '원';
     for (const [id] of g.items) $('inv-' + id).textContent = inv[id] ? `+ 거래명세서 ${inv[id].n}건 ${fmt(inv[id].total)}원` : '';
   }
-  const ds = getSales(sid, ym);
-  for (const id of ['hall_card', 'hall_cash', 'delivery']) {
+  // 본사에서 직접 입력한 매출과 직원이 입력한 일별 매출이 같은 항목에 함께 있으면 두 번 더해진다
+  const SALES_DUP_IDS = ['hall_card', 'hall_cash', 'delivery'];
+  const dupIds = ds ? SALES_DUP_IDS.filter(id => (rec && rec.v[id] || 0) > 0 && (daily && daily[id] || 0) > 0) : [];
+  for (const id of SALES_DUP_IDS) {
     const el = $('inv-' + id);
     el.classList.toggle('link', !!ds);
-    if (ds) el.textContent = `+ 매장 입력 ${ds.n}일 ${fmt(ds[id])}원 ›`;
+    el.classList.toggle('dup', dupIds.includes(id));
+    if (ds) el.textContent = (dupIds.includes(id) ? '⚠ 두 번 합산됨 · ' : '') + `+ 매장 입력 ${ds.n}일 ${fmt(ds[id])}원 ›`;
   }
+  const dup = $('eDupNotice');
+  if (dupIds.length) {
+    dup.innerHTML = '⚠ <b>매출이 두 번 더해지고 있습니다.</b> 이 매장은 본사에서 직접 입력한 매출과 직원이 입력한 일별 매출이 함께 있어, 같은 항목이 정산 매출에 두 번 잡힙니다.<br>' +
+      esc(dupIds.map(id => `${LABEL[id]} ${fmt(rec.v[id])}원 + 매장 입력 ${fmt(daily[id])}원`).join(', ')) +
+      ' → <b>한쪽만 남기거나</b>, [매장·설정]에서 <b>매장 일별 매출 반영</b>을 꺼 주세요.';
+  }
+  dup.hidden = !dupIds.length;
   const row = (cls, name, v, ratio) =>
     `<tr class="${cls}"><td>${name}</td><td>${fmt(v)}</td><td>${ratio ? pct(v, c.sales) : ''}</td></tr>`;
   $('eSummary').innerHTML =
@@ -1429,6 +1504,7 @@ function renderSettings() {
       <button class="btn" data-a="token">새 링크</button>
       <button class="btn danger" data-a="del">삭제</button></li>`).join('');
   $('sInvCount').checked = state.invCount;
+  $('sSalesCount').checked = salesCount;
 }
 async function settingsAction(fn) {
   try { await fn(); await reload(); } catch (e) { alert(e.message); }
@@ -1466,6 +1542,11 @@ $('sBrandAdd').onclick = () => {
   settingsAction(async () => { await api('addBrand', { name: b }); $('sNewBrand').value = ''; });
 };
 $('sInvCount').onchange = e => settingsAction(() => api('setInvCount', { value: e.target.checked }));
+$('sSalesCount').onchange = e => {
+  salesCount = e.target.checked;
+  try { localStorage.setItem(SALES_COUNT_KEY, salesCount ? '1' : '0'); } catch (err) {}
+  toast(salesCount ? '매장 일별 매출을 정산 매출에 반영합니다.' : '매장 일별 매출을 정산 매출에서 뺍니다.');
+};
 $('pwChange').onclick = async () => {
   try {
     await api('changePassword', { password: $('pwOld').value, newPassword: $('pwNew').value });
@@ -1487,14 +1568,23 @@ $('sBackup').onclick = async () => {
 let sInvoices = [], sCur = null, sToday = '';
 async function startStaff() {
   const d = await api('staffInit');
+  // 매장 브랜드에 맞춰 홈 화면 아이콘과 색을 바꾼다 (홈 화면에 추가할 때 이 아이콘이 쓰인다)
+  const jj = /짬뽕/.test(d.store.brand + d.store.name), col = jj ? '#390c0f' : '#06004c';
+  const kind = jj ? 'jjamppong' : 'jogae';
+  // 브랜드 아이콘(#staff-jjamppong / #staff-jogae)으로 열었는데 저장된 링크가 다른 브랜드 매장이면 잘못된 매장을 보여 주지 않는다
+  const hm = location.hash.match(/^#staff-(jjamppong|jogae)$/);
+  if (hm && hm[1] !== kind) {
+    const want = hm[1] === 'jjamppong' ? '택이짬뽕' : '택이네 조개전골';
+    $('boot').textContent = `이 홈 화면 아이콘은 ${want} 매장용인데, 이 휴대폰에 저장된 링크는 ${d.store.brand ? d.store.brand + ' ' : ''}${d.store.name} 매장입니다. 본사에서 받은 ${want} 매장의 직원용 링크를 다시 열어 주세요.`;
+    return show('boot');
+  }
   $('sStoreName').textContent = (d.store.brand ? d.store.brand + ' ' : '') + d.store.name;
   document.title = '거래명세서 등록 · ' + $('sStoreName').textContent;
   sInvoices = d.invoices; sToday = d.today;
-  // 매장 브랜드에 맞춰 홈 화면 아이콘과 색을 바꾼다 (홈 화면에 추가할 때 이 아이콘이 쓰인다)
-  const jj = /짬뽕/.test(d.store.brand + d.store.name), col = jj ? '#390c0f' : '#06004c';
   $('icoFav').href = $('icoApple').href = jj ? 'icon-jjamppong.png' : 'icon-jogae.png';
   $('icoTitle').content = d.store.name + ' 명세서';
-  try { localStorage.setItem(TKEY, STORE); } catch (e) {}
+  // 브랜드별로 링크를 따로 저장해 한 폰에 두 매장 아이콘을 둬도 서로 덮어쓰지 않는다 (기존 #staff 아이콘을 위해 TKEY에도 함께 저장)
+  try { localStorage.setItem(TKEY, STORE); localStorage.setItem(TKEY_KIND[kind], STORE); } catch (e) {}
   setManifest(jj ? 'manifest-jjamppong.json' : 'manifest-jogae.json');
   document.documentElement.style.setProperty('--accent', col);
   document.querySelector('#staff .s-head').style.background = col;
