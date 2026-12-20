@@ -186,6 +186,7 @@
           border: 1px solid var(--line); border-radius: 14px; padding: 20px 16px; margin-bottom: 12px; font: inherit; cursor: pointer;
           box-shadow: 0 1px 3px rgba(0,0,0,.05); }
   .tile:active { background: #efedf5; }
+  a.tile { text-decoration: none; }
   .tile i { font-style: normal; font-size: 30px; width: 54px; height: 54px; flex: none; display: grid; place-items: center;
             background: var(--bg); border-radius: 14px; }
   .tile span { flex: 1; min-width: 0; }
@@ -485,8 +486,9 @@
     <button class="tile" data-v="inv"><i>📷</i><span><b>거래명세서 올리기</b><small id="tInv"></small></span><em>›</em></button>
     <button class="tile" data-v="sales"><i>💰</i><span><b>매출 입력</b><small id="tSales"></small></span><em>›</em></button>
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
+    <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.20-3</div>
+    <div class="ver">화면 버전 12.20-4</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -1585,6 +1587,7 @@ async function startStaff() {
     $('boot').textContent = `이 홈 화면 아이콘은 ${want} 매장용인데, 이 휴대폰에 저장된 링크는 ${d.store.brand ? d.store.brand + ' ' : ''}${d.store.name} 매장입니다. 본사에서 받은 ${want} 매장의 직원용 링크를 다시 열어 주세요.`;
     return show('boot');
   }
+  $('tCt').href = 'contract.html#s=' + STORE;
   $('sStoreName').textContent = (d.store.brand ? d.store.brand + ' ' : '') + d.store.name;
   document.title = '거래명세서 등록 · ' + $('sStoreName').textContent;
   sInvoices = d.invoices; sToday = d.today;
@@ -1696,7 +1699,7 @@ function showView(v) {
   scrollTo(0, 0);
 }
 $('vHome').addEventListener('click', e => {
-  const t = e.target.closest('.tile'); if (!t) return;
+  const t = e.target.closest('.tile'); if (!t || !t.dataset.v) return;   // 근로계약서는 다른 화면(링크)으로 이동
   history.pushState({ v: t.dataset.v }, '');     // 휴대폰의 뒤로 가기 버튼으로 처음 화면에 돌아오게 한다
   showView(t.dataset.v);
 });

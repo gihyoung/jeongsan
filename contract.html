@@ -368,7 +368,7 @@ function header(sub) {
   $('topTitle').textContent = sub;
   $('topRight').innerHTML = BOOT.role === 'admin'
     ? `<a href="./">정산 화면으로</a>`
-    : `<button id="lockBtn">잠그기</button>`;
+    : `<a href="./#s=${esc(AUTH.store)}">‹ 처음 화면</a><button id="lockBtn">잠그기</button>`;
   const lb = $('lockBtn'); if (lb) lb.onclick = () => { sessionStorage.removeItem('jeongsan-ct-ticket:' + AUTH.store); location.reload(); };
 }
 
@@ -401,6 +401,7 @@ async function pinGate() {
       <p class="hint" id="pinMsg"></p><button class="btn primary big" id="pinGo">들어가기</button>
       <p class="hint">비밀번호를 모르면 본사에 물어보세요. 5번 틀리면 10분 동안 잠겨요.</p>`
       : `<p>아직 점장 비밀번호가 없습니다.<br>본사에 <b>점장 비밀번호를 정해 달라고</b> 요청해 주세요.</p>`}
+    <p class="center"><a href="./#s=${esc(AUTH.store)}">‹ 처음 화면으로</a></p>
   </div>`;
   if (!st.pin_set) return;
   const go = async () => {
