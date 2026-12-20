@@ -108,6 +108,12 @@
   table.grid tr.click:hover td { background: #f4f3fa; }
   .tag { display: inline-block; font-size: 12px; border-radius: 4px; padding: 1px 7px; }
   .tag.pend { background: #fff1d6; color: var(--warn); } .tag.done { background: #e2f5ec; color: var(--good); }
+  .tag.card { background: #e6efff; color: #1d4ed8; } .tag.unpaid { background: #f1eff6; color: var(--sub); }
+  .paybox { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .paybox button { font: inherit; font-size: 15px; padding: 12px 6px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); cursor: pointer; }
+  .paybox button.on { border-color: var(--accent); background: var(--accent-weak); font-weight: 700; }
+  .paybox button small { display: block; font-size: 12px; color: var(--sub); font-weight: 400; margin-top: 2px; }
+  .modal tr.auto td { background: #eef4ff; color: #3b4a6b; } .modal td .why { display: block; font-size: 11px; color: #1d4ed8; }
   .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
   .chart { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding: 10px 6px 0; }
   .chart .m { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
@@ -493,7 +499,7 @@
   <div class="card">
     <h2>거래명세서 금액 반영</h2>
     <label><input type="checkbox" id="sInvCount"> 등록된 거래명세서 금액을 정산의 해당 항목(식자재 등)에 더한다</label>
-    <p class="hint" style="margin:8px 0 0">켜 두면 명세서 합계가 정산에 자동으로 더해집니다. 같은 거래처 대금을 통장 거래내역에서도 식자재로 넣으면 두 번 잡히니, 그런 출금은 거래내역 불러오기에서 [제외]로 두세요.</p>
+    <p class="hint" style="margin:8px 0 0">켜 두면 명세서 합계가 정산에 자동으로 더해집니다. 통장 거래내역을 불러올 때, 카드로 결제한 명세서나 본사가 결제한 결제 요청과 금액이 같고 날짜가 3일 안쪽인 출금은 자동으로 [제외]됩니다. 남은 것 중 거래처 대금이 있으면 직접 [제외]로 바꿔 주세요.</p>
   </div>
   <div class="card">
     <h2>매장 일별 매출 반영</h2>
@@ -542,6 +548,9 @@
         <div class="field"><label>거래일</label><div class="datebox"><span id="sfDateTxt"></span><input type="date" id="sfDate"></div></div>
         <div class="field"><label>합계 금액 (원)</label><input type="text" inputmode="numeric" id="sfTotal" placeholder="0"></div>
         <div class="field"><label>분류</label><select id="sfCat"></select></div>
+        <div class="field"><label>결제 (꼭 골라 주세요)</label><div class="paybox" id="sfPay">
+          <button type="button" data-pay="card">💳 카드로 결제함<small>매장에서 이미 냈어요</small></button>
+          <button type="button" data-pay="unpaid">🧾 아직 안 냄<small>본사에 결제 요청</small></button></div></div>
         <div class="actions">
           <button class="btn danger" id="sfCancel">삭제</button>
           <button class="btn primary" id="sfSave">등록</button>
@@ -663,6 +672,7 @@
         <div class="field"><label>거래일</label><input type="date" id="ivDate"></div>
         <div class="field"><label>합계 금액 (원)</label><input type="text" inputmode="numeric" id="ivTotal"></div>
         <div class="field"><label>정산 항목</label><select id="ivCat"></select></div>
+        <div class="field"><label>결제</label><select id="ivPay"><option value="unpaid">🧾 아직 안 냄 (결제 요청 대상)</option><option value="card">💳 매장에서 카드로 결제함</option></select></div>
         <div class="field"><label>인식된 품목</label><div class="items" id="ivItems"></div></div>
       </div>
     </div>
@@ -727,8 +737,17 @@ async function api(action, body = {}, url = API) {
   } catch (e) { throw new Error('서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   const j = await r.json().catch(() => ({ error: '서버 응답을 읽지 못했습니다.' }));
   if (r.status === 401 && SESSION && !['login', 'changePassword'].includes(action)) { setSession(''); showAuth(false); }
-  if (!r.ok) throw new Error(j.error || '요청을 처리하지 못했습니다.');
+  if (!r.ok) { const e = new Error(j.error || '요청을 처리하지 못했습니다.'); e.code = j.code || ''; throw e; }
   return j;
+}
+// 같은 명세서가 이미 있다고 하면 한 번 묻고, 그래도 등록한다고 하면 force 로 다시 보낸다
+async function saveInvoice(action, body) {
+  try { return await api(action, body); }
+  catch (e) {
+    if (e.code !== 'dup') throw e;
+    if (!confirm(e.message + '\n\n다른 명세서가 맞으면 [확인]을 눌러 그래도 등록하세요.\n같은 명세서면 [취소]를 누르고 이 명세서를 삭제하세요.')) return null;
+    return api(action, { ...body, force: true });
+  }
 }
 function setSession(s) {
   SESSION = s;
@@ -1296,20 +1315,55 @@ async function importFile(file) {
   }
   if (!txs) return alert('거래내역을 찾지 못했습니다.\n거래일자와 입금·출금 금액 열이 있는 통장 거래내역 파일인지 확인해 주세요.');
   const fp = sid + '|' + file.name + '|' + file.size;
-  if (state.imports[fp] && !confirm(`이 파일은 ${state.imports[fp]}에 이미 반영한 적이 있습니다.\n다시 불러오면 금액이 두 번 더해질 수 있습니다. 계속할까요?`)) return;
-  imp = { sid, fp, name: file.name, txs };
+  if (state.imports[fp] && !confirm(`이 파일은 ${state.imports[fp]}에 이미 반영한 적이 있습니다.\n이미 반영한 거래는 자동으로 [제외]되지만, 예전에(이 기능 전에) 반영한 거래는 알 수 없어 두 번 더해질 수 있습니다. 계속할까요?`)) return;
+  imp = { sid, fp, name: file.name, txs, checkErr: '' };
+  await markDup(imp);
   $('impOnlyUn').checked = false;
   $('imp').classList.add('on');
   renderImp();
+}
+/* 같은 돈이 두 번 잡히지 않게: (1) 전에 이미 반영한 거래 (2) 카드로 결제한 명세서 (3) 본사가 결제 완료한 결제 요청(이체)
+   과 금액이 같고 날짜가 가까운(3일 이내) 출금은 자동으로 [제외]로 둔다. 표에서 직접 바꿀 수 있다. */
+const sha256hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))]
+  .map(x => x.toString(16).padStart(2, '0')).join('');
+const kstDay = iso => new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(0, 10);
+const dayGap = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+const shiftDay = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+async function markDup(im) {
+  const cnt = {};
+  for (const t of im.txs) {      // 같은 날 같은 금액·내용이 여러 번이면 순번으로 구분
+    const base = `${t.date}|${t.inn ? '+' + t.inn : '-' + t.out}|${t.desc}`;
+    t.key = await sha256hex(base + '|' + (cnt[base] = (cnt[base] || 0) + 1));
+  }
+  const ex = (t, why) => { t.cat = 'x'; t.why = why; t.auto = true; };
+  try {
+    const done = new Set((await api('importedTx', { store_id: im.sid, keys: im.txs.map(t => t.key) })).keys);
+    im.txs.forEach(t => { if (done.has(t.key)) ex(t, '이미 정산에 반영한 거래'); });
+    if (!state.invCount) return;      // 명세서 금액을 정산에 더하지 않으면 겹칠 일이 없다
+    const days = im.txs.map(t => t.date).sort();
+    const src = await api('dupSources', { store_id: im.sid, from: shiftDay(days[0], -5), to: shiftDay(days[days.length - 1], 5) });
+    const pool = [
+      ...src.card.map(c => ({ amt: Number(c.total), date: c.inv_date, why: `카드 결제한 명세서와 같음 · ${c.supplier || '거래처 없음'} ${c.inv_date.slice(5).replace('-', '/')}` })),
+      ...src.paid.map(q => ({ amt: Number(q.amount), date: kstDay(q.paid_at), why: `본사가 결제한 결제 요청과 같음 · ${q.supplier} ${kstDay(q.paid_at).slice(5).replace('-', '/')}` })),
+    ];
+    for (const t of im.txs) {
+      if (t.auto || !t.out || t.inn) continue;
+      let best = null;
+      for (const c of pool) if (!c.used && c.amt === t.out && dayGap(c.date, t.date) <= 3 && (!best || dayGap(c.date, t.date) < dayGap(best.date, t.date))) best = c;
+      if (best) { best.used = true; ex(t, best.why); }
+    }
+  } catch (e) { im.checkErr = '중복 확인을 하지 못했습니다(' + e.message + '). 겹치는 거래가 없는지 직접 확인해 주세요.'; }
 }
 function renderImp() {
   const un = imp.txs.filter(t => !t.cat).length, only = $('impOnlyUn').checked;
   const months = [...new Set(imp.txs.map(t => t.date.slice(0, 7)))].sort();
   $('impTitle').textContent = `통장 거래내역 → ${storeName(imp.sid)} 정산에 반영`;
   $('impInfo').innerHTML = `${esc(imp.name)} · 거래 ${imp.txs.length}건 · ${months.map(ymLabel).join(', ')} · ` +
-    (un ? `<b class="neg">미분류 ${un}건</b> (항목을 고르지 않으면 반영되지 않습니다)` : '<b class="pos">모두 분류됨</b>');
+    (un ? `<b class="neg">미분류 ${un}건</b> (항목을 고르지 않으면 반영되지 않습니다)` : '<b class="pos">모두 분류됨</b>') +
+    (imp.txs.some(t => t.auto) ? `<br><b style="color:#1d4ed8">파란 줄 ${imp.txs.filter(t => t.auto).length}건은 이미 들어간 돈과 같아서 자동으로 [제외]했습니다.</b> (명세서·결제 요청과 금액이 같고 날짜가 3일 안쪽이거나, 전에 반영한 거래) 아니면 직접 항목을 바꿔 주세요.` : '') +
+    (imp.checkErr ? `<br><b class="neg">${esc(imp.checkErr)}</b>` : '');
   $('impBody').innerHTML = imp.txs.map((t, i) => only && t.cat ? '' :
-    `<tr class="${t.cat ? '' : 'un'}"><td>${t.date}</td><td class="desc">${esc(t.desc)}</td>
+    `<tr class="${t.auto ? 'auto' : t.cat ? '' : 'un'}"><td>${t.date}</td><td class="desc">${esc(t.desc)}${t.why ? `<span class="why">${esc(t.why)}</span>` : ''}</td>
      <td>${t.inn ? fmt(t.inn) : ''}</td><td>${t.out ? fmt(t.out) : ''}</td>
      <td><select data-i="${i}">${CAT_OPTS.replace(`value="${t.cat}"`, `value="${t.cat}" selected`)}</select></td></tr>`).join('');
 }
@@ -1319,11 +1373,11 @@ $('impCancel').onclick = closeImp;
 $('impBody').addEventListener('change', e => {
   const i = e.target.dataset.i; if (i == null) return;
   const t = imp.txs[i]; t.cat = e.target.value;
-  if (t.desc) {
+  if (t.desc && !t.auto) {      // 자동 제외한 줄은 이 거래만 바꾸고, 같은 내용의 다른 거래·다음 분류 규칙에는 영향을 주지 않는다
     const k = ruleKey(t.desc, t.inn > 0);
     if (t.cat) { state.rules[k] = t.cat; api('setRules', { set: { [k]: t.cat } }).catch(() => {}); }
     else { delete state.rules[k]; api('setRules', { del: [k] }).catch(() => {}); }
-    imp.txs.forEach(o => { if (o.desc === t.desc && (o.inn > 0) === (t.inn > 0)) o.cat = t.cat; });
+    imp.txs.forEach(o => { if (!o.auto && o.desc === t.desc && (o.inn > 0) === (t.inn > 0)) o.cat = t.cat; });
   }
   renderImp();
 });
@@ -1346,6 +1400,9 @@ $('impApply').onclick = async () => {
   }
   state.imports[fp] = new Date().toISOString().slice(0, 10);
   api('addImport', { key: fp }).catch(() => {});
+  // 분류한 거래는 한 건씩 기억해, 기간이 겹치는 파일을 다시 올려도 두 번 더하지 않게 한다
+  const keys = imp.txs.filter(t => t.cat).map(t => t.key);
+  await api('addImportTx', { store_id: sid, keys }).catch(() => alert('반영한 거래 기록을 저장하지 못했습니다. 같은 기간 파일을 다시 올릴 때 겹치는 거래가 없는지 확인해 주세요.'));
   $('eStore').value = sid;
   if (!yms.includes($('eMonth').value)) $('eMonth').value = yms[yms.length - 1];
   closeImp(); renderEntry();
@@ -1385,7 +1442,7 @@ function drawInv() {
   const norm = t => (t || '').toLowerCase().replace(/\(주\)|㈜|주식회사|\s/g, '');
   const q = norm($('iSearch').value);
   const rows = q ? invList.filter(v => norm(v.supplier).includes(q)) : invList;
-  const head = '<tr><th>상태</th><th class="l">거래일</th><th class="l">매장</th><th class="l">거래처</th><th class="l">정산 항목</th><th>합계</th><th>올린 시각</th></tr>';
+  const head = '<tr><th>상태</th><th class="l">거래일</th><th class="l">매장</th><th class="l">거래처</th><th class="l">정산 항목</th><th>결제</th><th>합계</th><th>올린 시각</th></tr>';
   let total = 0;
   const body = rows.map(v => {
     if (v.status === 'done') total += v.total;
@@ -1393,10 +1450,10 @@ function drawInv() {
       <td><span class="tag ${v.status === 'done' ? 'done' : 'pend'}">${v.status === 'done' ? '등록됨' : '확인 필요'}</span></td>
       <td class="l">${esc(v.inv_date || '')}</td><td class="l">${esc(storeName(v.store_id))}</td>
       <td class="l">${esc(v.supplier || '(거래처 미입력)')}</td><td class="l">${esc(LABEL[v.category] || '')}</td>
-      <td>${fmt(v.total)}</td><td>${new Date(v.created_at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })}</td></tr>`;
+      <td>${v.status === 'done' ? payTag(v) : ''}</td><td>${fmt(v.total)}</td><td>${new Date(v.created_at).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' })}</td></tr>`;
   }).join('');
-  $('iTable').innerHTML = head + (body || `<tr><td class="empty" colspan="7">${q ? '검색한 거래처의 명세서가 이 달에 없습니다.' : '이 달에 등록된 거래명세서가 없습니다.'}</td></tr>`) +
-    (body ? `<tr class="total"><td colspan="5">${q ? esc($('iSearch').value.trim()) + ' ' : ''}등록됨 합계 (${ymLabel($('iMonth').value)}) · ${rows.length}건</td><td>${fmt(total)}</td><td></td></tr>` : '');
+  $('iTable').innerHTML = head + (body || `<tr><td class="empty" colspan="8">${q ? '검색한 거래처의 명세서가 이 달에 없습니다.' : '이 달에 등록된 거래명세서가 없습니다.'}</td></tr>`) +
+    (body ? `<tr class="total"><td colspan="6">${q ? esc($('iSearch').value.trim()) + ' ' : ''}등록됨 합계 (${ymLabel($('iMonth').value)}) · ${rows.length}건</td><td>${fmt(total)}</td><td></td></tr>` : '');
 }
 $('iStore').onchange = $('iMonth').onchange = $('iReload').onclick = async () => { await reload(); renderInv(); };
 $('iSearch').oninput = drawInv;
@@ -1408,7 +1465,7 @@ function fillInv(v) {
   invCur = v;
   $('ivTitle').textContent = `거래명세서 · ${storeName(v.store_id)}`;
   $('ivSupplier').value = v.supplier || ''; $('ivDate').value = v.inv_date || '';
-  $('ivTotal').value = v.total ? fmt(v.total) : ''; $('ivCat').value = v.category;
+  $('ivTotal').value = v.total ? fmt(v.total) : ''; $('ivCat').value = v.category; $('ivPay').value = v.pay_status || 'unpaid';
   $('ivNote').hidden = !v.ai_note; $('ivNote').textContent = v.ai_note || '';
   $('ivItems').textContent = (v.items || []).map(i => `${i.name} ${fmt(i.amount)}원`).join(' / ') || '없음';
   $('ivRerun').hidden = !v.has_image || !state.ai;
@@ -1435,8 +1492,9 @@ async function invAction(fn) {
 }
 $('ivClose').onclick = closeInv;
 $('ivSave').onclick = () => invAction(async () => {
-  await api('updateInvoice', { id: invCur.id, supplier: $('ivSupplier').value, inv_date: $('ivDate').value,
-    total: num($('ivTotal').value), category: $('ivCat').value });
+  const v = await saveInvoice('updateInvoice', { id: invCur.id, supplier: $('ivSupplier').value, inv_date: $('ivDate').value,
+    total: num($('ivTotal').value), category: $('ivCat').value, pay: $('ivPay').value });
+  if (!v) return;
   closeInv(); await reload(); renderInv();
 });
 $('ivDelete').onclick = () => invAction(async () => {
@@ -1646,12 +1704,13 @@ async function startStaff() {
   $('sfCat').innerHTML = STAFF_CATS.map(id => `<option value="${id}">${LABEL[id]}</option>`).join('');
   show('staff'); renderStaffList(); loadPay(); loadSales();
 }
+const payTag = v => v.pay_status === 'card' ? ' <span class="tag card">💳 카드 결제</span>' : ' <span class="tag unpaid">미결제</span>';
 function renderStaffList() {
   updateHome();
   $('sList').innerHTML = sInvoices.map(v => `<li data-id="${v.id}">
       <div class="who"><b>${esc(v.supplier || '(거래처 미입력)')}</b><span>${esc(v.inv_date || '')} · ${esc(LABEL[v.category] || '')}</span></div>
       <span class="amt">${fmt(v.total)}원</span>
-      <span class="tag ${v.status === 'done' ? 'done' : 'pend'}">${v.status === 'done' ? '등록됨' : '확인 필요'}</span></li>`).join('')
+      <span class="tag ${v.status === 'done' ? 'done' : 'pend'}">${v.status === 'done' ? '등록됨' : '확인 필요'}</span>${v.status === 'done' ? payTag(v) : ''}</li>`).join('')
     || '<li class="none">아직 올린 명세서가 없습니다.</li>';
 }
 async function compress(file) {
@@ -1674,6 +1733,7 @@ function staffForm(v, note) {
   $('sfSupplier').value = v.supplier || ''; $('sfDate').value = v.inv_date || sToday; syncDates();
   $('sfTotal').value = v.total ? fmt(v.total) : '';
   $('sfCat').value = STAFF_CATS.includes(v.category) ? v.category : 'misc';
+  sPay = v.status === 'done' ? (v.pay_status || 'unpaid') : ''; drawPay();
   $('sNote').hidden = !note; $('sNote').textContent = note || '';
   $('sfSave').textContent = v.status === 'done' ? '수정' : '등록';
   $('sForm').hidden = false;
@@ -1696,11 +1756,16 @@ async function staffPhoto(file) {
 }
 $('sCam').onchange = $('sPick').onchange = e => { const f = e.target.files[0]; e.target.value = ''; staffPhoto(f); };
 moneyInput($('sfTotal'));
+let sPay = '';
+function drawPay() { $('sfPay').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pay === sPay)); }
+$('sfPay').onclick = e => { const b = e.target.closest('[data-pay]'); if (b) { sPay = b.dataset.pay; drawPay(); } };
 $('sfSave').onclick = async () => {
+  if (!sPay) return alert('카드로 결제했는지, 아직 안 냈는지 골라 주세요.');
   $('sfSave').disabled = true;
   try {
-    const v = await api('confirm', { id: sCur.id, supplier: $('sfSupplier').value, inv_date: $('sfDate').value,
-      total: num($('sfTotal').value), category: $('sfCat').value });
+    const v = await saveInvoice('confirm', { id: sCur.id, supplier: $('sfSupplier').value, inv_date: $('sfDate').value,
+      total: num($('sfTotal').value), category: $('sfCat').value, pay: sPay });
+    if (!v) { $('sfSave').disabled = false; return; }
     Object.assign(sInvoices.find(x => x.id === v.id) || {}, v);
     toast('등록했습니다.'); staffReset(); loadPay();
   } catch (e) { alert(e.message); }
