@@ -117,10 +117,38 @@
   .chart .lbl { font-size: 12px; color: var(--sub); padding: 6px 0 2px; }
   .legend { display: flex; gap: 16px; font-size: 12px; color: var(--sub); margin-top: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
-  .stores { list-style: none; padding: 0; margin: 0 0 12px; }
-  .stores li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eceaf2; flex-wrap: wrap; }
-  .stores input.name { width: 150px; }
-  .stores input.link { flex: 1; min-width: 220px; color: var(--sub); font-size: 12px; }
+  /* 매장·설정: 매장마다 카드 한 장, 브랜드 색 띠·뱃지로 구분 */
+  .stores { list-style: none; padding: 0; margin: 4px 0 0; }
+  .stores li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #faf9fe; border: 1px solid #d7d3ea;
+               border-left: 4px solid #b9b5cc; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+               box-shadow: 0 2px 6px rgba(36,31,143,.06); }
+  .stores li.kind-jj { border-left-color: #a02318; }
+  .stores li.kind-jogae { border-left-color: var(--accent); }
+  .stores .head { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .stores select { flex: 0 0 auto; font-size: 12px; font-weight: 700; padding: 4px 22px 4px 10px; border-radius: 999px; border: 1px solid transparent; }
+  .stores li.kind-jj select { background: #fbeae8; color: #8f1f15; border-color: #f2c9c3; }
+  .stores li.kind-jogae select { background: var(--accent-weak); color: var(--accent); border-color: #cfcbf1; }
+  .stores li.kind-none select { background: #eef0f4; color: #4b4a5a; border-color: #dcdfe8; }
+  .stores input.name { flex: 1 1 120px; min-width: 0; width: auto; font-size: 17px; font-weight: 700; padding: 4px 6px;
+                       border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); }
+  .stores input.name:hover { border-color: var(--line); background: #fff; }
+  .stores input.name:focus { border-color: var(--accent); background: #fff; outline: none; }
+  .stores .linkrow { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .stores .linkrow > span { flex: none; font-size: 12px; color: var(--sub); }
+  .stores input.link { flex: 1; min-width: 0; width: 100%; background: #eeedf6; border: 1px solid transparent; border-radius: 8px;
+                       padding: 6px 9px; color: #6b6880; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+                       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .stores input.link:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .stores .acts { flex: 0 0 auto; display: flex; gap: 8px; }
+  .stores .acts button { padding: 8px 14px; border-radius: 10px; font-weight: 700; }
+  .stores .acts button.danger { color: var(--bad); border-color: #f0cfcd; background: #fffafa; }
+  .stores .acts button.danger:hover { background: #fdeceb; }
+  .store-add { margin-top: 18px; padding: 16px 16px 4px; background: #f7f6fb; border: 1px solid var(--line); border-radius: 12px; }
+  .store-add h3 { font-size: 14px; margin: 0 0 8px; color: #3a3752; }
+  .store-add-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .store-add-row select { flex: 1 1 150px; min-width: 0; }
+  .store-add-row input { flex: 2 1 180px; min-width: 0; }
+  .store-add-row .btn { flex: 0 0 auto; padding: 8px 14px; }
   .hint { color: var(--sub); font-size: 13px; line-height: 1.7; }
   .notice { background: #fff8e6; border: 1px solid #f1dca6; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
   .notice.dup { background: #fff1f0; border-color: #f3b7b2; color: #8a1c1c; }
@@ -252,10 +280,16 @@
     table.grid th, table.grid td { padding: 8px 9px; font-size: 13px; }
     .chart { gap: 3px; height: 160px; padding: 6px 0 0; }
     .chart .lbl { font-size: 10px; }
-    .stores li { padding: 12px 0; }
-    .stores li select, .stores input.name { flex: 1 1 40%; width: auto; min-width: 0; }
-    .stores input.link { flex-basis: 100%; }
-    .stores li button { flex: 1; padding: 9px 6px; }
+    .stores li { padding: 12px 12px; }
+    .stores select { font-size: 13px; }
+    .stores input.name { font-size: 16px; }
+    .stores .linkrow { flex-basis: 100%; gap: 0; }
+    .stores .linkrow > span { display: none; }
+    .stores .acts { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .stores .acts button { padding: 10px 4px; font-size: 15px; }
+    .store-add { padding: 14px 12px 2px; }
+    .store-add-row select, .store-add-row input { flex: 1 1 100%; width: auto; }
+    .store-add-row .btn { flex: 1 1 100%; padding: 10px 12px; }
     #tab-settings .bar > input, #tab-settings .bar > select { flex: 1 1 100%; width: auto !important; }
     .overlay { padding: 0; }
     .modal { width: 100%; height: 100%; border-radius: 0; padding: 14px 12px; }
@@ -442,13 +476,18 @@
     <h2>브랜드 · 매장 · 직원용 링크</h2>
     <p class="hint">각 매장의 링크를 그 매장 직원에게 보내 주세요. 직원은 링크를 열어 거래명세서 사진을 찍어 올립니다. 링크를 아는 사람은 누구나 그 매장에 명세서를 올릴 수 있으니, 직원이 그만두면 [새 링크]로 바꿔 주세요.</p>
     <ul class="stores" id="sStores"></ul>
-    <div class="bar" style="margin:0">
-      <select id="sNewBrand"></select>
-      <input type="text" id="sNew" placeholder="새 매장 이름 (예: 강남점)" style="width:220px">
-      <button class="btn primary" id="sAdd">매장 추가</button>
-      <span class="sp"></span>
-      <input type="text" id="sBrandNew" placeholder="새 브랜드 이름" style="width:160px">
-      <button class="btn" id="sBrandAdd">브랜드 추가</button>
+    <div class="store-add">
+      <h3>새 매장 추가</h3>
+      <div class="store-add-row">
+        <select id="sNewBrand" aria-label="새 매장 브랜드"></select>
+        <input type="text" id="sNew" placeholder="새 매장 이름 (예: 강남점)">
+        <button class="btn primary" id="sAdd">매장 추가</button>
+      </div>
+      <h3>새 브랜드 추가</h3>
+      <div class="store-add-row">
+        <input type="text" id="sBrandNew" placeholder="새 브랜드 이름">
+        <button class="btn" id="sBrandAdd">브랜드 추가</button>
+      </div>
     </div>
   </div>
   <div class="card">
@@ -488,7 +527,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.20-4</div>
+    <div class="ver">화면 버전 12.20-5</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -1505,13 +1544,18 @@ function renderSettings() {
   const brandOpts = sel => '<option value="">브랜드 없음</option>' +
     state.brands.map(b => `<option${b === sel ? ' selected' : ''}>${esc(b)}</option>`).join('');
   $('sNewBrand').innerHTML = brandOpts($('sNewBrand').value || state.brands[0]);
-  $('sStores').innerHTML = sortedStores().map(s => `<li data-id="${s.id}">
-      <select data-f="brand">${brandOpts(s.brand)}</select>
-      <input type="text" class="name" value="${esc(s.name)}" data-f="name">
-      <input type="text" class="link" readonly value="${esc(staffLink(s))}" title="직원용 등록 링크">
-      <button class="btn" data-a="copy">링크 복사</button>
-      <button class="btn" data-a="token">새 링크</button>
-      <button class="btn danger" data-a="del">삭제</button></li>`).join('');
+  const kind = b => /짬뽕/.test(b || '') ? 'jj' : /조개/.test(b || '') ? 'jogae' : 'none';
+  $('sStores').innerHTML = sortedStores().map(s => `<li class="kind-${kind(s.brand)}" data-id="${s.id}">
+      <div class="head">
+        <select data-f="brand" aria-label="브랜드">${brandOpts(s.brand)}</select>
+        <input type="text" class="name" value="${esc(s.name)}" data-f="name" aria-label="매장 이름" title="매장 이름 (눌러서 수정)">
+      </div>
+      <div class="linkrow"><span>직원용 링크</span>
+        <input type="text" class="link" readonly value="${esc(staffLink(s))}" title="직원용 등록 링크" aria-label="직원용 링크"></div>
+      <div class="acts">
+        <button class="btn primary" data-a="copy">링크 복사</button>
+        <button class="btn" data-a="token">새 링크</button>
+        <button class="btn danger" data-a="del">삭제</button></div></li>`).join('');
   $('sInvCount').checked = state.invCount;
   $('sSalesCount').checked = salesCount;
 }
