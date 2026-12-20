@@ -45,7 +45,7 @@
   nav button { background: none; border: 0; color: rgba(255,255,255,.78); font: inherit; font-size: 14px; padding: 18px 12px;
                cursor: pointer; border-bottom: 3px solid transparent; }
   nav button:hover { color: #fff; }
-  nav a.navlink { color: rgba(255,255,255,.78); font-size: 14px; padding: 18px 12px; text-decoration: none; border-bottom: 3px solid transparent; }
+  nav a.navlink { white-space: nowrap; flex: none; color: rgba(255,255,255,.78); font-size: 14px; padding: 18px 12px; text-decoration: none; border-bottom: 3px solid transparent; }
   nav a.navlink:hover { color: #fff; }
   nav button.on { color: #fff; border-bottom-color: #ffd166; font-weight: 700; }
   nav .badge { background: #fff; color: #06004c; font-weight: 700; border-radius: 10px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
@@ -239,7 +239,7 @@
     #saveState { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 6px; scrollbar-width: none; }
     nav::-webkit-scrollbar { display: none; }
-    nav button { padding: 10px 10px 9px; white-space: nowrap; flex: none; }
+    nav button, nav a.navlink { padding: 10px 10px 9px; white-space: nowrap; flex: none; }
     main { padding: 12px 12px 90px; }
     .card { padding: 14px; }
     .bar { gap: 8px; }
