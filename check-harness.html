@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>check</title>
+<style>html,body{margin:0;padding:0;background:#98a}iframe{border:0;display:block;background:#fff}</style></head>
+<body>
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 390), H = +(q.get('h') || 844), Y = +(q.get('y') || 0);
+const f = document.getElementById('f');
+f.style.width = W + 'px'; f.style.height = H + 'px'; f.width = W; f.height = H;
+f.src = './index.html?cb=' + Date.now();
+f.addEventListener('load', () => {
+  try { f.contentWindow.history.replaceState(null, '', '/jeongsan/'); } catch (e) {}
+  let n = 0;
+  const t = setInterval(() => {
+    n++;
+    try {
+      const d = f.contentDocument, w = f.contentWindow;
+      const btn = [...d.querySelectorAll('nav button')].find(b => b.textContent.includes('매장·설정'));
+      const li = d.querySelectorAll('#sStores li');
+      if (btn && li.length) {
+        if (typeof w.renderSettings === 'function') w.renderSettings();
+        btn.click();
+        clearInterval(t);
+        setTimeout(() => { w.scrollTo(0, Y); }, 500);
+      }
+    } catch (e) {}
+    if (n > 100) clearInterval(t);
+  }, 200);
+});
+</script></body></html>
