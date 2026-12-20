@@ -17,12 +17,11 @@ f.addEventListener('load', () => {
     try {
       const d = f.contentDocument, w = f.contentWindow;
       const btn = [...d.querySelectorAll('nav button')].find(b => b.textContent.includes('매장·설정'));
-      const li = d.querySelectorAll('#sStores li');
-      if (btn && li.length) {
-        if (typeof w.renderSettings === 'function') w.renderSettings();
+      const appShown = !d.getElementById('app').hidden;
+      if (btn && appShown) {
         btn.click();
         clearInterval(t);
-        setTimeout(() => { w.scrollTo(0, Y); }, 500);
+        setTimeout(() => { w.scrollTo(0, Y); }, 600);
       }
     } catch (e) {}
     if (n > 100) clearInterval(t);
