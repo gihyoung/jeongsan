@@ -42,7 +42,7 @@ const isUuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(
 const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 const KINDS = ["regular", "fixed", "part", "minor"];
-const PRIVACY_VER = "2026-12 초안";
+const PRIVACY_VER = "2026-12";
 const LIST_COLS = "id,store_id,store_name,kind,status,name,phone,created_by,created_at,updated_at,sent_at,signed_at";
 const FULL_COLS = LIST_COLS + ",data,employer,token,worker,guardian,sign_png,guardian_sign_png,sign_meta,doc_hash,privacy_ver";
 
