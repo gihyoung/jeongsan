@@ -221,6 +221,7 @@ function checkContract(c, minWage) {
   if (d.end && d.start && d.end < d.start) E('err', '끝나는 날이 시작일보다 빨라요.');
   if (!d.job.trim()) E('err', '하는 일(업무 내용)을 넣어 주세요.');
   if (!on.length) E('err', '일하는 요일을 하나 이상 골라 주세요.');
+  if (on.length && d.holiday && on.some(x => x.d === d.holiday)) E('warn', `휴일로 고른 ${d.holiday}요일이 근무일과 겹쳐요. 일하지 않는 요일을 휴일로 골라 주세요.`);
   if (!(d.wage > 0)) E('err', '임금(시급 또는 월급)을 넣어 주세요.');
   if (!mw && year) E('warn', `${year}년 최저임금이 설정에 없어요. 본사가 「매장·설정」에서 넣어 주세요.`);
   if (mw && d.wage > 0) {
