@@ -653,8 +653,8 @@ async function settings() {
       <span class="sp"></span>${s.owner_name ? `<span style="width:44px;height:44px;display:inline-block">${sealSvg(s.owner_name + '인')}</span>` : ''}</div>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <p><b>점장 비밀번호</b>: ${s.pin_set ? '정해져 있음' : '<span style="color:var(--bad)">없음</span>'} <button class="btn sm" data-pin>${s.pin_set ? '바꾸기' : '정하기'}</button></p>
-    <p><b>점장용 근로계약서 링크</b> <button class="btn sm" data-link="${esc(s.token)}">복사</button></p>
-    <p class="hint">점장님께 이 링크와 비밀번호를 알려 주세요. 직원용 정산 링크와는 다른 링크예요. 비밀번호가 있어야 열려요.</p>
+    <p class="hint">점장님은 <b>직원 화면 맨 아래 「📝 근로계약서 (점장)」</b> 버튼을 누르고 이 비밀번호를 넣어 들어가요. 비밀번호는 점장님에게만 알려 주세요.</p>
+    <p class="hint">계약서 화면으로 바로 가는 링크가 필요하면: <button class="btn sm" data-link="${esc(s.token)}">점장용 링크 복사</button></p>
   </div>`).join('')}`;
   $('back').onclick = showList;
   $('mwSave').onclick = async () => { try { await api('setMinWage', { year: $('mwY').value, wage: digits($('mwV').value) }); toast('저장했어요.'); settings(); } catch (e) { showErr(e); } };
