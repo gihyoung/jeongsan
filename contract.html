@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#06004c">
+<link rel="icon" type="image/png" href="icon-jogae.png">
+<title>근로계약서</title>
+<style>
+  :root { --bg:#f6f5f9; --card:#fff; --line:#e3e0ea; --text:#1c1a26; --sub:#6b6880; --accent:#241f8f; --accent-weak:#ecebfa;
+          --good:#0a7f4f; --bad:#c62828; --warn:#b26a00; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+  header.top { background: #06004c; color: #fff; padding: 0 18px; display: flex; align-items: center; gap: 14px; min-height: 54px; }
+  header.top h1 { font-size: 17px; margin: 0; }
+  header.top .right { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  header.top a, header.top button { color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 80px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20,15,60,.05); }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+  .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .btn.danger { color: var(--bad); }
+  .btn.big { width: 100%; padding: 14px; font-size: 16px; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=tel], input[type=date], input[type=time], input[type=number], input[type=password], select, textarea {
+    font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); width: 100%; }
+  textarea { min-height: 70px; resize: vertical; }
+  label.f { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .kind { text-align: left; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; cursor: pointer; font: inherit; }
+  .kind b { display: block; } .kind small { color: var(--sub); }
+  .kind.on { border-color: var(--accent); background: var(--accent-weak); }
+  .days td, .days th { padding: 4px; text-align: center; font-size: 14px; }
+  .days input[type=time] { padding: 6px; } .days input[type=number] { width: 70px; padding: 6px; }
+  .days tr.off td:not(:first-child) { opacity: .35; }
+  .warns div { padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .warns .err { background: #fdecec; color: #9b1c1c; } .warns .warn { background: #fff4df; color: #7a4a00; } .warns .info { background: #eef4ff; color: #24427a; }
+  .list .it { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .list .it:hover { background: var(--accent-weak); }
+  .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12px; }
+  .st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .st.draft { background: #eee; color: #555; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .bar .sp { flex: 1; }
+  .msg { background: #f7f7fb; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; font-size: 14px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 6px 0; }
+  .center { text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 99; font-size: 14px; }
+  .pin { font-size: 28px; letter-spacing: 10px; text-align: center; }
+  .sticky { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; }
+  .sticky .btn { flex: 1; }
+  canvas.pad { width: 100%; height: 180px; border: 2px dashed #bbb; border-radius: 10px; background: #fff; touch-action: none; display: block; }
+  @media (max-width: 560px) { .row, .row3 { grid-template-columns: 1fr; } }
+
+  /* 계약서 본문 */
+  .cdoc { font-family: "Malgun Gothic", serif; color: #111; font-size: 14.5px; line-height: 1.7; max-width: 720px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; border: 1px solid var(--line); }
+  .cdoc h1 { text-align: center; font-size: 21px; margin: 4px 0 18px; }
+  .cdoc h3 { font-size: 15px; margin: 16px 0 4px; }
+  .cdoc p { margin: 2px 0; }
+  .cdoc .sub { color: #444; font-size: 13px; }
+  .cdoc .note { white-space: pre-wrap; border-left: 3px solid #ccc; padding-left: 8px; margin-top: 6px; }
+  .cdoc .date { text-align: center; font-size: 16px; margin: 26px 0 18px; font-weight: 600; }
+  .cdoc-preview { background: #fff3cd; color: #8a6100; text-align: center; font-size: 13px; font-weight: 600; border-radius: 6px; padding: 6px; margin-bottom: 12px; }
+  .cdoc-tbl { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 13.5px; }
+  .cdoc-tbl th, .cdoc-tbl td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .cdoc-tbl th { background: #f5f5f5; width: 30%; font-weight: 600; }
+  .cdoc-days th { width: auto; text-align: center; } .cdoc-days td { text-align: center; }
+  .cdoc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cdoc-sign h4 { margin: 0 0 4px; font-size: 14px; }
+  .cdoc-sign dl, .cdoc-consent dl { display: grid; grid-template-columns: 78px 1fr; margin: 0; gap: 4px 6px; font-size: 13.5px; }
+  .cdoc-sign dt, .cdoc-consent dt { color: #555; }
+  .cdoc-sign dd, .cdoc-consent dd { margin: 0; border-bottom: 1px solid #ddd; min-height: 22px; word-break: break-all; }
+  .cdoc .seal { position: relative; min-height: 46px; }
+  .cdoc .seal-mark { position: absolute; right: 0; top: -12px; width: 56px; height: 56px; opacity: .9; }
+  .cdoc .seal-mark svg { width: 100%; height: 100%; }
+  .cdoc .sign-mark { position: absolute; right: 0; top: -18px; height: 60px; max-width: 150px; object-fit: contain; }
+  .cdoc-consent { margin-top: 26px; padding-top: 16px; border-top: 2px dashed #bbb; }
+  .cdoc-consent h2 { text-align: center; font-size: 18px; margin: 0 0 12px; }
+  .cdoc-consent p { margin: 10px 0; }
+  .cdoc-foot { margin-top: 20px; font-size: 11px; color: #777; text-align: center; word-break: break-all; }
+  @media (max-width: 560px) { .cdoc-sign { grid-template-columns: 1fr; } .cdoc { font-size: 14px; padding: 14px; } }
+  @media print {
+    body.printing * { visibility: hidden; }
+    body.printing .cdoc.print, body.printing .cdoc.print * { visibility: visible; }
+    body.printing .cdoc.print { position: absolute; left: 0; top: 0; width: 100%; max-width: none; font-size: 12.5px; border: 0; padding: 0; }
+    body.printing .cdoc-preview { display: none; }
+    body.printing .cdoc-consent { break-before: page; border-top: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <h1 id="topTitle">근로계약서</h1>
+  <div class="right" id="topRight"></div>
+</header>
+<main id="main"><div class="card center" id="boot">불러오는 중…</div></main>
+
+<script>
+const API = 'https://fqtlycyyduqkyshstyzf.supabase.co/functions/v1/jeongsan-contract';
+const SKEY = 'jeongsan-session';           // 정산 프로그램 본사 로그인과 같은 값
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
+const box = v => v ? '☑' : '☐';
+const digits = s => String(s || '').replace(/\D/g, '');
+const todayKst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function fmtPhone(p) { const d = digits(p); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (p || ''); }
+const ymd = s => { if (!s) return '    년    월    일'; const [y, m, d] = s.slice(0, 10).split('-'); return `${y}년 ${Number(m)}월 ${Number(d)}일`; };
+
+let AUTH = {};   // { session } 또는 { store, ticket }
+async function api(action, body = {}) {
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...AUTH, ...body }) });
+  let d = {}; try { d = await res.json(); } catch (e) {}
+  if (!res.ok) { const e = new Error(d.error || '연결에 실패했습니다. 잠시 뒤 다시 해 주세요.'); e.status = res.status; throw e; }
+  return d;
+}
+
+/* ───────── 계약서 공통 (고용노동부 표준근로계약서 기준) ───────── */
+const KINDS = [
+  { k: 'regular', label: '정직원', title: '표준근로계약서', desc: '기간을 정하지 않은 직원' },
+  { k: 'fixed', label: '계약직', title: '표준근로계약서 (기간의 정함이 있는 경우)', desc: '끝나는 날이 정해진 직원' },
+  { k: 'part', label: '알바', title: '단시간근로자 표준근로계약서', desc: '요일·시간을 정해 일하는 아르바이트' },
+  { k: 'minor', label: '18세 미만 알바', title: '연소근로자(18세 미만인 자) 표준근로계약서', desc: '부모님(친권자) 동의가 필요해요' },
+];
+const kindOf = k => KINDS.find(x => x.k === k) || KINDS[0];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const JOBS = ['홀 서빙', '주문·계산', '주방 조리', '주방 보조', '식재료 손질', '설거지', '포장·배달 준비', '매장 청소·정리', '오픈·마감 준비'];
+const MEALS = ['근무일마다 식사 1회 제공 (무료)', '근무일마다 식사 2회 제공 (무료)', '식사 제공 없음'];
+const STATUS = { draft: '작성 중', sent: '서명 기다림', signed: '서명 완료', canceled: '취소됨' };
+
+function defaultData(kind, place) {
+  const full = kind === 'regular' || kind === 'fixed';
+  return {
+    start: todayKst(), end: '', probation: full ? 3 : 0, probation_rate: 100, place, job: '',
+    days: DAYS.map((d, i) => ({ d, on: full ? i < 5 : kind === 'minor' ? i >= 5 : i >= 4,
+      start: full ? '10:00' : '11:00', end: full ? '19:00' : '15:00', brk: full ? 60 : 30 })),
+    brk_time: '', holiday: full ? '일' : '월',
+    wage_type: full ? 'monthly' : 'hourly', wage: 0, allowances: full ? [{ name: '식대', amount: 0 }] : [],
+    bonus: '없음', pay_day: 10, pay_method: '근로자 명의 예금통장에 입금', five_plus: true,
+    ins: { emp: true, acc: true, pension: true, health: true },
+    meal: MEALS[0], health_cert: true, note: '',
+  };
+}
+const toMin = t => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+function dayMinutes(d) { let s = toMin(d.end) - toMin(d.start); if (s <= 0) s += 1440; return Math.max(0, s - (Number(d.brk) || 0)); }
+const weekMinutes = days => days.filter(d => d.on).reduce((s, d) => s + dayMinutes(d), 0);
+const fmtHours = min => { const h = Math.floor(min / 60), m = min % 60; return m ? `${h}시간 ${m}분` : `${h}시간`; };
+function monthPaidHours(days) { const w = weekMinutes(days) / 60; const ju = w >= 15 ? Math.min(8, (w / 40) * 8) : 0; return (w + ju) * (365 / 7 / 12); }
+function addMonths(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
+
+// 확인할 점 (빨강 = 법 위반 가능성, 노랑 = 알아 두기, 파랑 = 안내)
+function checkContract(c, minWage) {
+  const d = c.data, out = [], year = (d.start || '').slice(0, 4), mw = minWage[year];
+  const on = d.days.filter(x => x.on), wMin = weekMinutes(d.days), wH = wMin / 60;
+  const E = (lv, m) => out.push({ lv, m });
+  if (!c.name.trim()) E('err', '직원 이름을 넣어 주세요.');
+  if (digits(c.phone).length < 10) E('err', '휴대폰 번호를 넣어 주세요. (직원이 계약서를 열 때 뒷 4자리를 확인해요)');
+  if (!d.start) E('err', '일 시작일을 넣어 주세요.');
+  if (c.kind === 'fixed' && !d.end) E('err', '계약직은 끝나는 날을 넣어 주세요.');
+  if (d.end && d.start && d.end < d.start) E('err', '끝나는 날이 시작일보다 빨라요.');
+  if (!d.job.trim()) E('err', '하는 일(업무 내용)을 넣어 주세요.');
+  if (!on.length) E('err', '일하는 요일을 하나 이상 골라 주세요.');
+  if (!(d.wage > 0)) E('err', '임금(시급 또는 월급)을 넣어 주세요.');
+  if (!mw && year) E('warn', `${year}년 최저임금이 설정에 없어요. 본사가 「매장·설정」에서 넣어 주세요.`);
+  if (mw && d.wage > 0) {
+    if (d.wage_type === 'hourly' && d.wage < mw) E('err', `시급 ${d.wage.toLocaleString()}원은 ${year}년 최저임금 ${mw.toLocaleString()}원보다 적어요.`);
+    if (d.wage_type === 'monthly' && wH > 0) {
+      const total = d.wage + d.allowances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const per = total / monthPaidHours(d.days);
+      if (per < mw) E('err', `월급을 시간으로 나누면 시급 약 ${Math.floor(per).toLocaleString()}원이라 ${year}년 최저임금 ${mw.toLocaleString()}원보다 적어요. (주휴 포함 월 ${Math.round(monthPaidHours(d.days))}시간 기준)`);
+    }
+  }
+  if (d.probation > 0 && d.probation_rate < 100)
+    E('warn', '수습 중 임금을 줄이는 건 1년 이상 계약일 때만 되고, 서빙·주방보조·설거지 같은 단순 업무는 줄일 수 없어요. 잘 모르면 100%로 두세요.');
+  for (const x of on) {
+    const span = dayMinutes(x) + (Number(x.brk) || 0);
+    if (span >= 480 && x.brk < 60) E('err', `${x.d}요일: 8시간 이상 일하면 휴게시간이 1시간 이상 있어야 해요.`);
+    else if (span >= 240 && x.brk < 30) E('err', `${x.d}요일: 4시간 이상 일하면 휴게시간이 30분 이상 있어야 해요.`);
+  }
+  if (c.kind === 'minor') {
+    if (on.some(x => dayMinutes(x) > 420)) E('err', '18세 미만은 하루 7시간을 넘으면 안 돼요.');
+    if (wH > 35) E('err', `18세 미만은 일주일 35시간을 넘으면 안 돼요. (지금 ${fmtHours(wMin)})`);
+    if (on.some(x => toMin(x.end) > 1320 || toMin(x.end) < toMin(x.start) || toMin(x.start) < 360))
+      E('err', '18세 미만은 밤 10시 ~ 아침 6시에 일하려면 본인 동의와 고용노동부 인가가 필요해요.');
+    E('info', '18세 미만은 가족관계증명서와 부모님 동의서를 매장에 꼭 보관해야 해요. 동의서는 서명할 때 부모님이 같이 서명해요.');
+  } else {
+    if (wH > 52) E('err', `일주일 ${fmtHours(wMin)}이에요. 연장근로를 합쳐도 52시간을 넘으면 안 돼요.`);
+    else if (wH > 40) E('warn', `일주일 ${fmtHours(wMin)}이에요. 40시간이 넘는 시간은 연장근로라 본인 동의가 필요하고${d.five_plus ? ', 50%를 더 줘야 해요' : ''}.`);
+  }
+  if ((c.kind === 'part' || c.kind === 'minor') && wH > 0 && wH < 15) E('info', `일주일 ${fmtHours(wMin)}이라 주 15시간이 안 돼요. 주휴수당·연차·퇴직금은 해당되지 않아요.`);
+  if ((c.kind === 'part' || c.kind === 'minor') && wH >= 15 && d.wage_type === 'hourly') E('info', '주 15시간 이상이라 주휴수당을 따로 줘야 해요. (계약서에 적혀 들어가요)');
+  if (d.health_cert !== false) E('info', '음식을 다루는 직원은 일 시작 전에 보건증(건강진단결과서)을 받아 매장에 내야 해요. 가까운 보건소에서 받을 수 있어요. (1년마다 다시)');
+  if (!d.five_plus) E('info', '5명 미만 사업장은 연장·야간·휴일 가산수당과 연차휴가가 법으로 정해져 있지 않아요.');
+  return out;
+}
+
+// 개인정보 수집·이용 동의서 — 노무사 확인 후 문구를 고치면 서버의 PRIVACY_VER 도 같이 바꿔 주세요
+const PRIVACY = {
+  title: '개인정보 수집·이용 동의서',
+  lead: '사업주는 근로계약의 체결과 이행을 위하여 아래와 같이 근로자의 개인정보를 수집·이용하며, 「개인정보 보호법」 제15조에 따라 동의를 받습니다.',
+  rows: [
+    ['수집·이용 목적', '근로계약 체결 및 관리, 임금 지급, 4대 사회보험 취득·상실 신고, 원천징수 등 세무 신고, 근로 관련 법령상 의무 이행, 근무 관련 연락'],
+    ['수집 항목 (필수)', '성명, 휴대폰 번호, 주소, 생년월일, 전자서명, 서명 일시 및 접속 정보(IP 등)'],
+    ['18세 미만인 경우 (필수)', '친권자(후견인)의 성명, 관계, 연락처, 전자서명'],
+    ['보유·이용 기간', '근로관계가 끝난 날부터 3년 (근로기준법 제42조 계약서류 보존 기간). 다른 법령에서 더 오래 보관하도록 정한 경우 그 기간까지'],
+    ['제3자 제공', '없음. 다만 4대 사회보험 공단, 세무서 등 법령에 따라 제출해야 하는 경우에는 제공함'],
+    ['처리 위탁', '전자 근로계약서의 작성·보관을 위해 회사가 쓰는 전산 시스템(클라우드 서버)에 보관함'],
+  ],
+  refuse: '근로자는 개인정보 수집·이용에 동의하지 않을 권리가 있습니다. 다만 위 필수 항목은 근로계약 체결과 임금 지급에 꼭 필요하므로, 동의하지 않으면 근로계약을 체결할 수 없습니다.',
+  note: '주민등록번호와 급여 계좌번호는 이 전자계약서로 받지 않습니다. 4대 보험 신고와 급여 지급에 필요한 경우 법령에 근거하여 매장에 따로 제출합니다.',
+};
+
+// 대표자 도장 (네모, 세로쓰기, 오른쪽 줄부터) — 예: "이윤경인"
+function sealSvg(text) {
+  const chars = [...String(text).replace(/\s/g, '')], n = Math.max(1, Math.ceil(Math.sqrt(chars.length)));
+  const V = 120, pad = 15, cell = (V - pad * 2) / n, R = '#c8161d';
+  const t = chars.map((ch, i) => {
+    const col = Math.floor(i / n), row = i % n, x = V - pad - cell * col - cell / 2, y = pad + cell * row + cell / 2;
+    return `<text transform="translate(${x} ${y}) scale(0.94 1.1)" font-size="${cell * 0.9}" font-weight="900" fill="${R}" stroke="${R}" stroke-width="0.7" text-anchor="middle" dominant-baseline="central" font-family="'Nanum Myeongjo','NanumMyeongjo','Batang','AppleMyungjo','Noto Serif KR',serif">${esc(ch)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${V} ${V}" aria-label="대표자 도장"><rect x="4" y="4" width="${V - 8}" height="${V - 8}" rx="7" fill="none" stroke="${R}" stroke-width="6"/><rect x="10.5" y="10.5" width="${V - 21}" height="${V - 21}" rx="3" fill="none" stroke="${R}" stroke-width="1.3"/>${t}</svg>`;
+}
+
+function dayTable(days, brk) {
+  return `<table class="cdoc-tbl cdoc-days"><thead><tr><th>요일</th><th>근로시간</th><th>시업</th><th>종업</th><th>휴게시간</th></tr></thead><tbody>`
+    + days.map(x => `<tr><td>${x.d}요일</td><td>${fmtHours(dayMinutes(x))}</td><td>${esc(x.start)}</td><td>${esc(x.end)}</td><td>${Number(x.brk) || 0}분</td></tr>`).join('')
+    + `<tr><td colspan="5" class="sub">합계 일주일 ${fmtHours(weekMinutes(days))}${brk ? ` · 휴게: ${esc(brk)}` : ''}</td></tr></tbody></table>`;
+}
+
+// 표준근로계약서 본문 (보기·서명·인쇄 공용). c: {kind,name,phone,data,worker,guardian,sign_png,guardian_sign_png,signed_at,sent_at,doc_hash,privacy_ver}
+function docHTML(c, emp, preview) {
+  const d = c.data, k = c.kind, short = k === 'part' || k === 'minor';
+  const on = d.days.filter(x => x.on);
+  const same = on.length > 0 && on.every(x => x.start === on[0].start && x.end === on[0].end && x.brk === on[0].brk);
+  const wMin = weekMinutes(d.days), juhyu = wMin >= 900;
+  const allow = d.allowances.filter(a => String(a.name).trim() && Number(a.amount) > 0);
+  const co = esc(emp.biz_name || '사업주'), name = esc(c.name || '근로자');
+  const w = c.worker || {}, g = c.guardian || {};
+  let n = 0; const H = t => `<h3>${++n}. ${t}</h3>`;
+  const signImg = (src, alt) => src ? `<img class="sign-mark" src="${esc(src)}" alt="${alt}">` : '';
+  let h = `<article class="cdoc">${preview ? '<div class="cdoc-preview">미리보기 · 아직 서명하지 않은 계약서예요</div>' : ''}
+    <h1>${kindOf(k).title}</h1>
+    <p><b>${co}</b>(이하 "사업주"라 함)과(와) <b>${name}</b>(이하 "근로자"라 함)은 다음과 같이 근로계약을 체결한다.</p>
+    ${H('근로계약기간')}<p>${d.end ? `${ymd(d.start)}부터 ${ymd(d.end)}까지` : `${ymd(d.start)}부터 근로를 시작함`}</p>
+    ${d.probation > 0 ? `<p class="sub">※ 수습기간: ${ymd(d.start)}부터 ${ymd(addMonths(d.start, d.probation))}까지 (${d.probation}개월). 수습기간 중 임금은 정상 임금의 ${d.probation_rate}%를 지급한다.${d.probation_rate < 100 ? ' (최저임금법 제5조 제2항에 따름)' : ''}</p>` : ''}
+    ${H('근무장소')}<p>${esc(d.place) || '-'}</p>
+    ${H('업무의 내용')}<p>${esc(d.job) || '-'}</p>`;
+  if (!short || same) {
+    h += H('소정근로시간') + (same
+      ? `<p>${esc(on[0].start)}부터 ${esc(on[0].end)}까지 (휴게시간: ${esc(d.brk_time) || `${on[0].brk}분`})<span class="sub"> · 하루 ${fmtHours(dayMinutes(on[0]))}, 일주일 ${fmtHours(wMin)}</span></p>`
+      : dayTable(on, d.brk_time));
+    h += H('근무일/휴일') + `<p>매주 ${on.length}일 근무 (${on.map(x => x.d).join('·')})${juhyu ? `, 주휴일 매주 ${esc(d.holiday)}요일` : ''}</p>`;
+  } else {
+    h += H('근로일 및 근로일별 근로시간') + dayTable(on, d.brk_time) + `<p>${juhyu ? `주휴일: 매주 ${esc(d.holiday)}요일` : '주 15시간 미만으로 주휴일 해당 없음'}</p>`;
+  }
+  if (k === 'minor') h += `<p class="sub">※ 18세 미만은 1일 7시간, 1주 35시간을 넘지 않으며, 당사자 간 합의 시 1일 1시간·1주 5시간 한도로 연장할 수 있다. 오후 10시부터 오전 6시까지의 근로는 본인 동의와 고용노동부장관의 인가를 받은 경우에만 한다.</p>`;
+  const bonus = String(d.bonus || '').trim();
+  h += H('임금') + `<table class="cdoc-tbl"><tbody>
+    <tr><th>${d.wage_type === 'hourly' ? '시간급' : '월급 (기본급)'}</th><td>${won(d.wage)}</td></tr>
+    <tr><th>상여금</th><td>${bonus && bonus !== '없음' ? `있음 (${esc(bonus)})` : '없음'}</td></tr>
+    <tr><th>기타급여 (제수당 등)</th><td>${allow.length ? allow.map(a => `${esc(a.name)} ${won(a.amount)}`).join(', ') : '없음'}</td></tr>
+    ${short && juhyu && d.wage_type === 'hourly' ? '<tr><th>주휴수당</th><td>1주 소정근로일을 개근한 경우 근로기준법에 따라 지급</td></tr>' : ''}
+    <tr><th>가산임금</th><td>${d.five_plus
+      ? (short ? '단시간근로자와 약정한 근로시간을 초과하여 근로하면 법정근로시간 내라도 통상임금의 50% 이상을 가산하여 지급 (연장·야간·휴일근로 포함)' : '연장·야간·휴일근로 시 통상임금의 50% 이상을 가산하여 지급')
+      : '상시근로자 5인 미만 사업장으로 근로기준법 제56조 적용 제외'}</td></tr>
+    <tr><th>임금지급일</th><td>매월 ${Number(d.pay_day) || ''}일 (휴일의 경우는 전일 지급)</td></tr>
+    <tr><th>지급방법</th><td>${esc(d.pay_method)}</td></tr>
+    ${String(d.meal || '').trim() ? `<tr><th>식사</th><td>${esc(d.meal)}</td></tr>` : ''}
+  </tbody></table>`;
+  h += H('연차유급휴가') + `<p>${!d.five_plus ? '상시근로자 5인 미만 사업장으로 근로기준법 제60조 적용 제외' : short ? '통상근로자의 근로시간에 비례하여 연차유급휴가 부여' : '연차유급휴가는 근로기준법에서 정하는 바에 따라 부여함'}</p>`;
+  h += H('사회보험 적용여부') + `<p>${box(d.ins.emp)} 고용보험 &nbsp; ${box(d.ins.acc)} 산재보험 &nbsp; ${box(d.ins.pension)} 국민연금 &nbsp; ${box(d.ins.health)} 건강보험</p>`;
+  if (k === 'minor') h += H('가족관계증명서 및 동의서') + `<p>가족관계기록사항에 관한 증명서 제출 여부: 제출 (매장 보관)<br>친권자 또는 후견인의 동의서 구비 여부: ${box(!!c.guardian_sign_png)} 구비 (아래 동의서)</p>`;
+  if (d.health_cert !== false) h += H('위생 및 건강진단') + '<p>근로자는 식품위생법에 따라 근무 시작 전에 건강진단결과서(보건증)를 사업주에게 제출하고, 유효기간(1년)이 끝나기 전에 다시 받아 제출한다. 근로자는 매장의 위생 수칙(위생복·위생모 착용, 손 씻기 등)을 지키며, 감염병 등으로 음식을 다루기 어려운 경우 바로 사업주에게 알린다.</p>';
+  h += H('근로계약서 교부') + '<p>사업주는 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자의 교부요구와 관계없이 근로자에게 교부함 (근로기준법 제17조 이행). 본 계약서는 전자문서로 작성·서명하며, 근로자는 받은 링크에서 언제든지 열람·저장·인쇄할 수 있다.</p>';
+  h += H('근로계약, 취업규칙 등의 성실한 이행의무') + '<p>사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함</p>';
+  h += H('기타') + `<p>이 계약에 정함이 없는 사항은 근로기준법령에 의함${k === 'minor' ? '. 13세 이상 15세 미만인 자에 대해서는 고용노동부장관으로부터 취직인허증을 교부받아야 함' : ''}</p>`;
+  if (String(d.note || '').trim()) h += `<p class="note">${esc(d.note)}</p>`;
+  h += `<p class="date">${ymd((c.signed_at || c.sent_at || new Date().toISOString()).slice(0, 10))}</p>
+    <div class="cdoc-sign">
+      <div><h4>(사업주)</h4><dl>
+        <dt>사업체명</dt><dd>${co}</dd>
+        ${emp.biz_no ? `<dt>사업자번호</dt><dd>${esc(emp.biz_no)}</dd>` : ''}
+        <dt>전화</dt><dd>${esc(emp.phone)}</dd>
+        <dt>주소</dt><dd>${esc(emp.address)}</dd>
+        <dt>대표자</dt><dd class="seal">${esc(emp.ceo) || '　　　'} (서명)${emp.ceo ? `<span class="seal-mark">${sealSvg(emp.ceo + '인')}</span>` : ''}</dd>
+      </dl></div>
+      <div><h4>(근로자)</h4><dl>
+        <dt>주소</dt><dd>${esc(w.address)}</dd>
+        <dt>연락처</dt><dd>${esc(fmtPhone(c.phone))}</dd>
+        <dt>생년월일</dt><dd>${w.birth ? ymd(w.birth) : ''}</dd>
+        <dt>성명</dt><dd class="seal">${name} (서명)${signImg(c.sign_png, '근로자 서명')}</dd>
+      </dl></div>
+    </div>`;
+  if (k === 'minor') h += `<section class="cdoc-consent"><h2>친권자(후견인) 동의서</h2><dl>
+      <dt>친권자 성명</dt><dd>${esc(g.name)}</dd><dt>관계</dt><dd>${esc(g.relation)}</dd><dt>연락처</dt><dd>${esc(fmtPhone(g.phone))}</dd>
+      <dt>연소근로자</dt><dd>${name} (${w.birth ? ymd(w.birth) : '    '}생)</dd><dt>사업장</dt><dd>${co} (${esc(emp.address)})</dd></dl>
+      <p>본인은 위 연소근로자 <b>${name}</b>이(가) 위 사업장에서 근로를 하는 것에 대하여 동의합니다.</p>
+      <p class="seal" style="text-align:right">친권자(후견인) ${esc(g.name) || '　　　'} (서명)${signImg(c.guardian_sign_png, '친권자 서명')}</p>
+      <p class="sub">첨부: 가족관계증명서 1부 (매장에 직접 제출)</p></section>`;
+  const agreed = c.status === 'signed';
+  h += `<section class="cdoc-consent"><h2>${PRIVACY.title}</h2><p>${PRIVACY.lead}</p>
+    <table class="cdoc-tbl"><tbody>${PRIVACY.rows.filter(([t]) => k === 'minor' || !t.startsWith('18세')).map(([t, v]) => `<tr><th>${t}</th><td>${v}</td></tr>`).join('')}</tbody></table>
+    <p class="sub">${PRIVACY.refuse}</p><p class="sub">※ ${PRIVACY.note}</p>
+    <p class="seal" style="text-align:right;margin-top:14px">${box(agreed)} 동의함 &nbsp; ${c.signed_at ? ymd(c.signed_at.slice(0, 10)) : ''} &nbsp; 근로자 ${name} (서명)${signImg(c.sign_png, '근로자 서명')}</p>
+    ${k === 'minor' ? `<p class="seal" style="text-align:right">${box(agreed)} 동의함 &nbsp; 친권자(후견인) ${esc(g.name) || '　　　'} (서명)${signImg(c.guardian_sign_png, '친권자 서명')}</p>` : ''}
+    <p class="cdoc-foot" style="margin-top:6px">동의서 판: ${esc(c.privacy_ver || BOOT.privacy_ver || '')}</p></section>`;
+  if (c.doc_hash) h += `<p class="cdoc-foot">전자서명 ${new Date(c.signed_at).toLocaleString('ko-KR')} · 확인값 ${esc(c.doc_hash.slice(0, 16))}</p>`;
+  return h + '</article>';
+}
+function printDoc(el) {
+  el.classList.add('print'); document.body.classList.add('printing');
+  setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing'); el.classList.remove('print'); }, 500); }, 50);
+}
+
+// 손가락 서명판
+function signPad(canvas) {
+  const ctx = canvas.getContext('2d'); let drawing = false, used = false, last = null;
+  function fit() { const r = canvas.getBoundingClientRect(), s = window.devicePixelRatio || 1; canvas.width = r.width * s; canvas.height = r.height * s;
+    ctx.setTransform(s, 0, 0, s, 0, 0); ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; used = false; }
+  const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener('pointerdown', e => { drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last[0], last[1], 1.2, 0, 7); ctx.fill(); used = true; });
+  canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p; used = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, () => { drawing = false; }));
+  setTimeout(fit, 0);
+  return {
+    clear: fit, used: () => used,
+    png() {   // 글씨 있는 부분만 잘라 최대 600px 폭으로
+      const W = canvas.width, Hh = canvas.height, px = ctx.getImageData(0, 0, W, Hh).data;
+      let x0 = W, y0 = Hh, x1 = 0, y1 = 0;
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 <= x0) return '';
+      x0 = Math.max(0, x0 - 6); y0 = Math.max(0, y0 - 6); x1 = Math.min(W, x1 + 6); y1 = Math.min(Hh, y1 + 6);
+      const sc = Math.min(1, 600 / (x1 - x0)), o = document.createElement('canvas');
+      o.width = Math.round((x1 - x0) * sc); o.height = Math.round((y1 - y0) * sc);
+      o.getContext('2d').drawImage(canvas, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+      return o.toDataURL('image/png');
+    },
+  };
+}
+
+/* ───────── 화면 ───────── */
+const main = $('main');
+let BOOT = {};          // { role, stores, min_wage, privacy_ver }
+let LIST = [], FILTER = 'all', STORE_FILTER = '';
+const signLink = t => `${location.origin}${location.pathname}#c=${t}`;
+const managerLink = t => `${location.origin}${location.pathname}#s=${t}`;
+const storeOf = id => (BOOT.stores || []).find(s => s.id === id);
+function showErr(e) { toast(e.message || String(e)); if (e.status === 401 && AUTH.ticket) { sessionStorage.removeItem('jeongsan-ct-ticket:' + AUTH.store); setTimeout(() => location.reload(), 1200); } }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다. 카톡·문자에 붙여 넣으세요.'); } catch (e) { prompt('아래 글을 길게 눌러 복사하세요.', t); } }
+
+function header(sub) {
+  $('top').hidden = false;
+  $('topTitle').textContent = sub;
+  $('topRight').innerHTML = BOOT.role === 'admin'
+    ? `<a href="./">정산 화면으로</a>`
+    : `<button id="lockBtn">잠그기</button>`;
+  const lb = $('lockBtn'); if (lb) lb.onclick = () => { sessionStorage.removeItem('jeongsan-ct-ticket:' + AUTH.store); location.reload(); };
+}
+
+async function start() {
+  const h = location.hash;
+  let m;
+  if ((m = h.match(/^#c=([0-9a-f]{32})$/))) return signStart(m[1]);
+  if ((m = h.match(/^#s=([0-9a-f]{16,})$/))) {
+    AUTH = { store: m[1] };
+    const t = sessionStorage.getItem('jeongsan-ct-ticket:' + m[1]);
+    if (t) { AUTH.ticket = t; try { return await appStart(); } catch (e) { sessionStorage.removeItem('jeongsan-ct-ticket:' + m[1]); delete AUTH.ticket; } }
+    return pinGate();
+  }
+  let s = ''; try { s = localStorage.getItem(SKEY) || ''; } catch (e) {}
+  if (!s) { main.innerHTML = `<div class="card center"><h3>근로계약서</h3><p>본사는 정산 프로그램에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p><p class="hint">점장님은 본사에서 받은 「점장용 근로계약서 링크」로 들어와 주세요.</p></div>`; return; }
+  AUTH = { session: s };
+  try { await appStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; }
+}
+addEventListener('hashchange', () => location.reload());
+
+// 점장 비밀번호
+async function pinGate() {
+  let st;
+  try { st = await api('pinState'); } catch (e) { main.innerHTML = `<div class="card center">${esc(e.message)}</div>`; return; }
+  document.title = `${st.store.name} 근로계약서`;
+  main.innerHTML = `<div class="card" style="max-width:380px;margin:40px auto">
+    <h3 class="center">${esc(st.store.brand)} ${esc(st.store.name)}<br><small style="font-weight:400;color:var(--sub)">근로계약서 (점장용)</small></h3>
+    ${st.pin_set ? `<label class="f">점장 비밀번호 (숫자)</label>
+      <input type="password" inputmode="numeric" maxlength="6" id="pin" class="pin" autocomplete="off">
+      <p class="hint" id="pinMsg"></p><button class="btn primary big" id="pinGo">들어가기</button>
+      <p class="hint">비밀번호를 모르면 본사에 물어보세요. 5번 틀리면 10분 동안 잠겨요.</p>`
+      : `<p>아직 점장 비밀번호가 없습니다.<br>본사에 <b>점장 비밀번호를 정해 달라고</b> 요청해 주세요.</p>`}
+  </div>`;
+  if (!st.pin_set) return;
+  const go = async () => {
+    $('pinGo').disabled = true;
+    try { const r = await api('pinLogin', { pin: $('pin').value }); AUTH.ticket = r.ticket; sessionStorage.setItem('jeongsan-ct-ticket:' + AUTH.store, r.ticket); await appStart(); }
+    catch (e) { $('pinMsg').textContent = e.message; $('pinMsg').style.color = 'var(--bad)'; $('pinGo').disabled = false; $('pin').select(); }
+  };
+  $('pinGo').onclick = go; $('pin').onkeydown = e => { if (e.key === 'Enter') go(); }; $('pin').focus();
+}
+
+async function appStart() {
+  BOOT = await api('boot');
+  header(BOOT.role === 'admin' ? '근로계약서 (본사)' : `${BOOT.stores[0]?.name || ''} 근로계약서`);
+  await showList();
+}
+
+/* ----- 목록 ----- */
+async function showList() {
+  scrollTo(0, 0);
+  main.innerHTML = '<div class="card center">불러오는 중…</div>';
+  try { LIST = (await api('list')).contracts; } catch (e) { return showErr(e); }
+  const admin = BOOT.role === 'admin';
+  const cnt = s => LIST.filter(c => (!STORE_FILTER || c.store_id === STORE_FILTER) && (s === 'all' || c.status === s)).length;
+  const rows = LIST.filter(c => (!STORE_FILTER || c.store_id === STORE_FILTER) && (FILTER === 'all' || c.status === FILTER));
+  const needInfo = (BOOT.stores || []).filter(s => !s.owner_name);
+  main.innerHTML = `
+    ${admin && needInfo.length ? `<div class="card warns"><div class="warn">대표자 이름이 없는 매장이 있어요: ${needInfo.map(s => esc(s.name)).join(', ')}. 「매장·설정」에서 넣어야 계약서를 보낼 수 있어요.</div></div>` : ''}
+    <div class="bar">
+      <button class="btn primary" id="newBtn">＋ 새 근로계약서</button>
+      <span class="sp"></span>
+      ${admin ? `<select id="stFilter" style="width:auto"><option value="">모든 매장</option>${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === STORE_FILTER ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select>
+        <button class="btn" id="setBtn">매장·설정</button>` : `<button class="btn" id="pinBtn">비밀번호 바꾸기</button>`}
+    </div>
+    <div class="tabs">${[['all', '전체'], ['draft', '작성 중'], ['sent', '서명 기다림'], ['signed', '서명 완료'], ['canceled', '취소됨']]
+      .map(([k, l]) => `<button class="chip ${FILTER === k ? 'on' : ''}" data-f="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
+    <div class="card list">${rows.length ? rows.map(c => `<div class="it" data-id="${c.id}">
+        <span><b>${esc(c.name) || '(이름 없음)'}</b> · ${kindOf(c.kind).label}
+          <small>${admin ? esc(c.store_name) + ' · ' : ''}${c.signed_at ? '서명 ' + ymd(c.signed_at) : c.sent_at ? '보냄 ' + ymd(c.sent_at) : '만든 날 ' + ymd(c.created_at)} · ${esc(c.created_by)} 작성</small></span>
+        <em class="st ${c.status}">${STATUS[c.status]}</em></div>`).join('')
+      : '<p class="center hint">아직 계약서가 없어요. 「＋ 새 근로계약서」를 눌러 만들어 보세요.</p>'}</div>
+    <p class="hint">서명 완료된 계약서는 근로관계가 끝난 뒤 3년 동안 보관해야 해요. (근로기준법 제42조) 지우지 마세요.</p>`;
+  $('newBtn').onclick = () => editor(null);
+  main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; showList(); });
+  main.querySelectorAll('.it').forEach(el => el.onclick = () => detail(el.dataset.id));
+  if (admin) { $('stFilter').onchange = e => { STORE_FILTER = e.target.value; showList(); }; $('setBtn').onclick = settings; }
+  else $('pinBtn').onclick = async () => {
+    const p = prompt('새 점장 비밀번호 (숫자 4~6자리)'); if (!p) return;
+    try { await api('changePin', { pin: p }); toast('바꿨습니다. 다시 들어와 주세요.'); sessionStorage.removeItem('jeongsan-ct-ticket:' + AUTH.store); setTimeout(() => location.reload(), 1200); } catch (e) { showErr(e); }
+  };
+}
+
+/* ----- 작성 ----- */
+let ED = null;   // 편집 중인 계약서 { id?, store_id, kind, name, phone, data }
+let EMP = {};    // 사업주 정보 (미리보기용)
+async function editor(c) {
+  scrollTo(0, 0);
+  const admin = BOOT.role === 'admin';
+  if (!c) {
+    const sid = admin ? (STORE_FILTER || BOOT.stores[0]?.id) : BOOT.stores[0]?.id;
+    ED = { store_id: sid, kind: 'part', name: '', phone: '', data: null };
+  } else ED = JSON.parse(JSON.stringify({ id: c.id, store_id: c.store_id, kind: c.kind, name: c.name, phone: c.phone, data: c.data }));
+  await loadEmp();
+  if (!ED.data) ED.data = defaultData(ED.kind, EMP.address);
+  renderEditor();
+}
+async function loadEmp() { try { EMP = await api('employer', { store_id: ED.store_id }); } catch (e) { EMP = {}; } }
+
+function renderEditor() {
+  const d = ED.data, admin = BOOT.role === 'admin';
+  const full = ED.kind === 'regular' || ED.kind === 'fixed';
+  main.innerHTML = `
+  <div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>${ED.id ? '계약서 고치기' : '새 근로계약서'}</b></div>
+  ${admin ? `<div class="card"><h3>매장</h3><select id="eStore">${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === ED.store_id ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select>
+    <p class="hint">사업주(대표자): ${esc(EMP.ceo) || '<b style="color:var(--bad)">없음 — 매장·설정에서 넣어 주세요</b>'}</p></div>` : ''}
+  <div class="card"><h3>① 어떤 계약서인가요?</h3><div class="kinds">${KINDS.map(k => `<button class="kind ${ED.kind === k.k ? 'on' : ''}" data-k="${k.k}"><b>${k.label}</b><small>${k.desc}</small></button>`).join('')}</div>
+    <p class="hint">종류를 바꾸면 요일·시간·임금 기본값이 다시 채워져요.</p></div>
+  <div class="card"><h3>② 직원 정보</h3><div class="row">
+    <div><label class="f">이름</label><input type="text" id="eName" value="${esc(ED.name)}" placeholder="홍길동"></div>
+    <div><label class="f">휴대폰 번호</label><input type="tel" id="ePhone" value="${esc(ED.phone)}" placeholder="010-1234-5678"></div></div>
+    <p class="hint">직원이 계약서 링크를 열 때 이 번호 뒷 4자리를 넣어야 열려요.</p></div>
+  <div class="card"><h3>③ 기간${full ? '·수습' : ''}</h3><div class="row">
+    <div><label class="f">일 시작일</label><input type="date" id="eStart" value="${esc(d.start)}"></div>
+    <div><label class="f">끝나는 날 ${ED.kind === 'fixed' ? '(꼭 넣기)' : '(없으면 비워 두기)'}</label><input type="date" id="eEnd" value="${esc(d.end)}"></div></div>
+    ${full ? `<div class="row"><div><label class="f">수습 기간</label><select id="eProb">${[0, 1, 2, 3].map(n => `<option value="${n}" ${d.probation == n ? 'selected' : ''}>${n ? n + '개월' : '없음'}</option>`).join('')}</select></div>
+      <div><label class="f">수습 중 임금</label><select id="eProbRate"><option value="100" ${d.probation_rate == 100 ? 'selected' : ''}>100% (추천)</option><option value="90" ${d.probation_rate == 90 ? 'selected' : ''}>90%</option></select></div></div>` : ''}</div>
+  <div class="card"><h3>④ 장소·하는 일</h3>
+    <label class="f">근무 장소</label><input type="text" id="ePlace" value="${esc(d.place)}">
+    <label class="f">하는 일</label><input type="text" id="eJob" value="${esc(d.job)}" placeholder="눌러서 고르거나 직접 쓰기">
+    <div class="chips">${JOBS.map(j => `<span class="chip" data-job="${j}">＋ ${j}</span>`).join('')}</div></div>
+  <div class="card"><h3>⑤ 일하는 요일·시간</h3>
+    <table class="days" style="width:100%"><thead><tr><th>요일</th><th>시작</th><th>끝</th><th>휴게(분)</th><th>하루</th></tr></thead><tbody>
+    ${d.days.map((x, i) => `<tr class="${x.on ? '' : 'off'}"><td><label class="chk" style="margin:0;justify-content:center"><input type="checkbox" data-day="${i}" ${x.on ? 'checked' : ''}>${x.d}</label></td>
+      <td><input type="time" data-ds="${i}" value="${esc(x.start)}"></td><td><input type="time" data-de="${i}" value="${esc(x.end)}"></td>
+      <td><input type="number" min="0" step="10" data-db="${i}" value="${x.brk}"></td><td class="hint" id="dh${i}">${x.on ? fmtHours(dayMinutes(x)) : '-'}</td></tr>`).join('')}
+    </tbody></table>
+    <p><b id="wkSum"></b></p>
+    <div class="row"><div><label class="f">휴게 시간 설명 (선택)</label><input type="text" id="eBrk" value="${esc(d.brk_time)}" placeholder="예: 15:00~16:00"></div>
+      <div><label class="f">주휴일</label><select id="eHol">${DAYS.map(x => `<option ${d.holiday === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div></div>
+  <div class="card"><h3>⑥ 임금</h3><div class="row">
+    <div><label class="f">방식</label><select id="eWT"><option value="hourly" ${d.wage_type === 'hourly' ? 'selected' : ''}>시급</option><option value="monthly" ${d.wage_type === 'monthly' ? 'selected' : ''}>월급</option></select></div>
+    <div><label class="f">금액 (원)</label><input type="text" inputmode="numeric" id="eWage" value="${d.wage || ''}" placeholder="0"></div></div>
+    <p class="hint" id="mwHint"></p>
+    <label class="f">수당 (식대 등)</label><div id="allow">${d.allowances.map((a, i) => `<div class="row" style="margin-bottom:6px;grid-template-columns:1fr 1fr auto">
+      <input type="text" data-an="${i}" value="${esc(a.name)}" placeholder="수당 이름"><input type="text" inputmode="numeric" data-aa="${i}" value="${a.amount || ''}" placeholder="금액"><button class="btn sm danger" data-adel="${i}">빼기</button></div>`).join('')}</div>
+    <button class="btn sm" id="addAllow">＋ 수당 추가</button>
+    <div class="row"><div><label class="f">상여금</label><input type="text" id="eBonus" value="${esc(d.bonus)}"></div>
+      <div><label class="f">월급날 (매월)</label><input type="number" min="1" max="31" id="ePay" value="${d.pay_day}"></div></div>
+    <label class="f">주는 방법</label><input type="text" id="ePM" value="${esc(d.pay_method)}">
+    <label class="f">식사</label><input type="text" id="eMeal" value="${esc(d.meal)}"><div class="chips">${MEALS.map(m => `<span class="chip" data-meal="${m}">${m}</span>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="eFive" ${d.five_plus ? 'checked' : ''}> 직원이 5명 이상인 매장 (연장·야간 가산수당, 연차휴가 적용)</label></div>
+  <div class="card"><h3>⑦ 4대 보험</h3>${[['emp', '고용보험'], ['acc', '산재보험'], ['pension', '국민연금'], ['health', '건강보험']].map(([k, l]) => `<label class="chk"><input type="checkbox" data-ins="${k}" ${d.ins[k] ? 'checked' : ''}> ${l}</label>`).join('')}</div>
+  <div class="card"><h3>⑧ 위생·보건증</h3><label class="chk"><input type="checkbox" id="eHC" ${d.health_cert !== false ? 'checked' : ''}> 보건증 제출·위생 수칙 조항 넣기 (음식 다루는 직원은 꼭)</label></div>
+  <div class="card"><h3>⑨ 그 밖에 적을 것 (선택)</h3><textarea id="eNote">${esc(d.note)}</textarea></div>
+  <div class="card"><h3>확인할 점</h3><div class="warns" id="warns"></div></div>
+  <div class="card"><h3>미리보기</h3><div id="prev"></div></div>
+  <div class="sticky"><button class="btn" id="saveDraft">임시 저장</button><button class="btn primary" id="saveSend">저장하고 보낼 링크 만들기</button></div>`;
+  bindEditor();
+  refresh();
+}
+function bindEditor() {
+  const d = ED.data, num = v => Math.max(0, Math.round(Number(digits(v)) || 0));
+  $('back').onclick = () => { if (confirm('저장하지 않은 내용은 사라져요. 목록으로 갈까요?')) showList(); };
+  if ($('eStore')) $('eStore').onchange = async e => { ED.store_id = e.target.value; await loadEmp(); ED.data.place = EMP.address || ED.data.place; renderEditor(); };
+  main.querySelectorAll('.kind').forEach(b => b.onclick = () => {
+    if (b.dataset.k === ED.kind) return;
+    const keep = { start: d.start, place: d.place, job: d.job, note: d.note };
+    ED.kind = b.dataset.k; ED.data = Object.assign(defaultData(ED.kind, EMP.address), keep); renderEditor();
+  });
+  const bind = (id, fn) => { const el = $(id); if (el) el.oninput = el.onchange = () => { fn(el); refresh(); }; };
+  bind('eName', el => ED.name = el.value); bind('ePhone', el => ED.phone = el.value);
+  bind('eStart', el => d.start = el.value); bind('eEnd', el => d.end = el.value);
+  bind('eProb', el => d.probation = Number(el.value)); bind('eProbRate', el => d.probation_rate = Number(el.value));
+  bind('ePlace', el => d.place = el.value); bind('eJob', el => d.job = el.value);
+  bind('eBrk', el => d.brk_time = el.value); bind('eHol', el => d.holiday = el.value);
+  bind('eWT', el => d.wage_type = el.value); bind('eWage', el => d.wage = num(el.value));
+  bind('eBonus', el => d.bonus = el.value); bind('ePay', el => d.pay_day = Math.min(31, Math.max(1, Number(el.value) || 1)));
+  bind('ePM', el => d.pay_method = el.value); bind('eMeal', el => d.meal = el.value);
+  bind('eFive', el => d.five_plus = el.checked); bind('eHC', el => d.health_cert = el.checked); bind('eNote', el => d.note = el.value);
+  main.querySelectorAll('[data-job]').forEach(c => c.onclick = () => { const j = c.dataset.job; if (!d.job.includes(j)) d.job = d.job ? `${d.job}, ${j}` : j; $('eJob').value = d.job; refresh(); });
+  main.querySelectorAll('[data-meal]').forEach(c => c.onclick = () => { d.meal = c.dataset.meal; $('eMeal').value = d.meal; refresh(); });
+  main.querySelectorAll('[data-ins]').forEach(c => c.onchange = () => { d.ins[c.dataset.ins] = c.checked; refresh(); });
+  main.querySelectorAll('[data-day]').forEach(c => c.onchange = () => { d.days[c.dataset.day].on = c.checked; c.closest('tr').className = c.checked ? '' : 'off'; refresh(); });
+  main.querySelectorAll('[data-ds]').forEach(c => c.oninput = () => { d.days[c.dataset.ds].start = c.value; refresh(); });
+  main.querySelectorAll('[data-de]').forEach(c => c.oninput = () => { d.days[c.dataset.de].end = c.value; refresh(); });
+  main.querySelectorAll('[data-db]').forEach(c => c.oninput = () => { d.days[c.dataset.db].brk = Math.max(0, Number(c.value) || 0); refresh(); });
+  main.querySelectorAll('[data-an]').forEach(c => c.oninput = () => { d.allowances[c.dataset.an].name = c.value; refresh(); });
+  main.querySelectorAll('[data-aa]').forEach(c => c.oninput = () => { d.allowances[c.dataset.aa].amount = num(c.value); refresh(); });
+  main.querySelectorAll('[data-adel]').forEach(c => c.onclick = () => { d.allowances.splice(c.dataset.adel, 1); renderEditor(); });
+  $('addAllow').onclick = () => { d.allowances.push({ name: '', amount: 0 }); renderEditor(); };
+  $('saveDraft').onclick = () => saveEd(false);
+  $('saveSend').onclick = () => saveEd(true);
+}
+function refresh() {
+  const d = ED.data;
+  d.days.forEach((x, i) => { const el = $('dh' + i); if (el) el.textContent = x.on ? fmtHours(dayMinutes(x)) : '-'; });
+  $('wkSum').textContent = `일주일 ${fmtHours(weekMinutes(d.days))} (${d.days.filter(x => x.on).length}일)`;
+  const mw = BOOT.min_wage[(d.start || '').slice(0, 4)];
+  $('mwHint').textContent = mw ? `${d.start.slice(0, 4)}년 최저임금: 시급 ${mw.toLocaleString()}원` : '';
+  const ws = checkContract(ED, BOOT.min_wage);
+  $('warns').innerHTML = ws.length ? ws.map(w => `<div class="${w.lv}">${w.lv === 'err' ? '⛔' : w.lv === 'warn' ? '⚠️' : 'ℹ️'} ${esc(w.m)}</div>`).join('') : '<div class="info">✅ 문제없어요.</div>';
+  $('prev').innerHTML = docHTML({ ...ED, status: 'draft' }, EMP, true);
+}
+async function saveEd(send) {
+  const errs = checkContract(ED, BOOT.min_wage).filter(w => w.lv === 'err');
+  if (send && errs.length) { toast('빨간색 「확인할 점」을 먼저 고쳐 주세요.'); $('warns').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (send && !confirm(`${ED.name}님에게 보낼 링크를 만들까요?\n링크를 만들면 내용을 고칠 수 없어요. (고치려면 취소하고 새로 만들어야 해요)`)) return;
+  const b1 = $('saveDraft'), b2 = $('saveSend'); b1.disabled = b2.disabled = true;
+  try {
+    let c = await api('save', ED);
+    ED.id = c.id;
+    if (send) c = await api('send', { id: c.id });
+    toast(send ? '링크를 만들었어요.' : '임시 저장했어요.');
+    detail(c.id, c);
+  } catch (e) { showErr(e); b1.disabled = b2.disabled = false; }
+}
+
+/* ----- 자세히 ----- */
+async function detail(id, row) {
+  scrollTo(0, 0);
+  let c = row;
+  if (!c || !('data' in c)) { main.innerHTML = '<div class="card center">불러오는 중…</div>'; try { c = await api('get', { id }); } catch (e) { return showErr(e); } }
+  const emp = c.employer || (await api('employer', { store_id: c.store_id }).catch(() => ({})));
+  const msg = c.token ? `[${c.store_name}] ${c.name}님 근로계약서입니다.\n아래 링크를 눌러 내용을 확인하고 서명해 주세요. (휴대폰 번호 뒷 4자리로 열 수 있어요)\n${signLink(c.token)}` : '';
+  main.innerHTML = `
+  <div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><em class="st ${c.status}">${STATUS[c.status]}</em></div>
+  <div class="card"><h3>${esc(c.name) || '(이름 없음)'} · ${kindOf(c.kind).label} <small style="font-weight:400;color:var(--sub)">${esc(c.store_name)}</small></h3>
+    ${c.status === 'draft' ? `<p>아직 보내지 않았어요.</p><div class="bar"><button class="btn primary" id="edit">고치기 / 보내기</button><button class="btn danger" id="del">지우기</button></div>` : ''}
+    ${c.status === 'sent' ? `<p>아래 글을 복사해서 <b>카톡이나 문자</b>로 ${esc(c.name)}님에게 보내 주세요.</p><div class="msg">${esc(msg)}</div>
+      <div class="bar" style="margin-top:10px"><button class="btn primary" id="cp">복사하기</button>${navigator.share ? '<button class="btn" id="sh">공유하기</button>' : ''}<span class="sp"></span><button class="btn danger" id="cancel">취소</button></div>
+      <p class="hint">직원이 서명하면 「서명 완료」로 바뀌어요. 내용이 틀렸으면 취소하고 새로 만드세요.</p>` : ''}
+    ${c.status === 'signed' ? `<p>${ymd(c.signed_at)}에 서명했어요. 인쇄하거나 PDF로 저장해 보관하세요.</p>
+      <div class="bar"><button class="btn primary" id="pr">인쇄 / PDF 저장</button><button class="btn" id="cp">직원용 링크 복사</button></div>
+      ${c.kind === 'minor' ? '<p class="hint">18세 미만: 가족관계증명서를 꼭 받아 매장에 보관하세요.</p>' : ''}` : ''}
+    ${c.status === 'canceled' ? `<p>취소한 계약서예요. 직원은 더 이상 열 수 없어요.</p><div class="bar"><button class="btn primary" id="again">이 내용으로 새로 만들기</button><button class="btn danger" id="del">지우기</button></div>` : ''}
+  </div>
+  <div id="doc">${docHTML(c, emp, c.status !== 'signed')}</div>`;
+  $('back').onclick = showList;
+  const on = (i, f) => { const el = $(i); if (el) el.onclick = f; };
+  on('edit', () => editor(c));
+  on('cp', () => copy(msg || signLink(c.token)));
+  on('sh', () => navigator.share({ text: msg }).catch(() => {}));
+  on('pr', () => printDoc($('doc').firstElementChild));
+  on('again', () => editor({ ...c, id: undefined }));
+  on('cancel', async () => { if (!confirm('이 계약서를 취소할까요? 보낸 링크가 더 이상 열리지 않아요.')) return; try { detail(c.id, await api('cancel', { id: c.id })); } catch (e) { showErr(e); } });
+  on('del', async () => { if (!confirm('이 계약서를 지울까요?')) return; try { await api('remove', { id: c.id }); toast('지웠어요.'); showList(); } catch (e) { showErr(e); } });
+}
+
+/* ----- 본사: 매장·설정 ----- */
+async function settings() {
+  scrollTo(0, 0);
+  BOOT = await api('boot');
+  const y = todayKst().slice(0, 4), ny = String(Number(y) + 1);
+  main.innerHTML = `<div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>매장·설정</b></div>
+  <div class="card"><h3>최저임금 (시급)</h3>
+    ${Object.keys(BOOT.min_wage).sort().map(k => `<p>${k}년: <b>${Number(BOOT.min_wage[k]).toLocaleString()}원</b></p>`).join('')}
+    <div class="row3"><select id="mwY"><option>${y}</option><option ${BOOT.min_wage[y] ? 'selected' : ''}>${ny}</option></select><input type="text" inputmode="numeric" id="mwV" placeholder="시급 (원)"><button class="btn primary" id="mwSave">저장</button></div>
+    <p class="hint">해마다 새 최저임금이 나오면 넣어 주세요. 계약서를 쓸 때 시급이 모자라면 알려 줘요.</p></div>
+  ${BOOT.stores.map(s => `<div class="card" data-store="${s.id}"><h3>${esc(s.brand)} ${esc(s.name)}</h3>
+    <div class="row"><div><label class="f">대표자 이름 (도장에 들어가요)</label><input type="text" data-k="owner_name" value="${esc(s.owner_name)}"></div>
+      <div><label class="f">사업체명 (계약서에 적힘)</label><input type="text" data-k="biz_name" value="${esc(s.biz_name)}" placeholder="${esc(s.brand + ' ' + s.name)}"></div></div>
+    <div class="row"><div><label class="f">사업자등록번호</label><input type="text" data-k="biz_no" value="${esc(s.biz_no)}" placeholder="아직 없으면 비워 두기"></div>
+      <div><label class="f">매장 전화</label><input type="text" data-k="phone" value="${esc(s.phone)}"></div></div>
+    <label class="f">주소</label><input type="text" data-k="address" value="${esc(s.address)}">
+    <div class="bar" style="margin-top:10px"><button class="btn primary" data-save>매장 정보 저장</button>
+      <span class="sp"></span>${s.owner_name ? `<span style="width:44px;height:44px;display:inline-block">${sealSvg(s.owner_name + '인')}</span>` : ''}</div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <p><b>점장 비밀번호</b>: ${s.pin_set ? '정해져 있음' : '<span style="color:var(--bad)">없음</span>'} <button class="btn sm" data-pin>${s.pin_set ? '바꾸기' : '정하기'}</button></p>
+    <p><b>점장용 근로계약서 링크</b> <button class="btn sm" data-link="${esc(s.token)}">복사</button></p>
+    <p class="hint">점장님께 이 링크와 비밀번호를 알려 주세요. 직원용 정산 링크와는 다른 링크예요. 비밀번호가 있어야 열려요.</p>
+  </div>`).join('')}`;
+  $('back').onclick = showList;
+  $('mwSave').onclick = async () => { try { await api('setMinWage', { year: $('mwY').value, wage: digits($('mwV').value) }); toast('저장했어요.'); settings(); } catch (e) { showErr(e); } };
+  main.querySelectorAll('[data-store]').forEach(card => {
+    const sid = card.dataset.store;
+    card.querySelector('[data-save]').onclick = async () => {
+      const b = { store_id: sid }; card.querySelectorAll('[data-k]').forEach(i => b[i.dataset.k] = i.value);
+      try { await api('saveStoreInfo', b); toast('저장했어요.'); settings(); } catch (e) { showErr(e); }
+    };
+    card.querySelector('[data-pin]').onclick = async () => {
+      const p = prompt('점장 비밀번호 (숫자 4~6자리)'); if (!p) return;
+      try { await api('setStorePin', { store_id: sid, pin: p }); toast('정했어요. 점장님께 알려 주세요.'); settings(); } catch (e) { showErr(e); }
+    };
+    card.querySelector('[data-link]').onclick = e => copy(managerLink(e.target.dataset.link));
+  });
+}
+
+/* ───────── 직원 서명 화면 ───────── */
+async function signStart(token) {
+  document.title = '근로계약서 서명';
+  let p;
+  try { p = await api('peek', { token }); } catch (e) { main.innerHTML = `<div class="card center" style="margin-top:40px"><h3>근로계약서</h3><p>${esc(e.message)}</p></div>`; return; }
+  main.innerHTML = `<div class="card" style="max-width:400px;margin:40px auto">
+    <h3 class="center">${esc(p.store_name)}<br><small style="font-weight:400;color:var(--sub)">${esc(p.name)}님 근로계약서</small></h3>
+    <label class="f">휴대폰 번호 뒷 4자리</label><input type="tel" inputmode="numeric" maxlength="4" id="l4" class="pin" autocomplete="off">
+    <p class="hint" id="l4Msg"></p><button class="btn primary big" id="l4Go">계약서 열기</button></div>`;
+  const go = async () => {
+    $('l4Go').disabled = true;
+    try { const c = await api('open', { token, last4: $('l4').value }); signView(token, $('l4').value, c); }
+    catch (e) { $('l4Msg').textContent = e.message; $('l4Msg').style.color = 'var(--bad)'; $('l4Go').disabled = false; }
+  };
+  $('l4Go').onclick = go; $('l4').onkeydown = e => { if (e.key === 'Enter') go(); }; $('l4').focus();
+}
+function signView(token, last4, c) {
+  scrollTo(0, 0);
+  if (c.status === 'signed') {
+    main.innerHTML = `<div class="card center"><h3>✅ 서명 완료</h3><p>${ymd(c.signed_at)}에 서명한 계약서예요. 이 링크에서 언제든 다시 볼 수 있어요.</p>
+      <button class="btn primary" id="pr">인쇄 / PDF 저장</button></div><div id="doc">${docHTML(c, c.employer, false)}</div>`;
+    $('pr').onclick = () => printDoc($('doc').firstElementChild);
+    return;
+  }
+  const minor = c.kind === 'minor';
+  main.innerHTML = `<div class="card"><p>아래 계약서를 끝까지 읽고, 맨 아래에서 서명해 주세요.</p></div>
+    <div id="doc">${docHTML(c, c.employer, true)}</div>
+    <div class="card" style="margin-top:14px"><h3>내 정보</h3>
+      <label class="f">주소</label><input type="text" id="sAddr" placeholder="예: 서울 금천구 ○○로 12, 101호">
+      <label class="f">생년월일</label><input type="date" id="sBirth">
+      <p class="hint">주민등록번호와 계좌번호는 여기에 적지 않아요. 필요하면 매장에 따로 내요.</p></div>
+    ${minor ? `<div class="card"><h3>보호자(부모님) 동의</h3>
+      <div class="row3"><div><label class="f">보호자 이름</label><input type="text" id="gName"></div><div><label class="f">관계</label><input type="text" id="gRel" placeholder="예: 모"></div><div><label class="f">연락처</label><input type="tel" id="gPhone"></div></div>
+      <label class="f">보호자 서명</label><canvas class="pad" id="gPad"></canvas><button class="btn sm" id="gClr" style="margin-top:6px">지우고 다시</button></div>` : ''}
+    <div class="card"><h3>동의와 서명</h3>
+      <label class="chk"><input type="checkbox" id="sPriv"> 위 <b>개인정보 수집·이용</b>에 동의합니다. (필수)</label>
+      <label class="chk"><input type="checkbox" id="sAgree"> 계약서 내용을 모두 읽고 확인했습니다.</label>
+      <label class="f">내 서명 (손가락으로 이름을 써 주세요)</label><canvas class="pad" id="sPad"></canvas>
+      <button class="btn sm" id="sClr" style="margin-top:6px">지우고 다시</button>
+      <p class="hint" id="sMsg"></p>
+      <button class="btn primary big" id="sGo">서명하고 제출하기</button></div>`;
+  const pad = signPad($('sPad')); $('sClr').onclick = pad.clear;
+  const gpad = minor ? signPad($('gPad')) : null; if (gpad) $('gClr').onclick = gpad.clear;
+  $('sGo').onclick = async () => {
+    const msg = t => { $('sMsg').textContent = t; $('sMsg').style.color = 'var(--bad)'; };
+    if (!$('sAddr').value.trim()) return msg('주소를 넣어 주세요.');
+    if (!$('sBirth').value) return msg('생년월일을 넣어 주세요.');
+    if (!$('sPriv').checked) return msg('개인정보 수집·이용에 동의해 주세요.');
+    if (!$('sAgree').checked) return msg('계약서 내용을 확인했다는 칸에 체크해 주세요.');
+    if (!pad.used()) return msg('서명을 해 주세요.');
+    const body = { token, last4, address: $('sAddr').value, birth: $('sBirth').value, privacy: true, agree: true, sign: pad.png() };
+    if (minor) {
+      if (!gpad.used()) return msg('보호자 서명을 받아 주세요.');
+      body.guardian = { name: $('gName').value, relation: $('gRel').value, phone: $('gPhone').value };
+      body.guardian_sign = gpad.png();
+    }
+    $('sGo').disabled = true;
+    try { signView(token, last4, await api('sign', body)); toast('서명을 마쳤어요. 감사합니다!'); }
+    catch (e) { msg(e.message); $('sGo').disabled = false; }
+  };
+}
+
+start();
+</script>
+</body>
+</html>
