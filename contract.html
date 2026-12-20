@@ -53,6 +53,10 @@
   .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12px; }
   .st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
   .st.draft { background: #eee; color: #555; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
+  .guide { background: #fffaf0; border-color: #f0d9a8; }
+  .guide summary { cursor: pointer; font-size: 16px; }
+  .guide ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.65; }
+  .guide li { margin-bottom: 6px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
   .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .bar .sp { flex: 1; }
@@ -454,6 +458,25 @@ async function showList() {
 }
 
 /* ----- 작성 ----- */
+// 계약서 쓰기 전에 점장이 꼭 기억할 것 (접어 두면 이 휴대폰에서는 접힌 채로 보인다)
+function GUIDE() {
+  let closed = false; try { closed = localStorage.getItem('jeongsan-ct-guide') === 'closed'; } catch (e) {}
+  const mw = BOOT.min_wage && BOOT.min_wage[todayKst().slice(0, 4)];
+  return `<details class="card guide" ${closed ? '' : 'open'} ontoggle="try{localStorage.setItem('jeongsan-ct-guide',this.open?'open':'closed')}catch(e){}">
+  <summary><b>📌 계약서 쓰기 전에 꼭 기억하세요</b></summary>
+  <ol>
+    <li><b>첫 출근 전에</b> 계약서를 쓰고 서명까지 받으세요. 계약서 없이 일을 시키면 사업주가 <b>500만 원 이하 벌금</b>을 낼 수 있어요. (알바·하루 일하는 사람도 똑같아요)</li>
+    <li>직원 <b>휴대폰 번호를 정확히</b> 넣으세요. 직원은 번호 뒷 4자리를 넣어야 계약서를 열 수 있어요.</li>
+    <li>시급은 <b>최저임금 이상</b>이어야 해요.${mw ? ` (올해 시급 ${Number(mw).toLocaleString()}원)` : ''} 일주일에 15시간 이상 일하면 <b>주휴수당</b>도 줘야 해요.</li>
+    <li><b>쉬는 시간</b>: 4시간 일하면 30분, 8시간 일하면 1시간 이상 쉬게 해야 해요.</li>
+    <li>음식을 다루는 직원은 <b>일 시작 전에 보건증</b>(건강진단결과서)을 받아 매장에 내야 해요. 보건소에서 받아요.</li>
+    <li><b>18세 미만</b>은 부모님 동의 서명과 <b>가족관계증명서</b>가 꼭 있어야 해요. 하루 7시간·일주일 35시간까지만 되고, 밤 10시~아침 6시에는 일을 시킬 수 없어요.</li>
+    <li>주민등록번호와 계좌번호는 계약서에 받지 않아요. 4대 보험 신고와 월급 지급에 필요하면 <b>따로</b> 받으세요.</li>
+    <li>링크를 만든 뒤에는 <b>고칠 수 없어요.</b> 틀렸으면 「취소」하고 새로 만드세요.</li>
+    <li>서명이 끝나면 <b>「인쇄 / PDF 저장」</b>으로 보관하세요. 직원이 그만둔 뒤에도 <b>3년</b> 동안 보관해야 해요.</li>
+    <li>잘 모르는 것은 쓰기 전에 <b>본사에 먼저 물어보세요.</b></li>
+  </ol></details>`;
+}
 let ED = null;   // 편집 중인 계약서 { id?, store_id, kind, name, phone, data }
 let EMP = {};    // 사업주 정보 (미리보기용)
 async function editor(c) {
@@ -476,6 +499,7 @@ function renderEditor() {
   <div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>${ED.id ? '계약서 고치기' : '새 근로계약서'}</b></div>
   ${admin ? `<div class="card"><h3>매장</h3><select id="eStore">${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === ED.store_id ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select>
     <p class="hint">사업주(대표자): ${esc(EMP.ceo) || '<b style="color:var(--bad)">없음 — 매장·설정에서 넣어 주세요</b>'}</p></div>` : ''}
+  ${GUIDE()}
   <div class="card"><h3>① 어떤 계약서인가요?</h3><div class="kinds">${KINDS.map(k => `<button class="kind ${ED.kind === k.k ? 'on' : ''}" data-k="${k.k}"><b>${k.label}</b><small>${k.desc}</small></button>`).join('')}</div>
     <p class="hint">종류를 바꾸면 요일·시간·임금 기본값이 다시 채워져요.</p></div>
   <div class="card"><h3>② 직원 정보</h3><div class="row">
