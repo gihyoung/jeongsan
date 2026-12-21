@@ -170,6 +170,44 @@ const publicView = (r: Any) => ({
   signed_at: r.signed_at, doc_hash: r.doc_hash, privacy_ver: r.privacy_ver,
 });
 
+// ---------- 급여명세서 ----------
+const PAY_COLS = "id,store_id,store_name,ym,contract_id,name,phone,birth,data,total_pay,total_ded,net,status,token,viewed_at,sent_at,created_at,updated_at";
+const isYm = (v: unknown) => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+const amt = (v: unknown) => Math.max(-1e10, Math.min(1e10, Math.round(Number(v) || 0)));
+// 화면에서 보낸 명세서 내용을 정리하고 합계는 서버가 다시 계산한다
+function cleanPay(d: Any) {
+  if (!d || typeof d !== "object") d = {};
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, 40)
+    .map((i: Any) => ({ name: str(i?.name, 40), amount: amt(i?.amount), how: str(i?.how, 120), auto: !!i?.auto }))
+    .filter((i: Any) => i.name && i.amount);
+  const deds = (Array.isArray(d.deds) ? d.deds : []).slice(0, 30)
+    .map((i: Any) => ({ name: str(i?.name, 40), amount: amt(i?.amount) })).filter((i: Any) => i.name && i.amount);
+  const total_pay = items.reduce((s: number, i: Any) => s + i.amount, 0);
+  const total_ded = deds.reduce((s: number, i: Any) => s + i.amount, 0);
+  const out: Any = {
+    items, deds, total_pay, total_ded, net: total_pay - total_ded,
+    pay_date: isDate(d.pay_date) ? d.pay_date : "", note: str(d.note, 500),
+    calc: d.calc && typeof d.calc === "object" && JSON.stringify(d.calc).length <= 3000 ? d.calc : {},
+  };
+  if (JSON.stringify(out).length > 20000) throw new Fail(413, "명세서 내용이 너무 깁니다.");
+  return out;
+}
+async function payByToken(b: Any, checkLast4: boolean) {
+  if (typeof b.token !== "string" || !/^[0-9a-f]{32}$/.test(b.token)) throw new Fail(404, "급여명세서를 찾을 수 없어요. 링크를 다시 확인해 주세요.");
+  const row = ok(await db.from("js_payslips").select("*").eq("token", b.token).eq("status", "sent").maybeSingle()) as Any;
+  if (!row) throw new Fail(404, "급여명세서를 찾을 수 없어요. 링크를 다시 확인해 주세요.");
+  if (!checkLast4) return row;
+  if (row.fail_count >= 10) throw new Fail(423, "번호를 여러 번 틀려 잠겼어요. 매장에 새 링크를 요청해 주세요.");
+  if (typeof b.last4 !== "string" || b.last4 !== digits(row.phone).slice(-4)) {
+    await db.from("js_payslips").update({ fail_count: row.fail_count + 1 }).eq("id", row.id);
+    await sleep(800);
+    const left = 9 - row.fail_count;
+    throw new Fail(403, left > 0 ? `번호가 맞지 않아요. (${left}번 더 틀리면 잠겨요)` : "번호를 여러 번 틀려 잠겼어요. 매장에 새 링크를 요청해 주세요.");
+  }
+  if (row.fail_count) await db.from("js_payslips").update({ fail_count: 0 }).eq("id", row.id);
+  return row;
+}
+
 type Handler = (b: Any) => Promise<unknown>;
 const actions: Record<string, Handler> = {
   // ----- 점장 입장 -----
@@ -337,6 +375,77 @@ const actions: Record<string, Handler> = {
     }).eq("id", r.id).eq("status", "sent").select(FULL_COLS)) as Any[];
     if (!rows.length) throw new Fail(409, "이미 서명한 계약서예요.");
     return publicView(rows[0]);
+  },
+  // ----- 급여명세서 (본사만 만들고 보냄) -----
+  payList: async (b) => {
+    await needAdmin(b);
+    if (!isYm(b.ym)) throw new Fail(400, "잘못된 요청입니다.");
+    let q = db.from("js_payslips").select(PAY_COLS).eq("ym", b.ym).order("name");
+    if (isUuid(b.store_id)) q = q.eq("store_id", b.store_id);
+    return { payslips: ok(await q) };
+  },
+  // 명세서를 만들 사람: 그 매장에서 서명을 마친 근로계약서 (같은 사람은 최근 것 하나)
+  payPeople: async (b) => {
+    await needAdmin(b);
+    if (!isUuid(b.store_id)) throw new Fail(400, "매장을 골라 주세요.");
+    const rows = ok(await db.from("js_contracts").select("id,kind,name,phone,data,worker,signed_at")
+      .eq("store_id", b.store_id).eq("status", "signed").order("signed_at", { ascending: false })) as Any[];
+    const seen = new Set<string>(), out: Any[] = [];
+    for (const r of rows) {
+      const key = r.name + "|" + digits(r.phone);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ contract_id: r.id, kind: r.kind, name: r.name, phone: r.phone, birth: r.worker?.birth ?? "", data: r.data });
+    }
+    return { people: out, employer: await employerOf(b.store_id) };
+  },
+  paySave: async (b) => {
+    await needAdmin(b);
+    if (!isYm(b.ym) || !isUuid(b.store_id)) throw new Fail(400, "잘못된 요청입니다.");
+    const name = str(b.name, 30);
+    if (!name) throw new Fail(400, "직원 이름을 넣어 주세요.");
+    const data = cleanPay(b.data);
+    const emp = await employerOf(b.store_id);
+    const row: Any = {
+      store_id: b.store_id, store_name: emp.store_name, ym: b.ym, name, phone: digits(b.phone).slice(0, 11),
+      birth: isDate(b.birth) ? b.birth : "", contract_id: isUuid(b.contract_id) ? b.contract_id : null,
+      data, employer: emp, total_pay: data.total_pay, total_ded: data.total_ded, net: data.net, updated_at: new Date().toISOString(),
+    };
+    if (b.id) {
+      if (!isUuid(b.id)) throw new Fail(400, "잘못된 요청입니다.");
+      const r = ok(await db.from("js_payslips").update(row).eq("id", b.id).select(PAY_COLS)) as Any[];
+      if (!r.length) throw new Fail(404, "명세서를 찾지 못했습니다.");
+      return r[0];
+    }
+    return ok(await db.from("js_payslips").insert(row).select(PAY_COLS).single());
+  },
+  paySend: async (b) => {
+    await needAdmin(b);
+    if (!isUuid(b.id)) throw new Fail(400, "잘못된 요청입니다.");
+    const cur = ok(await db.from("js_payslips").select("phone,token,total_pay").eq("id", b.id).maybeSingle()) as Any;
+    if (!cur) throw new Fail(404, "명세서를 찾지 못했습니다.");
+    if (digits(cur.phone).length < 10) throw new Fail(400, "직원 휴대폰 번호를 넣어 주세요. (명세서를 열 때 뒷 4자리를 확인해요)");
+    if (!(cur.total_pay > 0)) throw new Fail(400, "지급 금액을 넣어 주세요.");
+    const r = ok(await db.from("js_payslips").update({ status: "sent", token: cur.token || randomHex(16), sent_at: new Date().toISOString(), fail_count: 0 })
+      .eq("id", b.id).select(PAY_COLS).single());
+    return r;
+  },
+  payDelete: async (b) => {
+    await needAdmin(b);
+    if (!isUuid(b.id)) throw new Fail(400, "잘못된 요청입니다.");
+    ok(await db.from("js_payslips").delete().eq("id", b.id));
+    return {};
+  },
+  // ----- 명세서 받는 직원 -----
+  payPeek: async (b) => {
+    const r = await payByToken(b, false);
+    return { store_name: r.store_name, name: maskName(r.name), ym: r.ym };
+  },
+  payOpen: async (b) => {
+    const r = await payByToken(b, true);
+    if (!r.viewed_at) await db.from("js_payslips").update({ viewed_at: new Date().toISOString() }).eq("id", r.id);
+    return { ym: r.ym, name: r.name, birth: r.birth, store_name: r.store_name, employer: r.employer, data: r.data,
+      total_pay: r.total_pay, total_ded: r.total_ded, net: r.net, updated_at: r.updated_at };
   },
 };
 

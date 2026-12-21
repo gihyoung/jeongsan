@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#06004c">
+<link rel="icon" type="image/png" href="icon-jogae.png">
+<title>급여명세서</title>
+<style>
+  :root { --bg:#f6f5f9; --card:#fff; --line:#e3e0ea; --text:#1c1a26; --sub:#6b6880; --accent:#241f8f; --accent-weak:#ecebfa;
+          --good:#0a7f4f; --bad:#c62828; --warn:#b26a00; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font-family: "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+  header.top { background: #06004c; color: #fff; padding: 0 18px; display: flex; align-items: center; gap: 14px; min-height: 54px; }
+  header.top h1 { font-size: 17px; margin: 0; }
+  header.top .right { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  header.top a, header.top button { color: #fff; background: none; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 80px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20,15,60,.05); }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+  .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .btn.danger { color: var(--bad); }
+  .btn.big { width: 100%; padding: 14px; font-size: 16px; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=tel], input[type=date], input[type=time], input[type=number], input[type=password], select, textarea {
+    font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); width: 100%; }
+  textarea { min-height: 70px; resize: vertical; }
+  label.f { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .chk { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; }
+  .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .kind { text-align: left; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; cursor: pointer; font: inherit; }
+  .kind b { display: block; } .kind small { color: var(--sub); }
+  .kind.on { border-color: var(--accent); background: var(--accent-weak); }
+  .days td, .days th { padding: 4px; text-align: center; font-size: 14px; }
+  .days input[type=time] { padding: 6px; } .days input[type=number] { width: 70px; padding: 6px; }
+  .days tr.off td:not(:first-child) { opacity: .35; }
+  .warns div { padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+  .warns .err { background: #fdecec; color: #9b1c1c; } .warns .warn { background: #fff4df; color: #7a4a00; } .warns .info { background: #eef4ff; color: #24427a; }
+  .list .it { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .list .it:hover { background: var(--accent-weak); }
+  .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12px; }
+  .st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .st.draft { background: #eee; color: #555; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
+  .guide { background: #fffaf0; border-color: #f0d9a8; }
+  .guide summary { cursor: pointer; font-size: 16px; }
+  .guide ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.65; }
+  .guide li { margin-bottom: 6px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .bar .sp { flex: 1; }
+  .msg { background: #f7f7fb; border: 1px dashed var(--line); border-radius: 8px; padding: 10px; white-space: pre-wrap; font-size: 14px; }
+  .hint { color: var(--sub); font-size: 13px; margin: 6px 0; }
+  .center { text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 99; font-size: 14px; }
+  .pin { font-size: 28px; letter-spacing: 10px; text-align: center; }
+  .sticky { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0; display: flex; gap: 8px; }
+  .sticky .btn { flex: 1; }
+  canvas.pad { width: 100%; height: 180px; border: 2px dashed #bbb; border-radius: 10px; background: #fff; touch-action: none; display: block; }
+  @media (max-width: 560px) { .row, .row3 { grid-template-columns: 1fr; } }
+
+  /* 계약서 본문 */
+  .cdoc { font-family: "Malgun Gothic", serif; color: #111; font-size: 14.5px; line-height: 1.7; max-width: 720px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; border: 1px solid var(--line); }
+  .cdoc h1 { text-align: center; font-size: 21px; margin: 4px 0 18px; }
+  .cdoc h3 { font-size: 15px; margin: 16px 0 4px; }
+  .cdoc p { margin: 2px 0; }
+  .cdoc p.cl { margin: 3px 0 3px 4px; }
+  .cdoc p.cl b { font-weight: 600; }
+  .cdoc .sub { color: #444; font-size: 13px; }
+  .cdoc .note { white-space: pre-wrap; border-left: 3px solid #ccc; padding-left: 8px; margin-top: 6px; }
+  .cdoc .date { text-align: center; font-size: 16px; margin: 26px 0 18px; font-weight: 600; }
+  .cdoc-preview { background: #fff3cd; color: #8a6100; text-align: center; font-size: 13px; font-weight: 600; border-radius: 6px; padding: 6px; margin-bottom: 12px; }
+  .cdoc-tbl { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 13.5px; }
+  .cdoc-tbl th, .cdoc-tbl td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+  .cdoc-tbl th { background: #f5f5f5; width: 30%; font-weight: 600; }
+  .cdoc-days th { width: auto; text-align: center; } .cdoc-days td { text-align: center; }
+  .cdoc-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cdoc-sign h4 { margin: 0 0 4px; font-size: 14px; }
+  .cdoc-sign dl, .cdoc-consent dl { display: grid; grid-template-columns: 78px 1fr; margin: 0; gap: 4px 6px; font-size: 13.5px; }
+  .cdoc-sign dt, .cdoc-consent dt { color: #555; }
+  .cdoc-sign dd, .cdoc-consent dd { margin: 0; border-bottom: 1px solid #ddd; min-height: 22px; word-break: break-all; }
+  .cdoc .seal { position: relative; min-height: 46px; }
+  .cdoc .seal-mark { position: absolute; right: 0; top: -12px; width: 56px; height: 56px; opacity: .9; }
+  .cdoc .seal-mark svg { width: 100%; height: 100%; }
+  .cdoc .sign-mark { position: absolute; right: 0; top: -18px; height: 60px; max-width: 150px; object-fit: contain; }
+  .cdoc-consent { margin-top: 26px; padding-top: 16px; border-top: 2px dashed #bbb; }
+  .cdoc-consent h2 { text-align: center; font-size: 18px; margin: 0 0 12px; }
+  .cdoc-consent p { margin: 10px 0; }
+  .cdoc-agree { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 6px 10px; margin-top: 14px; break-inside: avoid; page-break-inside: avoid; }
+  .cdoc-agree .agree-txt { flex: 0 1 auto; text-align: right; }
+  .cdoc-agree .agree-sign { flex: 0 0 150px; height: 54px; border-bottom: 1px solid #bbb; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .cdoc-agree .agree-sign img { display: block; max-height: 50px; max-width: 146px; object-fit: contain; }
+  .cdoc-agree .agree-none { color: #888; font-size: 11px; padding-bottom: 2px; }
+  .cdoc-foot { margin-top: 20px; font-size: 11px; color: #777; text-align: center; word-break: break-all; }
+  @media (max-width: 560px) { .cdoc-sign { grid-template-columns: 1fr; } .cdoc { font-size: 14px; padding: 14px; } }
+  @media print {
+    @page { size: A4; margin: 14mm 14mm 15mm; }
+    html, body { background: #fff !important; }
+    body { margin: 0 !important; padding: 0 !important; }
+    body.printing header.top, body.printing main > *:not(#doc) { display: none !important; }
+    body.printing main { max-width: none; margin: 0; padding: 0; }
+    body.printing #doc > *:not(.print) { display: none !important; }
+    body.printing .cdoc.print { display: block; width: 100%; max-width: none; margin: 0; font-size: 12.5px; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
+    body.printing .cdoc-preview { display: none !important; }
+    body.printing .cdoc h1, body.printing .cdoc h3 { break-after: avoid; page-break-after: avoid; }
+    body.printing .cdoc .date, body.printing .cdoc-tbl tr, body.printing .cdoc-agree, body.printing .cdoc-sign { break-inside: avoid; page-break-inside: avoid; }
+    body.printing .cdoc-consent { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; border-top: 0; margin-top: 0; padding-top: 0; }
+  }
+</style>
+<style>
+  .msg { word-break: break-all; }
+  .slip { font-family: "Malgun Gothic", serif; color: #111; font-size: 14px; line-height: 1.6; max-width: 720px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; border: 1px solid var(--line); }
+  .slip h1 { text-align: center; font-size: 21px; margin: 4px 0 4px; }
+  .slip .per { text-align: center; color: #444; margin-bottom: 14px; }
+  .slip h3 { font-size: 15px; margin: 16px 0 4px; }
+  .slip table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .slip th, .slip td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; }
+  .slip th { background: #f5f5f5; font-weight: 600; }
+  .slip td.n { text-align: right; white-space: nowrap; }
+  .slip td.how { color: #444; font-size: 12.5px; }
+  .slip tr.sum td { font-weight: 700; background: #fafafa; }
+  .slip .net { margin-top: 14px; border: 2px solid #111; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 17px; font-weight: 700; }
+  .slip .foot { margin-top: 16px; font-size: 11.5px; color: #666; }
+  .slip .info { display: grid; grid-template-columns: 90px 1fr 90px 1fr; border: 1px solid #bbb; font-size: 13.5px; }
+  .slip .info > div { padding: 6px 8px; border-bottom: 1px solid #ddd; }
+  .slip .info > div:nth-child(odd) { background: #f5f5f5; font-weight: 600; }
+  .items td input { padding: 6px; }
+  .items td { padding: 3px; vertical-align: middle; }
+  .items .auto td { color: #333; background: #f7f8ff; }
+  .tot { display: flex; gap: 10px; flex-wrap: wrap; font-size: 15px; } .tot b { font-size: 17px; }
+  .st.sent { background: #fff4df; color: #7a4a00; } .st.viewed { background: #e3f6ec; color: var(--good); }
+  @media (max-width: 560px) { .slip { padding: 14px; } .slip .info { grid-template-columns: 80px 1fr; } }
+  @media print { body.printing header.top, body.printing main > *:not(#doc) { display: none !important; }
+    body.printing main { max-width: none; padding: 0; } body.printing .slip { border: 0; padding: 0; } @page { size: A4; margin: 14mm; } }
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden><h1 id="topTitle">급여명세서</h1><div class="right" id="topRight"></div></header>
+<main id="main"><div class="card center">불러오는 중…</div></main>
+<script>
+const API = 'https://fqtlycyyduqkyshstyzf.supabase.co/functions/v1/jeongsan-contract';
+const SKEY = 'jeongsan-session';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
+const comma = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
+const digits = s => String(s || '').replace(/\D/g, '');
+const num = v => { const s = String(v ?? '').replace(/[^\d.-]/g, ''); return Number(s) || 0; };
+const r10 = n => Math.round(n);                       // 원 단위 반올림
+const kst = () => new Date(Date.now() + 9 * 3600e3);
+const ymd = s => { if (!s) return '    년    월    일'; const [y, m, d] = s.slice(0, 10).split('-'); return `${y}년 ${Number(m)}월 ${Number(d)}일`; };
+const ymText = ym => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`;
+const lastDay = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate();
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function fmtPhone(p) { const d = digits(p); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (p || ''); }
+let AUTH = {};
+async function api(action, body = {}) {
+  const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...AUTH, ...body }) });
+  let d = {}; try { d = await res.json(); } catch (e) {}
+  if (!res.ok) { const e = new Error(d.error || '연결에 실패했습니다. 잠시 뒤 다시 해 주세요.'); e.status = res.status; throw e; }
+  return d;
+}
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다. 카톡·문자에 붙여 넣으세요.'); } catch (e) { prompt('아래 글을 길게 눌러 복사하세요.', t); } }
+const main = $('main');
+const DEDS = ['국민연금', '건강보험', '장기요양보험', '고용보험', '소득세', '지방소득세'];
+
+/* ───────── 근로계약서 → 계산 ───────── */
+const toMin = t => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+function dayMinutes(d) { let s = toMin(d.end) - toMin(d.start); if (s <= 0) s += 1440; return Math.max(0, s - (Number(d.brk) || 0)); }
+const weekHours = days => (days || []).filter(d => d.on).reduce((s, d) => s + dayMinutes(d), 0) / 60;
+// 계약서 내용에서 계산에 쓸 값만 뽑는다
+function srcFromContract(d) {
+  const wk = weekHours(d.days);
+  return {
+    type: d.wage_type === 'monthly' ? 'monthly' : 'hourly', wage: Number(d.wage) || 0, five: d.five_plus !== false,
+    week_h: Math.round(wk * 100) / 100,
+    allow: (d.allowances || []).filter(a => String(a.name).trim() && Number(a.amount) > 0).map(a => ({ name: String(a.name).trim(), amount: Number(a.amount) })),
+    ot_h: d.wage_type === 'monthly' ? Number(d.ot_hours) || 0 : 0, ot_amt: d.wage_type === 'monthly' ? Number(d.ot_amount) || 0 : 0,
+  };
+}
+// 월급제 통상시급 계산에 쓰는 월 시간 (주휴 포함). 주 40시간이면 209시간
+const monthHours = wk => { const ju = wk >= 15 ? Math.min(8, wk / 40 * 8) : 0; return Math.round((wk + ju) * 365 / 7 / 12); };
+// calc 값으로 자동 지급 항목을 만든다
+function autoItems(c) {
+  const s = c.src || {}, out = [], add = (name, amount, how) => { amount = r10(amount); if (amount) out.push({ name, amount, how, auto: true }); };
+  const five = s.five !== false, x15 = five ? ' × 1.5' : '', rate = five ? 1.5 : 1;
+  if (s.type === 'monthly') {
+    const base = num(c.base ?? s.wage);
+    add('기본급', base, '월 기본급');
+    if (s.ot_h && s.ot_amt) add('고정연장근로수당', s.ot_amt, `월 ${s.ot_h}시간분 고정 지급`);
+    const mh = monthHours(s.week_h || 40), per = mh ? base / mh : 0;
+    if (num(c.ot_h)) add('연장근로수당 (추가분)', per * num(c.ot_h) * rate, `통상시급 ${comma(per)}원(기본급 ÷ ${mh}시간) × ${num(c.ot_h)}시간${x15}`);
+    if (num(c.night_h) && five) add('야간근로수당', per * num(c.night_h) * 0.5, `통상시급 ${comma(per)}원 × ${num(c.night_h)}시간 × 0.5 (가산분)`);
+    if (num(c.hol_h)) add('휴일근로수당', per * num(c.hol_h) * rate, `통상시급 ${comma(per)}원 × ${num(c.hol_h)}시간${x15}`);
+    if (num(c.absent_d)) add('결근 공제', -(base / lastDay(c.ym || '2026-01')) * num(c.absent_d), `월 기본급 ÷ ${lastDay(c.ym || '2026-01')}일 × ${num(c.absent_d)}일`);
+  } else {
+    const w = num(c.hourly ?? s.wage);
+    add('기본급', w * num(c.work_h), `시급 ${comma(w)}원 × ${num(c.work_h)}시간`);
+    const perWeek = (s.week_h || 0) >= 15 ? Math.min(8, (s.week_h || 0) / 40 * 8) : 0;
+    if (perWeek && num(c.weeks)) add('주휴수당', w * perWeek * num(c.weeks), `시급 ${comma(w)}원 × ${Math.round(perWeek * 100) / 100}시간 × 개근 ${num(c.weeks)}주`);
+    if (num(c.ot_h)) add(five ? '연장근로수당' : '초과근로수당', w * num(c.ot_h) * rate, `시급 ${comma(w)}원 × ${num(c.ot_h)}시간${x15}`);
+    if (num(c.night_h) && five) add('야간근로수당', w * num(c.night_h) * 0.5, `시급 ${comma(w)}원 × ${num(c.night_h)}시간 × 0.5 (가산분)`);
+    if (num(c.hol_h)) add('휴일근로수당', w * num(c.hol_h) * rate, `시급 ${comma(w)}원 × ${num(c.hol_h)}시간${x15}`);
+  }
+  (s.allow || []).forEach(a => add(a.name, a.amount, '근로계약서에 정한 금액'));
+  return out;
+}
+
+/* ───────── 명세서 문서 ───────── */
+function slipHTML(p, emp, preview) {
+  const d = p.data || {}, c = d.calc || {}, items = d.items || [], deds = d.deds || [];
+  const tp = items.reduce((s, i) => s + Number(i.amount), 0), td = deds.reduce((s, i) => s + Number(i.amount), 0);
+  const hours = c.src && c.src.type === 'hourly'
+    ? [['일한 시간', c.work_h], ['연장', c.ot_h], ['야간', c.night_h], ['휴일', c.hol_h]].filter(([, v]) => num(v))
+    : [['추가 연장', c.ot_h], ['야간', c.night_h], ['휴일', c.hol_h], ['결근', c.absent_d && `${num(c.absent_d)}일`]].filter(([, v]) => v && String(v) !== '0');
+  return `<article class="slip">${preview ? '<div class="cdoc-preview">미리보기</div>' : ''}
+    <h1>임금명세서</h1><div class="per">${ymText(p.ym)}분 (${ymText(p.ym)} 1일 ~ ${lastDay(p.ym)}일)</div>
+    <div class="info"><div>사업장</div><div>${esc(emp.biz_name || p.store_name)}</div><div>지급일</div><div>${d.pay_date ? ymd(d.pay_date) : '-'}</div>
+      <div>성명</div><div>${esc(p.name)}</div><div>생년월일</div><div>${p.birth ? ymd(p.birth) : '-'}</div></div>
+    ${hours.length ? `<h3>근로시간</h3><p>${hours.map(([k, v]) => `${k} ${typeof v === 'string' && v.endsWith('일') ? v : `${num(v)}시간`}`).join(' · ')}</p>` : ''}
+    <h3>지급 내역</h3><table><thead><tr><th>항목</th><th style="width:28%">금액</th><th>계산 방법</th></tr></thead><tbody>
+      ${items.map(i => `<tr><td>${esc(i.name)}</td><td class="n">${won(i.amount)}</td><td class="how">${esc(i.how || '')}</td></tr>`).join('')}
+      <tr class="sum"><td>지급 합계</td><td class="n">${won(tp)}</td><td></td></tr></tbody></table>
+    <h3>공제 내역</h3><table><tbody>
+      ${deds.length ? deds.map(i => `<tr><td>${esc(i.name)}</td><td class="n" style="width:28%">${won(i.amount)}</td></tr>`).join('') : '<tr><td colspan="2">공제 없음</td></tr>'}
+      <tr class="sum"><td>공제 합계</td><td class="n">${won(td)}</td></tr></tbody></table>
+    <div class="net"><span>실지급액</span><span>${won(tp - td)}</span></div>
+    ${String(d.note || '').trim() ? `<p style="white-space:pre-wrap;margin-top:10px">${esc(d.note)}</p>` : ''}
+    <p class="foot">근로기준법 제48조 제2항에 따른 임금명세서입니다. 궁금한 점은 매장 또는 본사에 문의해 주세요.${p.updated_at ? ` · 작성 ${new Date(p.updated_at).toLocaleDateString('ko-KR')}` : ''}</p></article>`;
+}
+function printSlip() { document.body.classList.add('printing'); setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('printing'), 500); }, 50); }
+
+/* ───────── 직원: 링크로 열기 ───────── */
+async function viewStart(token) {
+  document.title = '급여명세서';
+  let p;
+  try { p = await api('payPeek', { token }); } catch (e) { main.innerHTML = `<div class="card center" style="margin-top:40px"><h3>급여명세서</h3><p>${esc(e.message)}</p></div>`; return; }
+  main.innerHTML = `<div class="card" style="max-width:400px;margin:40px auto">
+    <h3 class="center">${esc(p.store_name)}<br><small style="font-weight:400;color:var(--sub)">${esc(p.name)}님 ${ymText(p.ym)} 급여명세서</small></h3>
+    <label class="f">휴대폰 번호 뒷 4자리</label><input type="tel" inputmode="numeric" maxlength="4" id="l4" class="pin" autocomplete="off">
+    <p class="hint" id="l4Msg"></p><button class="btn primary big" id="l4Go">명세서 열기</button></div>`;
+  const go = async () => {
+    $('l4Go').disabled = true;
+    try {
+      const r = await api('payOpen', { token, last4: $('l4').value });
+      main.innerHTML = `<div class="bar"><span class="sp"></span><button class="btn" id="pr">인쇄 / PDF 저장</button></div><div id="doc">${slipHTML(r, r.employer || {}, false)}</div>`;
+      $('pr').onclick = printSlip;
+    } catch (e) { $('l4Msg').textContent = e.message; $('l4Msg').style.color = 'var(--bad)'; $('l4Go').disabled = false; }
+  };
+  $('l4Go').onclick = go; $('l4').onkeydown = e => { if (e.key === 'Enter') go(); }; $('l4').focus();
+}
+
+/* ───────── 본사 ───────── */
+let BOOT = {}, YM = '', SID = '', LIST = [], ED = null, EMP = {};
+const prevYm = () => { const d = kst(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
+const linkOf = t => `${location.origin}${location.pathname}#p=${t}`;
+const storeName = id => (BOOT.stores.find(s => s.id === id) || {}).name || '';
+function msgOf(p) { return `[${p.store_name}] ${p.name}님, ${ymText(p.ym)} 급여명세서입니다.\n아래 링크를 누르고 휴대폰 번호 뒷 4자리를 넣으면 볼 수 있어요.\n${linkOf(p.token)}`; }
+function header() {
+  $('top').hidden = false;
+  $('topRight').innerHTML = `<a href="contract.html">근로계약서</a><a href="./">정산 화면으로</a>`;
+}
+async function adminStart() {
+  BOOT = await api('boot');
+  if (BOOT.role !== 'admin') throw new Error('본사만 쓸 수 있어요.');
+  YM = sessionStorage.getItem('jeongsan-pay-ym') || prevYm();
+  SID = sessionStorage.getItem('jeongsan-pay-store') || BOOT.stores[0]?.id || '';
+  header(); await showList();
+}
+async function showList() {
+  scrollTo(0, 0); ED = null;
+  sessionStorage.setItem('jeongsan-pay-ym', YM); sessionStorage.setItem('jeongsan-pay-store', SID);
+  main.innerHTML = '<div class="card center">불러오는 중…</div>';
+  try { LIST = (await api('payList', { ym: YM, store_id: SID })).payslips; } catch (e) { main.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const sum = LIST.reduce((s, p) => s + Number(p.net), 0);
+  main.innerHTML = `<div class="card"><div class="row"><div><label class="f">매장</label><select id="lStore">${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === SID ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select></div>
+      <div><label class="f">몇 월 급여</label><input type="month" id="lYm" value="${YM}"></div></div>
+    <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="fromCt">＋ 근로계약서에서 불러와 만들기</button><button class="btn" id="blank">＋ 직접 만들기</button></div></div>
+    <details class="card guide"><summary><b>📌 이렇게 쓰세요</b></summary><ol>
+      <li>「근로계약서에서 불러와 만들기」로 서명한 직원들을 한 번에 불러와요. 시급·월급·수당이 자동으로 들어가요.</li>
+      <li>알바는 <b>그달 일한 시간</b>과 <b>개근한 주 수</b>를 넣으면 기본급·주휴수당이 계산돼요.</li>
+      <li>4대보험·소득세는 <b>세무사(급여 담당)가 준 금액</b>을 그대로 옮겨 적어요.</li>
+      <li>「저장하고 링크 만들기」를 누른 뒤, 문구를 복사해 카톡·문자로 보내요. 직원은 휴대폰 뒷 4자리로 열어요.</li>
+      <li>보낸 뒤에 고쳐도 같은 링크에서 고친 내용이 보여요.</li></ol></details>
+    <div class="card"><h3>${ymText(YM)} 급여명세서 ${LIST.length}명 <small style="font-weight:400;color:var(--sub)">· 실지급 합계 ${won(sum)}</small></h3>
+      <div class="list">${LIST.length ? LIST.map(p => `<div class="it" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>지급 ${won(p.total_pay)} · 공제 ${won(p.total_ded)} · <b>실지급 ${won(p.net)}</b></small></span>
+        <span class="st ${p.status === 'draft' ? 'draft' : p.viewed_at ? 'viewed' : 'sent'}" style="flex:none">${p.status === 'draft' ? '작성 중' : p.viewed_at ? '직원이 봤어요' : '보냄'}</span></div>`).join('')
+        : '<p class="hint">아직 만든 명세서가 없어요.</p>'}</div></div>`;
+  $('lStore').onchange = e => { SID = e.target.value; showList(); };
+  $('lYm').onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { YM = e.target.value; showList(); } };
+  $('fromCt').onclick = pickPeople;
+  $('blank').onclick = () => editor({ store_id: SID, ym: YM, name: '', phone: '', birth: '', data: { calc: { src: { type: 'hourly', wage: BOOT.min_wage[YM.slice(0, 4)] || 0, five: true, week_h: 0, allow: [] } }, items: [], deds: [], pay_date: defaultPayDate() } });
+  main.querySelectorAll('.it[data-id]').forEach(el => el.onclick = () => editor(LIST.find(p => p.id === el.dataset.id)));
+}
+function defaultPayDate(src) { // 다음 달 10일
+  const [y, m] = YM.split('-').map(Number); const d = new Date(Date.UTC(y, m, 10)); return d.toISOString().slice(0, 10);
+}
+function newFromPerson(per) {
+  const src = srcFromContract(per.data || {});
+  const d = per.data || {};
+  let pay = defaultPayDate();
+  if (d.pay_day) { const [y, m] = YM.split('-').map(Number); const dt = new Date(Date.UTC(y, d.pay_month === 'same' ? m - 1 : m, Math.min(28, Number(d.pay_day)))); pay = dt.toISOString().slice(0, 10); }
+  const calc = { src, ym: YM };
+  if (src.type === 'hourly') { calc.hourly = src.wage; calc.work_h = 0; calc.weeks = 0; }
+  return { store_id: SID, ym: YM, contract_id: per.contract_id, name: per.name, phone: per.phone, birth: per.birth,
+    data: { calc, items: autoItems(calc), deds: DEDS.map(n => ({ name: n, amount: 0 })), pay_date: pay, note: '' } };
+}
+async function pickPeople() {
+  main.innerHTML = '<div class="card center">불러오는 중…</div>';
+  let r; try { r = await api('payPeople', { store_id: SID }); } catch (e) { toast(e.message); return showList(); }
+  const have = new Set(LIST.map(p => p.name + '|' + digits(p.phone)));
+  const ppl = r.people;
+  main.innerHTML = `<div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>${esc(storeName(SID))} · ${ymText(YM)}</b></div>
+    <div class="card"><h3>명세서를 만들 직원을 고르세요</h3>
+    ${ppl.length ? ppl.map((p, i) => { const dup = have.has(p.name + '|' + digits(p.phone)); const s = srcFromContract(p.data || {});
+      return `<label class="chk"><input type="checkbox" data-i="${i}" ${dup ? 'disabled' : 'checked'}> <span><b>${esc(p.name)}</b> <small style="color:var(--sub)">${s.type === 'monthly' ? `월급 ${won(s.wage)}` : `시급 ${won(s.wage)}`}${dup ? ' · 이미 만들었어요' : ''}</small></span></label>`; }).join('')
+      : '<p class="hint">이 매장에 서명을 마친 근로계약서가 없어요. 「직접 만들기」로 만들어 주세요.</p>'}
+    <p class="hint">근로계약서에서 서명까지 마친 직원만 보여요.</p>
+    <button class="btn primary big" id="mk" ${ppl.length ? '' : 'disabled'}>고른 직원 명세서 만들기</button></div>`;
+  $('back').onclick = showList;
+  $('mk').onclick = async () => {
+    const sel = [...main.querySelectorAll('input[data-i]:checked')].map(c => ppl[c.dataset.i]);
+    if (!sel.length) return toast('직원을 골라 주세요.');
+    $('mk').disabled = true;
+    try { for (const per of sel) await api('paySave', newFromPerson(per)); toast(`${sel.length}명 명세서를 만들었어요. 하나씩 눌러 시간·공제를 넣어 주세요.`); }
+    catch (e) { toast(e.message); }
+    showList();
+  };
+}
+function editor(p) {
+  scrollTo(0, 0);
+  ED = JSON.parse(JSON.stringify(p));
+  const d = ED.data; d.calc = d.calc || {}; d.calc.src = d.calc.src || { type: 'hourly', wage: 0, five: true, week_h: 0, allow: [] }; d.calc.ym = ED.ym;
+  d.items = d.items || []; d.deds = d.deds && d.deds.length ? d.deds : DEDS.map(n => ({ name: n, amount: 0 }));
+  EMP = BOOT.stores.find(s => s.id === ED.store_id) || {};
+  drawEditor();
+}
+function drawEditor() {
+  const d = ED.data, c = d.calc, s = c.src, hourly = s.type === 'hourly';
+  const f = (id, label, v, ph = '', unit = '') => `<div><label class="f">${label}</label><input type="text" inputmode="decimal" id="${id}" value="${v ?? ''}" placeholder="${ph}">${unit ? `<small class="hint">${unit}</small>` : ''}</div>`;
+  main.innerHTML = `<div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>${esc(storeName(ED.store_id))} · ${ymText(ED.ym)}</b></div>
+  <div class="card"><h3>① 직원</h3><div class="row"><div><label class="f">이름</label><input type="text" id="eName" value="${esc(ED.name)}"></div>
+    <div><label class="f">휴대폰 (뒷 4자리로 열어요)</label><input type="tel" id="ePhone" value="${esc(fmtPhone(ED.phone))}"></div></div>
+    <div class="row"><div><label class="f">생년월일</label><input type="date" id="eBirth" value="${esc(ED.birth)}"></div><div><label class="f">지급일</label><input type="date" id="ePay" value="${esc(d.pay_date || '')}"></div></div></div>
+  <div class="card"><h3>② 근무·계산 <small style="font-weight:400;color:var(--sub)">${hourly ? '시급제' : '월급제'}${s.five ? '' : ' · 5인 미만 (가산 없음)'}</small></h3>
+    <div class="row"><div><label class="f">급여 방식</label><select id="eType"><option value="hourly" ${hourly ? 'selected' : ''}>시급</option><option value="monthly" ${!hourly ? 'selected' : ''}>월급</option></select></div>
+      <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="eFive" ${s.five ? 'checked' : ''}> 5명 이상 매장 (연장·야간·휴일 가산)</label></div></div>
+    ${hourly ? `<div class="row">${f('cHourly', '시급 (원)', c.hourly ?? s.wage)}${f('cWeekH', '계약서 1주 근무시간', s.week_h, '', '주휴수당 계산에 써요. 15시간 미만이면 주휴 없음')}</div>
+      <div class="row">${f('cWork', '그달 일한 시간 (연장 빼고)', c.work_h, '예: 86')}${f('cWeeks', '개근한 주 수', c.weeks, '예: 4', '정해진 날을 다 나온 주만 세요')}</div>
+      <div class="row3">${f('cOt', s.five ? '연장 시간' : '초과 시간', c.ot_h, '0')}${f('cNight', '야간(밤 10시~아침 6시) 시간', c.night_h, '0')}${f('cHol', '휴일에 일한 시간', c.hol_h, '0')}</div>`
+    : `<div class="row">${f('cBase', '월 기본급 (원)', c.base ?? s.wage)}${f('cWeekH', '계약서 1주 근무시간', s.week_h || 40, '', '통상시급 계산에 써요 (40시간이면 월 209시간)')}</div>
+      <div class="row3">${f('cOt', '추가 연장 시간', c.ot_h, '0', s.ot_h ? `고정 ${s.ot_h}시간을 넘은 시간만` : '')}${f('cNight', '야간 시간', c.night_h, '0')}${f('cHol', '휴일근로 시간', c.hol_h, '0')}</div>
+      <div class="row">${f('cAbsent', '무단결근 일수', c.absent_d, '0', '없으면 비워 두세요')}</div>`}
+    <p class="hint">시간을 바꾸면 아래 지급 내역의 파란 줄이 다시 계산돼요.</p></div>
+  <div class="card"><h3>③ 지급 내역</h3><table class="items" style="width:100%"><tbody id="iBody"></tbody></table>
+    <button class="btn sm" id="addI" style="margin-top:6px">＋ 항목 추가 (상여금·수당 등)</button></div>
+  <div class="card"><h3>④ 공제 내역 <small style="font-weight:400;color:var(--sub)">세무사가 준 금액을 옮겨 적어요</small></h3><table class="items" style="width:100%"><tbody id="dBody"></tbody></table>
+    <button class="btn sm" id="addD" style="margin-top:6px">＋ 공제 추가</button></div>
+  <div class="card"><label class="f">직원에게 남길 말 (선택)</label><textarea id="eNote">${esc(d.note || '')}</textarea>
+    <div class="tot" id="tot" style="margin-top:10px"></div></div>
+  <div class="card"><h3>미리보기</h3><div id="prev"></div></div>
+  <div class="card" id="sendBox"></div>
+  <div class="sticky"><button class="btn" id="save">저장</button><button class="btn primary" id="send">${ED.status === 'sent' ? '저장 (보낸 링크에 반영)' : '저장하고 링크 만들기'}</button></div>
+  ${ED.id ? '<p class="center"><button class="btn danger sm" id="del">이 명세서 지우기</button></p>' : ''}`;
+  bind(); drawRows(); refresh();
+}
+function drawRows() {
+  const d = ED.data;
+  $('iBody').innerHTML = d.items.map((i, k) => i.auto
+    ? `<tr class="auto"><td>${esc(i.name)}<br><small>${esc(i.how)}</small></td><td class="n" style="text-align:right;white-space:nowrap">${won(i.amount)}</td><td></td></tr>`
+    : `<tr><td><input type="text" data-in="${k}" value="${esc(i.name)}" placeholder="항목 이름"><input type="text" data-ih="${k}" value="${esc(i.how || '')}" placeholder="계산 방법 (예: 정액)" style="margin-top:4px;font-size:13px"></td>
+       <td style="width:34%"><input type="text" inputmode="numeric" data-ia="${k}" value="${i.amount ? comma(i.amount) : ''}" placeholder="금액"></td><td style="width:40px"><button class="btn sm danger" data-idel="${k}">✕</button></td></tr>`).join('')
+    || '<tr><td class="hint">지급 항목이 없어요.</td></tr>';
+  $('dBody').innerHTML = d.deds.map((i, k) => `<tr><td><input type="text" data-dn="${k}" value="${esc(i.name)}"></td>
+    <td style="width:34%"><input type="text" inputmode="numeric" data-da="${k}" value="${i.amount ? comma(i.amount) : ''}" placeholder="0"></td><td style="width:40px"><button class="btn sm danger" data-ddel="${k}">✕</button></td></tr>`).join('');
+  main.querySelectorAll('[data-in]').forEach(e => e.oninput = () => { d.items[e.dataset.in].name = e.value; refresh(); });
+  main.querySelectorAll('[data-ih]').forEach(e => e.oninput = () => { d.items[e.dataset.ih].how = e.value; refresh(); });
+  main.querySelectorAll('[data-ia]').forEach(e => e.oninput = () => { d.items[e.dataset.ia].amount = num(e.value); refresh(); });
+  main.querySelectorAll('[data-idel]').forEach(e => e.onclick = () => { d.items.splice(e.dataset.idel, 1); drawRows(); refresh(); });
+  main.querySelectorAll('[data-dn]').forEach(e => e.oninput = () => { d.deds[e.dataset.dn].name = e.value; refresh(); });
+  main.querySelectorAll('[data-da]').forEach(e => e.oninput = () => { d.deds[e.dataset.da].amount = num(e.value); refresh(); });
+  main.querySelectorAll('[data-ddel]').forEach(e => e.onclick = () => { d.deds.splice(e.dataset.ddel, 1); drawRows(); refresh(); });
+}
+function recalc() {   // 파란 줄(자동 항목)만 다시 만들고, 직접 넣은 항목은 그대로 둔다
+  const d = ED.data; d.items = [...autoItems(d.calc), ...d.items.filter(i => !i.auto)];
+  drawRows(); refresh();
+}
+function bind() {
+  const d = ED.data, c = d.calc;
+  $('back').onclick = () => { if (confirm('저장하지 않은 내용은 사라져요. 목록으로 갈까요?')) showList(); };
+  $('eName').oninput = e => { ED.name = e.target.value; refresh(); };
+  $('ePhone').oninput = e => { ED.phone = digits(e.target.value); };
+  $('eBirth').oninput = e => { ED.birth = e.target.value; refresh(); };
+  $('ePay').oninput = e => { d.pay_date = e.target.value; refresh(); };
+  $('eNote').oninput = e => { d.note = e.target.value; refresh(); };
+  $('eType').onchange = e => { c.src.type = e.target.value; if (c.src.type === 'hourly') c.hourly = c.hourly ?? BOOT.min_wage[ED.ym.slice(0, 4)]; recalc(); drawEditor(); };
+  $('eFive').onchange = e => { c.src.five = e.target.checked; recalc(); drawEditor(); };
+  const map = { cHourly: 'hourly', cWork: 'work_h', cWeeks: 'weeks', cOt: 'ot_h', cNight: 'night_h', cHol: 'hol_h', cBase: 'base', cAbsent: 'absent_d' };
+  Object.entries(map).forEach(([id, k]) => { const el = $(id); if (el) el.oninput = () => { c[k] = el.value.trim() === '' ? '' : num(el.value); recalc(); }; });
+  if ($('cWeekH')) $('cWeekH').oninput = e => { c.src.week_h = num(e.target.value); recalc(); };
+  $('addI').onclick = () => { d.items.push({ name: '', amount: 0, how: '' }); drawRows(); };
+  $('addD').onclick = () => { d.deds.push({ name: '', amount: 0 }); drawRows(); };
+  $('save').onclick = () => save(false);
+  $('send').onclick = () => save(true);
+  if ($('del')) $('del').onclick = async () => {
+    if (!confirm(`${ED.name}님 ${ymText(ED.ym)} 명세서를 지울까요?${ED.status === 'sent' ? '\n이미 보낸 링크도 열리지 않게 돼요.' : ''}`)) return;
+    try { await api('payDelete', { id: ED.id }); toast('지웠어요.'); showList(); } catch (e) { toast(e.message); }
+  };
+  drawSend();
+}
+function refresh() {
+  const d = ED.data, tp = d.items.reduce((s, i) => s + (Number(i.amount) || 0), 0), td = d.deds.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  $('tot').innerHTML = `<span>지급 <b>${won(tp)}</b></span><span>− 공제 <b>${won(td)}</b></span><span>= 실지급 <b style="color:var(--accent)">${won(tp - td)}</b></span>`;
+  const shown = { ...ED, data: { ...d, items: d.items.filter(i => i.name && Number(i.amount)), deds: d.deds.filter(i => i.name && Number(i.amount)) } };
+  $('prev').innerHTML = slipHTML(shown, EMP, true);
+}
+function drawSend() {
+  const b = $('sendBox');
+  if (ED.status !== 'sent' || !ED.token) { b.hidden = true; return; }
+  b.hidden = false;
+  b.innerHTML = `<h3>보내기 <small style="font-weight:400;color:var(--sub)">${ED.viewed_at ? `✅ ${new Date(ED.viewed_at).toLocaleString('ko-KR')}에 직원이 봤어요` : '아직 안 봤어요'}</small></h3>
+    <div class="msg">${esc(msgOf(ED))}</div>
+    <div class="bar" style="margin-top:8px"><button class="btn primary" id="cpMsg">문구 복사 (카톡·문자)</button>${navigator.share ? '<button class="btn" id="share">공유하기</button>' : ''}</div>`;
+  $('cpMsg').onclick = () => copy(msgOf(ED));
+  if ($('share')) $('share').onclick = () => navigator.share({ text: msgOf(ED) }).catch(() => {});
+}
+async function save(send) {
+  const d = ED.data;
+  if (!ED.name.trim()) return toast('직원 이름을 넣어 주세요.');
+  if (send && digits(ED.phone).length < 10) return toast('휴대폰 번호를 넣어 주세요. 직원이 뒷 4자리로 열어요.');
+  if (send && !d.pay_date) return toast('지급일을 넣어 주세요.');
+  if (send && !ED.birth && !confirm('생년월일이 비어 있어요. 임금명세서에는 생년월일(또는 사원번호)이 들어가야 해요. 그래도 보낼까요?')) return;
+  $('save').disabled = $('send').disabled = true;
+  try {
+    let r = await api('paySave', { id: ED.id, store_id: ED.store_id, ym: ED.ym, contract_id: ED.contract_id, name: ED.name, phone: ED.phone, birth: ED.birth, data: d });
+    if (send && r.status !== 'sent') r = await api('paySend', { id: r.id });
+    Object.assign(ED, r); ED.data.items = r.data.items; ED.data.deds = r.data.deds.length ? r.data.deds : ED.data.deds;
+    toast(send ? '링크를 만들었어요. 문구를 복사해 보내 주세요.' : '저장했어요.');
+    drawEditor();
+    if (send) $('sendBox').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast(e.message); $('save').disabled = $('send').disabled = false; }
+}
+
+async function start() {
+  const m = location.hash.match(/^#p=([0-9a-f]{32})$/);
+  if (m) return viewStart(m[1]);
+  let s = ''; try { s = localStorage.getItem(SKEY) || ''; } catch (e) {}
+  if (!s) { main.innerHTML = `<div class="card center"><h3>급여명세서</h3><p>본사는 정산 프로그램에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; return; }
+  AUTH = { session: s };
+  try { await adminStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; }
+}
+window.addEventListener('hashchange', () => location.reload());
+start();
+</script>
+</body>
+</html>
