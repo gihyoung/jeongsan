@@ -286,11 +286,12 @@ async function showList() {
   const sum = LIST.reduce((s, p) => s + Number(p.net), 0);
   main.innerHTML = `<div class="card"><div class="row"><div><label class="f">매장</label><select id="lStore">${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === SID ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select></div>
       <div><label class="f">몇 월 급여</label><input type="month" id="lYm" value="${YM}"></div></div>
-    <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="fromCt">＋ 근로계약서에서 불러와 만들기</button><button class="btn" id="blank">＋ 직접 만들기</button></div></div>
+    <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="fromCt">＋ 근로계약서에서 불러와 만들기</button><button class="btn" id="blank">＋ 직접 만들기</button></div>
+    <div class="bar" style="margin:8px 0 0"><button class="btn" id="xIn">📥 세무사 엑셀 올리기</button><button class="btn" id="xOut">📤 엑셀로 받기</button><input type="file" id="xFile" accept=".xlsx,.xls" hidden></div></div>
     <details class="card guide"><summary><b>📌 이렇게 쓰세요</b></summary><ol>
       <li>「근로계약서에서 불러와 만들기」로 서명한 직원들을 한 번에 불러와요. 시급·월급·수당이 자동으로 들어가요.</li>
       <li>알바는 <b>그달 일한 시간</b>과 <b>개근한 주 수</b>를 넣으면 기본급·주휴수당이 계산돼요.</li>
-      <li>4대보험·소득세는 <b>세무사(급여 담당)가 준 금액</b>을 그대로 옮겨 적어요.</li>
+      <li>4대보험·소득세는 <b>세무사(급여 담당)가 준 금액</b>을 옮겨 적거나, 「세무사 엑셀 올리기」로 급여대장 엑셀을 올리면 이름이 같은 직원에게 한 번에 들어가요.</li>
       <li>「저장하고 링크 만들기」를 누른 뒤, 문구를 복사해 카톡·문자로 보내요. 직원은 휴대폰 뒷 4자리로 열어요.</li>
       <li>보낸 뒤에 고쳐도 같은 링크에서 고친 내용이 보여요.</li></ol></details>
     <div class="card"><h3>${ymText(YM)} 급여명세서 ${LIST.length}명 <small style="font-weight:400;color:var(--sub)">· 실지급 합계 ${won(sum)}</small></h3>
@@ -300,6 +301,9 @@ async function showList() {
   $('lStore').onchange = e => { SID = e.target.value; showList(); };
   $('lYm').onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { YM = e.target.value; showList(); } };
   $('fromCt').onclick = pickPeople;
+  $('xIn').onclick = () => $('xFile').click();
+  $('xFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importExcel(f); };
+  $('xOut').onclick = exportExcel;
   $('blank').onclick = () => editor({ store_id: SID, ym: YM, name: '', phone: '', birth: '', data: { calc: { src: { type: 'hourly', wage: BOOT.min_wage[YM.slice(0, 4)] || 0, five: true, week_h: 0, allow: [] } }, items: [], deds: [], pay_date: defaultPayDate() } });
   main.querySelectorAll('.it[data-id]').forEach(el => el.onclick = () => editor(LIST.find(p => p.id === el.dataset.id)));
 }
@@ -450,6 +454,127 @@ async function save(send) {
     drawEditor();
     if (send) $('sendBox').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { toast(e.message); $('save').disabled = $('send').disabled = false; }
+}
+
+/* ───────── 엑셀: 세무사 급여대장 올리기 / 명세서 내려받기 ───────── */
+function loadSheetJS() {
+  return new Promise((res, rej) => {
+    if (window.XLSX) return res();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
+    document.head.appendChild(s);
+  });
+}
+const nk = v => String(v ?? '').replace(/[\s()·.\-_/]/g, '');
+const cellNum = v => typeof v === 'number' ? v : num(String(v ?? '').replace(/,/g, ''));
+// 머리글 이름으로 무엇인지 알아낸다
+function colKind(h) {
+  const k = nk(h);
+  if (!k) return null;
+  if (/^(성명|이름|사원명|직원명|근로자명?)$/.test(k)) return { t: 'name' };
+  if (/생년월일|주민/.test(k)) return { t: 'skip' };
+  if (/실지급|차인지급|실수령|차감지급|실지급액|차인지급액/.test(k)) return { t: 'net' };
+  if (/공제(합계|총액|계)|공제액계/.test(k)) return { t: 'dedsum' };
+  if (/지급(합계|총액|계)|급여(합계|총액|계)|총지급/.test(k)) return { t: 'paysum' };
+  if (/국민연금/.test(k)) return { t: 'ded', name: '국민연금' };
+  if (/장기요양/.test(k)) return { t: 'ded', name: '장기요양보험' };
+  if (/건강보험/.test(k)) return { t: 'ded', name: '건강보험' };
+  if (/고용보험/.test(k)) return { t: 'ded', name: '고용보험' };
+  if (/지방소득세|주민세/.test(k)) return { t: 'ded', name: '지방소득세' };
+  if (/소득세/.test(k)) return { t: 'ded', name: '소득세' };
+  if (/정산|환급|가불|선지급|공제/.test(k)) return { t: 'ded', name: String(h).trim() };
+  if (/사번|번호|부서|직위|직급|입사|퇴사|비고|근무일|일수|시간|연번|순번|구분|계좌|은행/.test(k)) return { t: 'skip' };
+  return { t: 'pay', name: String(h).trim() };
+}
+async function readPayExcel(file) {
+  await loadSheetJS();
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  for (const sn of wb.SheetNames) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+    const hi = rows.findIndex(r => r.some(c => colKind(c)?.t === 'name'));
+    if (hi < 0) continue;
+    // 머리글이 두 줄인 경우(위 칸이 묶여 있음) 아래 줄 이름을 우선 쓴다
+    const head = rows[hi].map((h, i) => String(h).trim() || String(rows[hi + 1]?.[i] ?? '').trim());
+    const kinds = head.map(colKind);
+    const ni = kinds.findIndex(k => k?.t === 'name');
+    const people = [];
+    for (const r of rows.slice(hi + 1)) {
+      const name = String(r[ni] ?? '').trim();
+      if (!name || /합계|총계|소계|계$/.test(name) || /^\d+$/.test(name)) continue;
+      const p = { name, pays: [], deds: [], paysum: null, dedsum: null, net: null };
+      kinds.forEach((k, i) => {
+        if (!k || i === ni) return;
+        const v = cellNum(r[i]);
+        if (k.t === 'pay' && v) p.pays.push({ name: k.name, amount: Math.round(v), how: '' });
+        else if (k.t === 'ded' && v) p.deds.push({ name: k.name, amount: Math.round(v) });
+        else if (k.t === 'paysum') p.paysum = v; else if (k.t === 'dedsum') p.dedsum = v; else if (k.t === 'net') p.net = v;
+      });
+      if (p.pays.length || p.deds.length) people.push(p);
+    }
+    if (people.length) return { sheet: sn, people, cols: kinds.filter(Boolean).filter(k => k.t === 'pay' || k.t === 'ded').map(k => k.name) };
+  }
+  throw new Error('「성명」 칸이 있는 표를 찾지 못했어요. 세무사가 준 급여대장 엑셀이 맞는지 확인해 주세요.');
+}
+async function importExcel(file) {
+  let x; try { x = await readPayExcel(file); } catch (e) { return toast(e.message); }
+  const byName = new Map(LIST.map(p => [nk(p.name), p]));
+  const rows = x.people.map(p => ({ ...p, slip: byName.get(nk(p.name)) }));
+  main.innerHTML = `<div class="bar"><button class="btn" id="back">‹ 목록</button><span class="sp"></span><b>${esc(storeName(SID))} · ${ymText(YM)}</b></div>
+    <div class="card"><h3>세무사 엑셀 확인 <small style="font-weight:400;color:var(--sub)">${esc(file.name)} · ${esc(x.sheet)}</small></h3>
+    <p class="hint">읽은 칸: ${x.cols.map(esc).join(', ') || '-'}</p>
+    <label class="chk"><input type="checkbox" id="xDed" checked> <b>공제</b>(4대보험·소득세 등)를 엑셀 금액으로 바꾸기</label>
+    <label class="chk"><input type="checkbox" id="xPay"> <b>지급 내역</b>도 엑셀 금액으로 바꾸기 <small style="color:var(--sub)">(계산 방법 칸은 비어요)</small></label>
+    <label class="chk"><input type="checkbox" id="xNew" checked> 명세서가 없는 직원은 새로 만들기</label>
+    <table class="cdoc-tbl" style="margin-top:8px"><thead><tr><th>성명</th><th>이 프로그램</th><th>엑셀 공제</th><th>엑셀 실지급</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.slip ? `있음 · 실지급 ${won(r.slip.net)}` : '<span style="color:var(--warn)">없음</span>'}</td>
+      <td>${won(r.deds.reduce((s, d) => s + d.amount, 0))}</td><td>${r.net != null ? won(r.net) : '-'}</td></tr>`).join('')}</tbody></table>
+    <p class="hint">이름이 정확히 같아야 연결돼요. 바꾼 뒤에도 하나씩 열어 고칠 수 있어요.</p>
+    <button class="btn primary big" id="xGo">적용하기</button></div>`;
+  $('back').onclick = showList;
+  $('xGo').onclick = async () => {
+    const dedOn = $('xDed').checked, payOn = $('xPay').checked, newOn = $('xNew').checked;
+    if (!dedOn && !payOn) return toast('바꿀 것을 하나 이상 골라 주세요.');
+    $('xGo').disabled = true; let n = 0;
+    try {
+      for (const r of rows) {
+        let p = r.slip;
+        if (!p) {
+          if (!newOn || !r.pays.length) continue;
+          p = { store_id: SID, ym: YM, name: r.name, phone: '', birth: '', data: { calc: { src: { type: 'monthly', wage: 0, five: true, week_h: 40, allow: [] } }, items: [], deds: [], pay_date: defaultPayDate() } };
+        }
+        const d = JSON.parse(JSON.stringify(p.data || {}));
+        if (dedOn) d.deds = r.deds;
+        if (payOn || !p.id) d.items = r.pays.map(i => ({ ...i, how: i.how || '세무사 급여대장 금액' }));
+        await api('paySave', { id: p.id, store_id: SID, ym: YM, contract_id: p.contract_id, name: p.name, phone: p.phone, birth: p.birth, data: d });
+        n++;
+      }
+      toast(`${n}명 명세서에 반영했어요.`);
+    } catch (e) { toast(e.message); }
+    showList();
+  };
+}
+async function exportExcel() {
+  if (!LIST.length) return toast('내려받을 명세서가 없어요.');
+  try { await loadSheetJS(); } catch (e) { return toast(e.message); }
+  const payNames = [], dedNames = [];
+  LIST.forEach(p => { (p.data.items || []).forEach(i => payNames.includes(i.name) || payNames.push(i.name)); (p.data.deds || []).forEach(i => dedNames.includes(i.name) || dedNames.push(i.name)); });
+  const head = ['성명', '생년월일', '지급일', ...payNames, '지급합계', ...dedNames, '공제합계', '실지급액', '상태'];
+  const amt = (arr, n) => arr.filter(i => i.name === n).reduce((s, i) => s + Number(i.amount), 0) || '';
+  const body = LIST.map(p => [p.name, p.birth || '', p.data.pay_date || '', ...payNames.map(n => amt(p.data.items || [], n)), Number(p.total_pay),
+    ...dedNames.map(n => amt(p.data.deds || [], n)), Number(p.total_ded), Number(p.net), p.status === 'draft' ? '작성 중' : p.viewed_at ? '직원 확인' : '보냄']);
+  const tot = head.map((h, i) => i === 0 ? '합계' : i < 3 || h === '상태' ? '' : body.reduce((s, r) => s + (Number(r[i]) || 0), 0));
+  const ws = XLSX.utils.aoa_to_sheet([[`${storeName(SID)} ${ymText(YM)} 급여명세`], [], head, ...body, tot]);
+  ws['!cols'] = head.map((h, i) => ({ wch: i === 0 ? 10 : i < 3 ? 12 : Math.max(10, h.length * 2 + 2) }));
+  // 상세: 직원마다 계산 방법까지
+  const det = [['성명', '구분', '항목', '금액', '계산 방법']];
+  LIST.forEach(p => { (p.data.items || []).forEach(i => det.push([p.name, '지급', i.name, Number(i.amount), i.how || ''])); (p.data.deds || []).forEach(i => det.push([p.name, '공제', i.name, Number(i.amount), ''])); det.push([p.name, '실지급액', '', Number(p.net), '']); });
+  const ws2 = XLSX.utils.aoa_to_sheet(det); ws2['!cols'] = [{ wch: 10 }, { wch: 8 }, { wch: 18 }, { wch: 12 }, { wch: 40 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '급여대장'); XLSX.utils.book_append_sheet(wb, ws2, '항목별 상세');
+  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a'); a.href = url; a.download = `급여명세_${storeName(SID).replace(/[\\/:*?"<>|]/g, '')}_${YM}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 async function start() {
