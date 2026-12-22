@@ -945,6 +945,7 @@ async function detail(id, row) {
     ${c.status === 'signed' ? `<p>${ymd(c.signed_at)}에 서명했어요. 인쇄하거나 PDF로 저장해 보관하세요.</p>
       <div class="bar"><button class="btn primary" id="pr">인쇄 / PDF 저장</button><button class="btn" id="cp">직원용 링크 복사</button></div>
       ${c.kind === 'minor' ? '<p class="hint">18세 미만: 가족관계증명서를 꼭 받아 매장에 보관하세요.</p>' : ''}` : ''}
+    ${BOOT.role === 'admin' && (c.status === 'signed' || c.status === 'sent') ? `<div class="bar" style="margin-top:14px"><span class="sp"></span><button class="btn sm danger" id="delHard">이 계약서 지우기 (본사)</button></div>` : ''}
     ${c.status === 'canceled' ? `<p>취소한 계약서예요. 직원은 더 이상 열 수 없어요.</p><div class="bar"><button class="btn primary" id="again">이 내용으로 새로 만들기</button><button class="btn danger" id="del">지우기</button></div>` : ''}
   </div>
   <div id="doc">${docHTML(c, emp, c.status !== 'signed')}</div>`;
@@ -956,6 +957,12 @@ async function detail(id, row) {
   on('pr', () => printDoc($('doc').firstElementChild));
   on('again', () => editor({ ...c, id: undefined }));
   on('cancel', async () => { if (!confirm('이 계약서를 취소할까요? 보낸 링크가 더 이상 열리지 않아요.')) return; try { detail(c.id, await api('cancel', { id: c.id })); } catch (e) { showErr(e); } });
+  on('delHard', async () => {
+    const t = prompt(`${c.name}님 계약서를 완전히 지울까요?\n${c.status === 'signed' ? '서명한 계약서는 법으로 3년 보관해야 해요. 연습이나 잘못 만든 계약서만 지우세요.\n' : ''}지운 계약서는 되살릴 수 없어요.\n\n지우려면 아래 칸에 「삭제」라고 입력하세요.`);
+    if (t === null) return;
+    if (t.trim() !== '삭제') { toast('「삭제」라고 정확히 입력해야 지워져요.'); return; }
+    try { await api('remove', { id: c.id, confirm: '삭제' }); toast('지웠어요.'); showList(); } catch (e) { showErr(e); }
+  });
   on('del', async () => { if (!confirm('이 계약서를 지울까요?')) return; try { await api('remove', { id: c.id }); toast('지웠어요.'); showList(); } catch (e) { showErr(e); } });
 }
 

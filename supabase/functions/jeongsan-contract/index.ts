@@ -310,7 +310,9 @@ const actions: Record<string, Handler> = {
   remove: async (b) => {
     const w = await who(b);
     const cur = await getOwn(w, b.id, "id,status");
-    if (cur.status === "signed" || cur.status === "sent") throw new Fail(409, "보낸 계약서·서명한 계약서는 지울 수 없습니다.");
+    // 보낸·서명한 계약서는 본사만, 「삭제」를 직접 입력한 경우에만 지울 수 있다 (연습·잘못 만든 계약서 정리용)
+    if ((cur.status === "signed" || cur.status === "sent") && !(w.role === "admin" && b.confirm === "삭제"))
+      throw new Fail(409, w.role === "admin" ? "지우려면 「삭제」를 정확히 입력해 주세요." : "보낸 계약서·서명한 계약서는 본사만 지울 수 있습니다.");
     ok(await db.from("js_contracts").delete().eq("id", cur.id));
     return {};
   },
