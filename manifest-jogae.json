@@ -1,6 +1,6 @@
 {
-  "name": "택이네조개전골 명세서",
-  "short_name": "조개전골 명세서",
+  "name": "직영점 관리 · 택이네 조개전골 매장",
+  "short_name": "택이네 조개전골",
   "id": "staff-jogae",
   "start_url": "./#staff-jogae",
   "scope": "./",

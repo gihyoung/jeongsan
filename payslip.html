@@ -108,6 +108,23 @@
   .cdoc-agree .agree-none { color: #888; font-size: 11px; padding-bottom: 2px; }
   .cdoc-foot { margin-top: 20px; font-size: 11px; color: #777; text-align: center; word-break: break-all; }
   @media (max-width: 560px) { .cdoc-sign { grid-template-columns: 1fr; } .cdoc { font-size: 14px; padding: 14px; } }
+  /* ---------- 화면 안 알림·확인·입력 창 (카카오톡 등 앱 안 브라우저에서 막히는 alert/confirm/prompt 대신) ---------- */
+  .ui-dlg-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,18,30,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .ui-dlg { background: #fff; color: var(--text); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); width: min(380px, 100%); max-height: calc(100% - 20px); overflow: auto; padding: 18px 18px 14px; font-family: inherit; font-size: 15px; line-height: 1.55; }
+  .ui-dlg h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
+  .ui-dlg .ui-dlg-msg { white-space: pre-wrap; word-break: break-word; margin: 0 0 14px; color: #2a2838; }
+  .ui-dlg .ui-dlg-input { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; color: var(--text); background: #fff; }
+  .ui-dlg textarea.ui-dlg-input { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .ui-dlg .ui-dlg-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .ui-dlg .ui-dlg-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  .ui-dlg button { font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer; min-width: 64px; }
+  .ui-dlg button:hover { background: #efedf6; }
+  .ui-dlg button.ui-dlg-ok { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .ui-dlg button.ui-dlg-ok:hover { background: #16127a; }
+  .ui-dlg button.ui-dlg-ok.ui-dlg-danger { background: var(--bad); border-color: var(--bad); }
+  .ui-dlg button.ui-dlg-ok.ui-dlg-danger:hover { background: #a51f1f; }
+  .ui-dlg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body.ui-dlg-open { overflow: hidden; }
   @media print {
     @page { size: A4; margin: 14mm 14mm 15mm; }
     html, body { background: #fff !important; }
@@ -177,6 +194,88 @@ const ymd = s => { if (!s) return '    년    월    일'; const [y, m, d] = s.s
 const ymText = ym => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`;
 const lastDay = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate();
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+/* ---------- 화면 안 알림·확인·입력 창 ----------
+   카카오톡·인스타 등 앱 안 브라우저에서는 alert/confirm/prompt 가 막히므로 직접 만든 창을 쓴다.
+   ESC·배경 누르기 = 취소, Enter = 확인. 결과는 Promise 로 돌려준다. */
+function uiDialog(kind, message, opts) {
+  opts = opts || {};
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'ui-dlg-overlay';
+    const box = document.createElement('div');
+    box.className = 'ui-dlg';
+    box.setAttribute('role', kind === 'alert' ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    const title = document.createElement('h3');
+    title.textContent = opts.title || (kind === 'prompt' ? '입력' : kind === 'confirm' ? '확인' : '알림');
+    const msg = document.createElement('p');
+    msg.className = 'ui-dlg-msg'; msg.textContent = String(message == null ? '' : message);
+    box.appendChild(title); box.appendChild(msg);
+    let input = null;
+    if (kind === 'prompt') {
+      input = document.createElement(opts.multiline ? 'textarea' : 'input');
+      if (!opts.multiline) {
+        input.type = opts.type === 'password' ? 'password' : 'text';
+        if (opts.maxLength) input.maxLength = opts.maxLength;
+      }
+      if (opts.inputMode) input.setAttribute('inputmode', opts.inputMode);
+      input.className = 'ui-dlg-input';
+      input.value = opts.value == null ? '' : String(opts.value);
+      if (opts.readonly) input.readOnly = true;
+      input.setAttribute('aria-label', opts.inputLabel || title);
+      box.appendChild(input);
+    }
+    const btns = document.createElement('div'); btns.className = 'ui-dlg-btns';
+    let cancelBtn = null;
+    if (kind !== 'alert' && !opts.hideCancel) {
+      cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'ui-dlg-cancel'; cancelBtn.textContent = opts.cancelText || '취소';
+      btns.appendChild(cancelBtn);
+    }
+    const okBtn = document.createElement('button'); okBtn.type = 'button';
+    okBtn.className = 'ui-dlg-ok' + (opts.danger ? ' ui-dlg-danger' : '');
+    okBtn.textContent = opts.okText || '확인';
+    btns.appendChild(okBtn); box.appendChild(btns); wrap.appendChild(box);
+    document.body.appendChild(wrap); document.body.classList.add('ui-dlg-open');
+    let done = false;
+    function close(result) {
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey, true);
+      wrap.remove();
+      if (!document.querySelector('.ui-dlg-overlay')) document.body.classList.remove('ui-dlg-open');
+      try { if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true }); } catch (e) {}
+      resolve(result);
+    }
+    function ok() { close(kind === 'prompt' ? (input ? input.value : '') : kind === 'confirm' ? true : undefined); }
+    function cancel() { close(kind === 'prompt' ? null : kind === 'confirm' ? false : undefined); }
+    function onKey(e) {
+      if (done) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); return; }
+      if (e.key === 'Enter') {
+        if (input && opts.multiline && e.target === input) return;   // 여러 줄 칸에서는 줄바꿈
+        if (e.target && e.target.tagName === 'BUTTON') return;        // 버튼에 포커스가 있으면 그 버튼이 눌림
+        e.preventDefault(); e.stopPropagation(); ok(); return;
+      }
+      if (e.key === 'Tab') {
+        const f = [...box.querySelectorAll('button, input, textarea')].filter(el => !el.disabled);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    okBtn.onclick = ok;
+    if (cancelBtn) cancelBtn.onclick = cancel;
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) cancel(); });
+    if (input) { input.focus(); try { input.select(); } catch (e) {} }
+    else okBtn.focus();
+  });
+}
+const uiAlert = (message, opts) => uiDialog('alert', message, opts);
+const uiConfirm = (message, opts) => uiDialog('confirm', message, opts);
+const uiPrompt = (message, value, opts) => uiDialog('prompt', message, Object.assign({ value }, opts || {}));
 function fmtPhone(p) { const d = digits(p); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (p || ''); }
 let AUTH = {};
 async function api(action, body = {}) {
@@ -185,7 +284,7 @@ async function api(action, body = {}) {
   if (!res.ok) { const e = new Error(d.error || '연결에 실패했습니다. 잠시 뒤 다시 해 주세요.'); e.status = res.status; throw e; }
   return d;
 }
-async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다. 카톡·문자에 붙여 넣으세요.'); } catch (e) { prompt('아래 글을 길게 눌러 복사하세요.', t); } }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('복사했습니다. 카톡·문자에 붙여 넣으세요.'); } catch (e) { await uiPrompt('아래 글을 길게 눌러 복사하세요.', t, { title: '복사', multiline: true, readonly: true, okText: '닫기', hideCancel: true }); } }
 const main = $('main');
 const DEDS = ['국민연금', '건강보험', '장기요양보험', '고용보험', '소득세', '지방소득세'];
 
@@ -417,7 +516,7 @@ function recalc() {   // 파란 줄(자동 항목)만 다시 만들고, 직접 �
 }
 function bind() {
   const d = ED.data, c = d.calc;
-  $('back').onclick = () => { if (confirm('저장하지 않은 내용은 사라져요. 목록으로 갈까요?')) showList(); };
+  $('back').onclick = async () => { if (await uiConfirm('저장하지 않은 내용은 사라져요. 목록으로 갈까요?', { okText: '목록으로', danger: true })) showList(); };
   $('eName').oninput = e => { ED.name = e.target.value; refresh(); };
   mobileInput($('ePhone'), v => { ED.phone = digits(v).length > 3 ? digits(v) : ''; });
   $('eBirth').oninput = e => { ED.birth = e.target.value; refresh(); };
@@ -433,7 +532,7 @@ function bind() {
   $('save').onclick = () => save(false);
   $('send').onclick = () => save(true);
   if ($('del')) $('del').onclick = async () => {
-    if (!confirm(`${ED.name}님 ${ymText(ED.ym)} 명세서를 지울까요?${ED.status === 'sent' ? '\n이미 보낸 링크도 열리지 않게 돼요.' : ''}`)) return;
+    if (!(await uiConfirm(`${ED.name}님 ${ymText(ED.ym)} 명세서를 지울까요?${ED.status === 'sent' ? '\n이미 보낸 링크도 열리지 않게 돼요.' : ''}`, { title: '명세서 삭제', okText: '삭제', danger: true }))) return;
     try { await api('payDelete', { id: ED.id }); toast('지웠어요.'); showList(); } catch (e) { toast(e.message); }
   };
   drawSend();
@@ -459,7 +558,7 @@ async function save(send) {
   if (!ED.name.trim()) return toast('직원 이름을 넣어 주세요.');
   if (send && digits(ED.phone).length < 10) return toast('휴대폰 번호를 넣어 주세요. 직원이 뒷 4자리로 열어요.');
   if (send && !d.pay_date) return toast('지급일을 넣어 주세요.');
-  if (send && !ED.birth && !confirm('생년월일이 비어 있어요. 임금명세서에는 생년월일(또는 사원번호)이 들어가야 해요. 그래도 보낼까요?')) return;
+  if (send && !ED.birth && !(await uiConfirm('생년월일이 비어 있어요. 임금명세서에는 생년월일(또는 사원번호)이 들어가야 해요. 그래도 보낼까요?', { title: '생년월일 없음', okText: '그래도 보내기' }))) return;
   $('save').disabled = $('send').disabled = true;
   try {
     let r = await api('paySave', { id: ED.id, store_id: ED.store_id, ym: ED.ym, contract_id: ED.contract_id, name: ED.name, phone: ED.phone, birth: ED.birth, data: d });

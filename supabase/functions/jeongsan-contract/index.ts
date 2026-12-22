@@ -8,12 +8,19 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
+// 허용 출처는 직영점 관리 화면이 서빙되는 GitHub Pages 하나뿐이다.
+const ALLOWED_ORIGINS = new Set(["https://gihyoung.github.io"]);
+function corsFor(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  const h: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (ALLOWED_ORIGINS.has(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+const jsonWith = (cors: Record<string, string>, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 class Fail extends Error {
@@ -43,7 +50,7 @@ const isDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.te
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 const KINDS = ["regular", "fixed", "part", "minor"];
 const PRIVACY_VER = "2026-12";
-const LIST_COLS = "id,store_id,store_name,kind,status,name,phone,created_by,created_at,updated_at,sent_at,signed_at";
+const LIST_COLS = "id,store_id,store_name,kind,status,name,phone,created_by,created_at,updated_at,sent_at,signed_at,fail_count";
 const FULL_COLS = LIST_COLS + ",data,employer,token,worker,guardian,sign_png,guardian_sign_png,sign_meta,doc_hash,privacy_ver";
 
 // ---------- 누가 요청했나 ----------
@@ -150,7 +157,7 @@ const maskName = (n: string) => n.length <= 1 ? n : n.length === 2 ? n[0] + "○
 // 공개(직원) 쪽: 계약서 링크 + 뒷 4자리
 async function openByToken(b: Any, checkLast4: boolean) {
   if (typeof b.token !== "string" || !/^[0-9a-f]{32}$/.test(b.token)) throw new Fail(404, "계약서를 찾을 수 없어요. 링크를 다시 확인해 주세요.");
-  const row = ok(await db.from("js_contracts").select(FULL_COLS + ",fail_count").eq("token", b.token).maybeSingle()) as Any;
+  const row = ok(await db.from("js_contracts").select(FULL_COLS).eq("token", b.token).maybeSingle()) as Any;
   if (!row || row.status === "draft") throw new Fail(404, "계약서를 찾을 수 없어요. 링크를 다시 확인해 주세요.");
   if (row.status === "canceled") throw new Fail(410, "취소된 계약서예요. 매장에 새 링크를 요청해 주세요.");
   if (!checkLast4) return row;
@@ -318,6 +325,16 @@ const actions: Record<string, Handler> = {
   },
 
   // ----- 본사만 -----
+  // 직원이 휴대폰 번호 뒷 4자리를 10번 넘게 틀려 잠긴 계약서 링크의 잠금을 본사가 푼다
+  unlock: async (b) => {
+    await needAdmin(b);
+    if (!isUuid(b.id)) throw new Fail(400, "잘못된 요청입니다.");
+    const cur = ok(await db.from("js_contracts").select("id,status").eq("id", b.id).maybeSingle()) as Any;
+    if (!cur) throw new Fail(404, "계약서를 찾지 못했습니다.");
+    if (cur.status !== "sent" && cur.status !== "signed") throw new Fail(409, "보낸 계약서만 번호 잠금을 풀 수 있습니다.");
+    return ok(await db.from("js_contracts").update({ fail_count: 0, updated_at: new Date().toISOString() })
+      .eq("id", b.id).select(FULL_COLS).single());
+  },
   saveStoreInfo: async (b) => {
     await needAdmin(b);
     if (!isUuid(b.store_id)) throw new Fail(400, "매장을 골라 주세요.");
@@ -452,6 +469,8 @@ const actions: Record<string, Handler> = {
 };
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = (body: unknown, status = 200) => jsonWith(cors, body, status);
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "POST 요청만 받습니다." }, 405);
   try {

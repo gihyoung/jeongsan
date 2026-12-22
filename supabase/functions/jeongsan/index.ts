@@ -15,12 +15,19 @@ const ITEMS = [...SALES, ...COSTS];
 const INV_COLS = "id,store_id,created_at,status,inv_date,supplier,total,category,items,ai_note,image_path,pay_request_id,pay_status";
 const REQ_COLS = "id,store_id,supplier,amount,memo,status,created_at,paid_at";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status = 200) =>
+// 허용 출처는 직영점 관리 화면이 서빙되는 GitHub Pages 하나뿐이다.
+const ALLOWED_ORIGINS = new Set(["https://gihyoung.github.io"]);
+function corsFor(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? "";
+  const h: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (ALLOWED_ORIGINS.has(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+const jsonWith = (cors: Record<string, string>, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 class Fail extends Error {
@@ -539,6 +546,8 @@ const actions: Record<string, Handler> = {
 };
 
 Deno.serve(async (req) => {
+  const cors = corsFor(req);
+  const json = (body: unknown, status = 200) => jsonWith(cors, body, status);
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "POST 요청만 받습니다." }, 405);
   try {

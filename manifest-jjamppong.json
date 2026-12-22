@@ -1,13 +1,13 @@
 {
-  "name": "택이짬뽕 명세서",
-  "short_name": "택이짬뽕 명세서",
+  "name": "직영점 관리 · 택이짬뽕 매장",
+  "short_name": "택이짬뽕 매장",
   "id": "staff-jjamppong",
   "start_url": "./#staff-jjamppong",
   "scope": "./",
   "display": "standalone",
   "lang": "ko",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#390c0f",
+  "theme_color": "#390c0f",
   "icons": [
     {
       "src": "icon-jjamppong-192.png",

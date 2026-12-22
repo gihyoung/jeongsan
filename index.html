@@ -342,9 +342,8 @@
     .mini .mi-val em.down { background: #fdeceb; color: var(--bad); }
     main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   }
-  @media (max-width: 640px) {
-    body { font-size: 15px; }
-    select, input[type=month], input[type=date], input[type=text], input[type=password], textarea { font-size: 16px; }  /* 16px 미만이면 아이폰이 화면을 확대함 */
+  /* 태블릿(641~900px)에서도 머리글이 세 줄로 꺾이지 않게: 탭 줄을 한 줄 가로 스크롤로 두고 가장자리를 흐리게 한다 */
+  @media (max-width: 900px) {
     header.top { padding: 0 12px; gap: 0 12px; }
     header.top h1 { font-size: 16px; padding: 12px 0 4px; }
     header.top .right { padding-top: 8px; }
@@ -357,6 +356,15 @@
     nav.can-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
     nav.can-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 22px); mask-image: linear-gradient(to right, transparent, #000 22px); }
     nav.can-left.can-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 34px), transparent); }
+  }
+  /* 태블릿 가로 폭(641~900px)에서는 탭 간격을 조금 줄여 768px에서도 9개 탭이 한 줄에 들어오게 */
+  @media (min-width: 641px) and (max-width: 900px) {
+    nav { gap: 3px; }
+    nav button, nav a.navlink { padding: 11px 7px 9px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    select, input[type=month], input[type=date], input[type=text], input[type=password], textarea { font-size: 16px; }  /* 16px 미만이면 아이폰이 화면을 확대함 */
     main { padding: 12px 12px calc(104px + env(safe-area-inset-bottom)); }
     .card { padding: 14px; }
     .bar { gap: 8px; }
@@ -435,8 +443,25 @@
   @media (min-width: 901px) { body { font-size: 15px; } }
   @media (min-width: 901px) and (max-width: 1279px) { .groups, .wide .rows { grid-template-columns: 1fr; } .entry { grid-template-columns: 1fr 300px; } }
   @media (min-width: 1280px) { main { max-width: 1320px; } }
+  /* ---------- 화면 안 알림·확인·입력 창 (카카오톡 등 앱 안 브라우저에서 막히는 alert/confirm/prompt 대신) ---------- */
+  .ui-dlg-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(15,18,30,.45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .ui-dlg { background: #fff; color: var(--text); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.25); width: min(380px, 100%); max-height: calc(100% - 20px); overflow: auto; padding: 18px 18px 14px; font-family: inherit; font-size: 15px; line-height: 1.55; }
+  .ui-dlg h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
+  .ui-dlg .ui-dlg-msg { white-space: pre-wrap; word-break: break-word; margin: 0 0 14px; color: #2a2838; }
+  .ui-dlg .ui-dlg-input { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 14px; color: var(--text); background: #fff; }
+  .ui-dlg textarea.ui-dlg-input { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .ui-dlg .ui-dlg-input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .ui-dlg .ui-dlg-btns { display: flex; gap: 8px; justify-content: flex-end; }
+  .ui-dlg button { font: inherit; font-size: 14px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer; min-width: 64px; }
+  .ui-dlg button:hover { background: #efedf6; }
+  .ui-dlg button.ui-dlg-ok { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .ui-dlg button.ui-dlg-ok:hover { background: #16127a; }
+  .ui-dlg button.ui-dlg-ok.ui-dlg-danger { background: var(--bad); border-color: var(--bad); }
+  .ui-dlg button.ui-dlg-ok.ui-dlg-danger:hover { background: #a51f1f; }
+  .ui-dlg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body.ui-dlg-open { overflow: hidden; }
   @media print {
-    header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini, .entry-tools { display: none !important; }
+    header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini, .entry-tools, .ui-dlg-overlay { display: none !important; }
     body { background: #fff; } main { padding: 0; max-width: none; }
     .card { break-inside: avoid; border-color: #999; }
     .print-title { display: block; font-size: 20px; font-weight: 700; margin: 0 0 12px; }
@@ -629,7 +654,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.22-9</div>
+    <div class="ver">화면 버전 12.22-10</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -820,6 +845,88 @@ function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
+/* ---------- 화면 안 알림·확인·입력 창 ----------
+   카카오톡·인스타 등 앱 안 브라우저에서는 alert/confirm/prompt 가 막히므로 직접 만든 창을 쓴다.
+   ESC·배경 누르기 = 취소, Enter = 확인. 결과는 Promise 로 돌려준다. */
+function uiDialog(kind, message, opts) {
+  opts = opts || {};
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const wrap = document.createElement('div');
+    wrap.className = 'ui-dlg-overlay';
+    const box = document.createElement('div');
+    box.className = 'ui-dlg';
+    box.setAttribute('role', kind === 'alert' ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    const title = document.createElement('h3');
+    title.textContent = opts.title || (kind === 'prompt' ? '입력' : kind === 'confirm' ? '확인' : '알림');
+    const msg = document.createElement('p');
+    msg.className = 'ui-dlg-msg'; msg.textContent = String(message == null ? '' : message);
+    box.appendChild(title); box.appendChild(msg);
+    let input = null;
+    if (kind === 'prompt') {
+      input = document.createElement(opts.multiline ? 'textarea' : 'input');
+      if (!opts.multiline) {
+        input.type = opts.type === 'password' ? 'password' : 'text';
+        if (opts.maxLength) input.maxLength = opts.maxLength;
+      }
+      if (opts.inputMode) input.setAttribute('inputmode', opts.inputMode);
+      input.className = 'ui-dlg-input';
+      input.value = opts.value == null ? '' : String(opts.value);
+      if (opts.readonly) input.readOnly = true;
+      input.setAttribute('aria-label', opts.inputLabel || title);
+      box.appendChild(input);
+    }
+    const btns = document.createElement('div'); btns.className = 'ui-dlg-btns';
+    let cancelBtn = null;
+    if (kind !== 'alert' && !opts.hideCancel) {
+      cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'ui-dlg-cancel'; cancelBtn.textContent = opts.cancelText || '취소';
+      btns.appendChild(cancelBtn);
+    }
+    const okBtn = document.createElement('button'); okBtn.type = 'button';
+    okBtn.className = 'ui-dlg-ok' + (opts.danger ? ' ui-dlg-danger' : '');
+    okBtn.textContent = opts.okText || '확인';
+    btns.appendChild(okBtn); box.appendChild(btns); wrap.appendChild(box);
+    document.body.appendChild(wrap); document.body.classList.add('ui-dlg-open');
+    let done = false;
+    function close(result) {
+      if (done) return; done = true;
+      document.removeEventListener('keydown', onKey, true);
+      wrap.remove();
+      if (!document.querySelector('.ui-dlg-overlay')) document.body.classList.remove('ui-dlg-open');
+      try { if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true }); } catch (e) {}
+      resolve(result);
+    }
+    function ok() { close(kind === 'prompt' ? (input ? input.value : '') : kind === 'confirm' ? true : undefined); }
+    function cancel() { close(kind === 'prompt' ? null : kind === 'confirm' ? false : undefined); }
+    function onKey(e) {
+      if (done) return;
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); return; }
+      if (e.key === 'Enter') {
+        if (input && opts.multiline && e.target === input) return;   // 여러 줄 칸에서는 줄바꿈
+        if (e.target && e.target.tagName === 'BUTTON') return;        // 버튼에 포커스가 있으면 그 버튼이 눌림
+        e.preventDefault(); e.stopPropagation(); ok(); return;
+      }
+      if (e.key === 'Tab') {
+        const f = [...box.querySelectorAll('button, input, textarea')].filter(el => !el.disabled);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+    document.addEventListener('keydown', onKey, true);
+    okBtn.onclick = ok;
+    if (cancelBtn) cancelBtn.onclick = cancel;
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) cancel(); });
+    if (input) { input.focus(); try { input.select(); } catch (e) {} }
+    else okBtn.focus();
+  });
+}
+const uiAlert = (message, opts) => uiDialog('alert', message, opts);
+const uiConfirm = (message, opts) => uiDialog('confirm', message, opts);
+const uiPrompt = (message, value, opts) => uiDialog('prompt', message, Object.assign({ value }, opts || {}));
 function show(id) { ['boot', 'auth', 'app', 'staff'].forEach(x => $(x).hidden = x !== id); }
 
 /* ---------- 서버 통신 ---------- */
@@ -841,7 +948,7 @@ async function saveInvoice(action, body) {
   try { return await api(action, body); }
   catch (e) {
     if (e.code !== 'dup') throw e;
-    if (!confirm(e.message + '\n\n다른 명세서가 맞으면 [확인]을 눌러 그래도 등록하세요.\n같은 명세서면 [취소]를 누르고 이 명세서를 삭제하세요.')) return null;
+    if (!(await uiConfirm(e.message + '\n\n다른 명세서가 맞으면 [확인]을 눌러 그래도 등록하세요.\n같은 명세서면 [취소]를 누르고 이 명세서를 삭제하세요.', { title: '같은 명세서 확인', okText: '그래도 등록' }))) return null;
     return api(action, { ...body, force: true });
   }
 }
@@ -902,7 +1009,7 @@ addEventListener('appinstalled', () => { installEvt = null; hideInstall(); toast
 async function installApp() {
   if (installEvt) {
     const e = installEvt; installEvt = null;
-    e.prompt();
+    e['prompt']();   // 브라우저 설치 창(BeforeInstallPromptEvent.prompt), 우리 알림창과는 무관
     try { await e.userChoice; } catch (err) {}
     return;
   }
@@ -971,8 +1078,12 @@ function applyLoad(d) {
   $('aiNotice').hidden = d.ai;
 }
 async function reload() {
-  const [d, s] = await Promise.all([api('load'), api('salesSums', {}, API_SALES)]);
-  d.sales = s.sums;
+  // 일별 매출(jeongsan-sales) 서버가 실패해도 정산·로그인 화면은 그대로 열리게 따로 받는다
+  const [d, s] = await Promise.all([
+    api('load'),
+    api('salesSums', {}, API_SALES).catch((e) => { console.warn('일별 매출 합계를 불러오지 못했습니다.', e); return { sums: [] }; }),
+  ]);
+  d.sales = (s && s.sums) || [];
   applyLoad(d);
 }
 async function startAdmin() {
@@ -1208,11 +1319,11 @@ async function openDaily() {
 $('dvTable').addEventListener('change', async e => {
   const tr = e.target.closest('tr[data-day]'); if (!tr) return;
   const v = k => num(tr.querySelector(`[data-k=${k}]`).value);
-  if (!v('card') && !v('cash') && !v('delivery') && !confirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?')) return openDaily();
+  if (!v('card') && !v('cash') && !v('delivery') && !(await uiConfirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?', { okText: '지우기', danger: true }))) return openDaily();
   try {
     drawDaily((await api('salesSave', { store_id: dvCur.sid, day: tr.dataset.day, card: v('card'), cash: v('cash'), delivery: v('delivery') }, API_SALES)).rows);
     dvCur.changed = true; toast('고쳤습니다.');
-  } catch (err) { alert(err.message); }
+  } catch (err) { await uiAlert(err.message); }
 });
 $('dvClose').onclick = async () => {
   $('dv').classList.remove('on');
@@ -1237,20 +1348,20 @@ $('eStore').onchange = renderEntry;
 $('eMonth').onchange = () => { if (!$('eMonth').value) $('eMonth').value = thisYm(); renderEntry(); };
 $('ePrev').onclick = () => { $('eMonth').value = shiftYm($('eMonth').value, -1); renderEntry(); };
 $('eNext').onclick = () => { $('eMonth').value = shiftYm($('eMonth').value, 1); renderEntry(); };
-$('eCopy').onclick = () => {
+$('eCopy').onclick = async () => {
   const sid = $('eStore').value, ym = $('eMonth').value, prev = getRec(sid, shiftYm(ym, -1));
-  if (!prev) return alert('전월(' + ymLabel(shiftYm(ym, -1)) + ')에 입력한 금액이 없습니다.');
+  if (!prev) return uiAlert('전월(' + ymLabel(shiftYm(ym, -1)) + ')에 입력한 금액이 없습니다.');
   const ids = GROUPS.filter(g => g.id === 'labor' || g.id === 'fixed').flatMap(g => g.items.map(i => i[0]));
   const cur = getRec(sid, ym);
-  if (cur && ids.some(id => cur.v[id]) && !confirm('이 달에 이미 입력된 인건비·고정비를 전월 금액으로 덮어쓸까요?')) return;
+  if (cur && ids.some(id => cur.v[id]) && !(await uiConfirm('이 달에 이미 입력된 인건비·고정비를 전월 금액으로 덮어쓸까요?', { okText: '덮어쓰기', danger: true }))) return;
   const rec = ensureRec(sid, ym);
   ids.forEach(id => rec.v[id] = prev.v[id] || 0);
   pruneRec(sid, ym); saveRec(sid, ym, true); renderEntry();
 };
-$('eClear').onclick = () => {
+$('eClear').onclick = async () => {
   const sid = $('eStore').value, ym = $('eMonth').value;
   if (!getRec(sid, ym)) return;
-  if (!confirm(`${storeName(sid)} ${ymLabel(ym)}에 직접 입력한 금액과 메모를 모두 지울까요?\n(거래명세서로 등록된 금액은 지워지지 않습니다.)`)) return;
+  if (!(await uiConfirm(`${storeName(sid)} ${ymLabel(ym)}에 직접 입력한 금액과 메모를 모두 지울까요?\n(거래명세서로 등록된 금액은 지워지지 않습니다.)`, { title: '이 달 비우기', okText: '비우기', danger: true }))) return;
   delete state.records[rkey(sid, ym)]; saveRec(sid, ym, true); renderEntry();
 };
 $('ePrint').onclick = $('cPrint').onclick = $('tPrint').onclick = () => window.print();
@@ -1423,13 +1534,13 @@ async function importFile(file) {
   let txs = null;
   try { for (const rows of await readSheets(file)) { txs = parseTx(rows); if (txs) break; } }
   catch (e) {
-    return alert(e.message === 'xls'
+    return uiAlert(e.message === 'xls'
       ? '구형 엑셀(.xls) 파일을 읽는 데 필요한 도구를 불러오지 못했습니다.\n엑셀에서 열어 .xlsx 로 다시 저장한 뒤 불러와 주세요.'
       : '파일을 읽지 못했습니다.\n암호가 걸린 파일이면 엑셀에서 암호를 풀어 .xlsx 로 저장한 뒤 다시 시도해 주세요.');
   }
-  if (!txs) return alert('거래내역을 찾지 못했습니다.\n거래일자와 입금·출금 금액 열이 있는 통장 거래내역 파일인지 확인해 주세요.');
+  if (!txs) return uiAlert('거래내역을 찾지 못했습니다.\n거래일자와 입금·출금 금액 열이 있는 통장 거래내역 파일인지 확인해 주세요.');
   const fp = sid + '|' + file.name + '|' + file.size;
-  if (state.imports[fp] && !confirm(`이 파일은 ${state.imports[fp]}에 이미 반영한 적이 있습니다.\n이미 반영한 거래는 자동으로 [제외]되지만, 예전에(이 기능 전에) 반영한 거래는 알 수 없어 두 번 더해질 수 있습니다. 계속할까요?`)) return;
+  if (state.imports[fp] && !(await uiConfirm(`이 파일은 ${state.imports[fp]}에 이미 반영한 적이 있습니다.\n이미 반영한 거래는 자동으로 [제외]되지만, 예전에(이 기능 전에) 반영한 거래는 알 수 없어 두 번 더해질 수 있습니다. 계속할까요?`, { okText: '계속' }))) return;
   imp = { sid, fp, name: file.name, txs, checkErr: '' };
   await markDup(imp);
   $('impOnlyUn').checked = false;
@@ -1502,9 +1613,9 @@ $('impApply').onclick = async () => {
     const ym = t.date.slice(0, 7), sign = ITEM_GROUP[t.cat] === 'sales' ? 1 : -1;   // 매출은 입금이 +, 비용은 출금이 +
     (sums[ym] ||= {})[t.cat] = (sums[ym][t.cat] || 0) + sign * (t.inn - t.out); n++;
   }
-  if (!n) return alert('반영할 거래가 없습니다. 거래의 정산 항목을 골라 주세요.');
+  if (!n) return uiAlert('반영할 거래가 없습니다. 거래의 정산 항목을 골라 주세요.');
   const un = imp.txs.filter(t => !t.cat).length;
-  if (un && !confirm(`미분류 ${un}건은 반영되지 않습니다. 계속할까요?`)) return;
+  if (un && !(await uiConfirm(`미분류 ${un}건은 반영되지 않습니다. 계속할까요?`, { okText: '계속' }))) return;
   const add = document.querySelector('[name=impMode]:checked').value === 'add';
   const { sid, fp } = imp, yms = Object.keys(sums).sort();
   for (const ym of yms) {
@@ -1516,13 +1627,13 @@ $('impApply').onclick = async () => {
   api('addImport', { key: fp }).catch(() => {});
   // 분류한 거래는 한 건씩 기억해, 기간이 겹치는 파일을 다시 올려도 두 번 더하지 않게 한다
   const keys = imp.txs.filter(t => t.cat).map(t => t.key);
-  await api('addImportTx', { store_id: sid, keys }).catch(() => alert('반영한 거래 기록을 저장하지 못했습니다. 같은 기간 파일을 다시 올릴 때 겹치는 거래가 없는지 확인해 주세요.'));
+  await api('addImportTx', { store_id: sid, keys }).catch(() => uiAlert('반영한 거래 기록을 저장하지 못했습니다. 같은 기간 파일을 다시 올릴 때 겹치는 거래가 없는지 확인해 주세요.'));
   $('eStore').value = sid;
   if (!yms.includes($('eMonth').value)) $('eMonth').value = yms[yms.length - 1];
   closeImp(); renderEntry();
   await saveChain;
-  alert(saveFailed ? '서버 저장에 실패했습니다. 인터넷 연결을 확인한 뒤 금액을 다시 한 번 수정해 저장해 주세요.'
-                   : `${yms.map(ymLabel).join(', ')} 정산에 거래 ${n}건을 반영했습니다.`);
+  await uiAlert(saveFailed ? '서버 저장에 실패했습니다. 인터넷 연결을 확인한 뒤 금액을 다시 한 번 수정해 저장해 주세요.'
+                         : `${yms.map(ymLabel).join(', ')} 정산에 거래 ${n}건을 반영했습니다.`);
 };
 $('eImport').onclick = () => $('eFile').click();
 $('eFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); };
@@ -1601,7 +1712,7 @@ function closeInv() { invCur = null; $('iv').classList.remove('on'); $('ivImgBox
 async function invAction(fn) {
   const btns = [...$('iv').querySelectorAll('button')];
   btns.forEach(b => b.disabled = true);
-  try { await fn(); } catch (e) { alert(e.message); }
+  try { await fn(); } catch (e) { await uiAlert(e.message); }
   btns.forEach(b => b.disabled = false);
 }
 $('ivClose').onclick = closeInv;
@@ -1612,7 +1723,7 @@ $('ivSave').onclick = () => invAction(async () => {
   closeInv(); await reload(); renderInv();
 });
 $('ivDelete').onclick = () => invAction(async () => {
-  if (!confirm('이 거래명세서를 사진과 함께 삭제할까요? 되돌릴 수 없습니다.')) return;
+  if (!(await uiConfirm('이 거래명세서를 사진과 함께 삭제할까요? 되돌릴 수 없습니다.', { title: '거래명세서 삭제', okText: '삭제', danger: true }))) return;
   await api('deleteInvoice', { id: invCur.id });
   closeInv(); await reload(); renderInv();
 });
@@ -1732,7 +1843,7 @@ function renderSettings() {
   $('sSalesCount').checked = salesCount;
 }
 async function settingsAction(fn) {
-  try { await fn(); await reload(); } catch (e) { alert(e.message); }
+  try { await fn(); await reload(); } catch (e) { await uiAlert(e.message); }
   renderSettings();
 }
 $('sStores').addEventListener('change', e => {
@@ -1747,11 +1858,11 @@ $('sStores').addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(staffLink(s)); toast(`${label(s)} 직원용 링크를 복사했습니다.`); }
     catch (err) { li.querySelector('.link').select(); toast('링크를 선택했습니다. Ctrl+C로 복사해 주세요.'); }
   }
-  if (a === 'token' && confirm(`${label(s)}의 직원용 링크를 새로 만들까요?\n지금까지 쓰던 링크는 바로 쓸 수 없게 됩니다.`))
+  if (a === 'token' && (await uiConfirm(`${label(s)}의 직원용 링크를 새로 만들까요?\n지금까지 쓰던 링크는 바로 쓸 수 없게 됩니다.`, { title: '새 링크 만들기', okText: '새로 만들기', danger: true })))
     settingsAction(() => api('resetToken', { id: s.id }));
   if (a === 'del') {
-    if (state.stores.length === 1) return alert('매장은 최소 1개가 있어야 합니다.');
-    if (confirm(`'${label(s)}' 매장을 삭제할까요?\n이 매장의 정산과 거래명세서(사진 포함)가 모두 삭제되며 되돌릴 수 없습니다.`))
+    if (state.stores.length === 1) return uiAlert('매장은 최소 1개가 있어야 합니다.');
+    if (await uiConfirm(`'${label(s)}' 매장을 삭제할까요?\n이 매장의 정산과 거래명세서(사진 포함)가 모두 삭제되며 되돌릴 수 없습니다.`, { title: '매장 삭제', okText: '삭제', danger: true }))
       settingsAction(() => api('deleteStore', { id: s.id }));
   }
 });
@@ -1776,8 +1887,8 @@ $('pwChange').onclick = async () => {
   try {
     await api('changePassword', { password: $('pwOld').value, newPassword: $('pwNew').value });
     $('pwOld').value = $('pwNew').value = '';
-    alert('비밀번호를 변경했습니다. 다른 기기에서는 다시 로그인해야 합니다.');
-  } catch (e) { alert(e.message); }
+    await uiAlert('비밀번호를 변경했습니다. 다른 기기에서는 다시 로그인해야 합니다.');
+  } catch (e) { await uiAlert(e.message); }
 };
 $('sBackup').onclick = async () => {
   try {
@@ -1786,7 +1897,7 @@ $('sBackup').onclick = async () => {
     download(`직영점정산_전체데이터_${new Date().toISOString().slice(0, 10)}.json`,
       JSON.stringify({ brands: d.brands, stores: d.stores, settlements: d.settlements, invoices: inv.invoices, dailySales: ds.dailySales, rules: d.rules }, null, 1),
       'application/json');
-  } catch (e) { alert(e.message); }
+  } catch (e) { await uiAlert(e.message); }
 };
 
 /* ---------- 직원용 화면 ---------- */
@@ -1867,7 +1978,7 @@ async function staffPhoto(file) {
     const v = await api('upload', { image: b64, mime: 'image/jpeg' });
     sInvoices.unshift(v);
     staffForm(v, v.ai_note || '읽은 내용이 맞는지 확인하고 [등록]을 눌러 주세요.');
-  } catch (e) { alert(e.message); staffReset(); }
+  } catch (e) { await uiAlert(e.message); staffReset(); }
 }
 $('sCam').onchange = $('sPick').onchange = e => { const f = e.target.files[0]; e.target.value = ''; staffPhoto(f); };
 moneyInput($('sfTotal'));
@@ -1875,7 +1986,7 @@ let sPay = '';
 function drawPay() { $('sfPay').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.pay === sPay)); }
 $('sfPay').onclick = e => { const b = e.target.closest('[data-pay]'); if (b) { sPay = b.dataset.pay; drawPay(); } };
 $('sfSave').onclick = async () => {
-  if (!sPay) return alert('카드로 결제했는지, 아직 안 냈는지 골라 주세요.');
+  if (!sPay) return uiAlert('카드로 결제했는지, 아직 안 냈는지 골라 주세요.');
   $('sfSave').disabled = true;
   try {
     const v = await saveInvoice('confirm', { id: sCur.id, supplier: $('sfSupplier').value, inv_date: $('sfDate').value,
@@ -1883,16 +1994,16 @@ $('sfSave').onclick = async () => {
     if (!v) { $('sfSave').disabled = false; return; }
     Object.assign(sInvoices.find(x => x.id === v.id) || {}, v);
     toast('등록했습니다.'); staffReset(); loadPay();
-  } catch (e) { alert(e.message); }
+  } catch (e) { await uiAlert(e.message); }
   $('sfSave').disabled = false;
 };
 $('sfCancel').onclick = async () => {
-  if (!confirm('이 명세서를 삭제할까요?')) return;
+  if (!(await uiConfirm('이 명세서를 삭제할까요?', { title: '명세서 삭제', okText: '삭제', danger: true }))) return;
   try {
     await api('staffDelete', { id: sCur.id });
     sInvoices = sInvoices.filter(x => x.id !== sCur.id);
     toast('삭제했습니다.'); staffReset(); loadPay();
-  } catch (e) { alert(e.message); }
+  } catch (e) { await uiAlert(e.message); }
 };
 $('sList').addEventListener('click', async e => {
   const li = e.target.closest('li[data-id]'); if (!li) return;
@@ -1975,16 +2086,16 @@ $('dList').addEventListener('click', e => {
 });
 $('dSave').onclick = async () => {
   const day = $('dDay').value, [card, cash, delivery] = dAmts.map(el => num(el.value)), any = card || cash || delivery;
-  if (!day) return alert('날짜를 골라 주세요.');
+  if (!day) return uiAlert('날짜를 골라 주세요.');
   const had = dRows.some(x => x.day === day);
-  if (!any && !had) return alert('매출 금액을 입력해 주세요.');
-  if (!any && !confirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?')) return;
+  if (!any && !had) return uiAlert('매출 금액을 입력해 주세요.');
+  if (!any && !(await uiConfirm('세 칸이 모두 0이면 이 날짜의 매출 기록이 지워집니다. 지울까요?', { okText: '지우기', danger: true }))) return;
   $('dSave').disabled = true;
   try {
     setSales(await api('staffSaveSales', { day, card, cash, delivery }, API_SALES));
     toast(`${day.slice(5).replace('-', '/')} 매출을 저장했습니다.`);
     $('sBack').click();
-  } catch (e) { alert(e.message); }
+  } catch (e) { await uiAlert(e.message); }
   $('dSave').disabled = false;
 };
 
@@ -2014,10 +2125,10 @@ function payTotal() {
   $('pSend').disabled = !sum;
 }
 function closePayWork() { pSup = null; $('pWork').hidden = true; }
-$('pUnpaid').addEventListener('click', e => {
+$('pUnpaid').addEventListener('click', async e => {
   const li = e.target.closest('li[data-sup]'); if (!li) return;
   const sup = li.dataset.sup;
-  if (!sup) return alert('거래처 이름이 없는 명세서입니다.\n위 "최근 올린 명세서"에서 해당 명세서를 눌러 거래처를 먼저 입력해 주세요.');
+  if (!sup) return uiAlert('거래처 이름이 없는 명세서입니다.\n위 "최근 올린 명세서"에서 해당 명세서를 눌러 거래처를 먼저 입력해 주세요.');
   pSup = sup;
   $('pWorkTitle').textContent = sup;
   $('pInv').innerHTML = pUnpaid.filter(v => v.supplier === sup).map(v =>
@@ -2030,21 +2141,21 @@ $('pInv').addEventListener('change', payTotal);
 $('pCancel').onclick = closePayWork;
 $('pSend').onclick = async () => {
   const ids = [...$('pInv').querySelectorAll('input:checked')].map(c => c.value);
-  if (!confirm(`${pSup}에 ${$('pTotal').textContent} 결제를 본사에 요청할까요?`)) return;
+  if (!(await uiConfirm(`${pSup}에 ${$('pTotal').textContent} 결제를 본사에 요청할까요?`, { title: '결제 요청', okText: '요청' }))) return;
   $('pSend').disabled = true;
   try {
     const d = await api('payRequest', { invoice_ids: ids, memo: $('pMemo').value });
     closePayWork(); setPayData(d); toast('본사에 결제를 요청했습니다.');
-  } catch (e) { alert(e.message); loadPay(); }
+  } catch (e) { await uiAlert(e.message); loadPay(); }
   $('pSend').disabled = false;
 };
 $('pReqs').addEventListener('click', async e => {
   const li = e.target.closest('li[data-req]'); if (!li) return;
   const r = pReqs.find(x => x.id === li.dataset.req); if (!r) return;
   if (r.status === 'paid') return toast('이미 결제가 끝난 요청입니다.');
-  if (!confirm(`${r.supplier} ${fmt(r.amount)}원 결제 요청을 취소할까요?\n명세서는 그대로 남고, 다시 요청할 수 있습니다.`)) return;
+  if (!(await uiConfirm(`${r.supplier} ${fmt(r.amount)}원 결제 요청을 취소할까요?\n명세서는 그대로 남고, 다시 요청할 수 있습니다.`, { title: '결제 요청 취소', okText: '취소하기', danger: true }))) return;
   try { setPayData(await api('payCancel', { id: r.id })); toast('요청을 취소했습니다.'); }
-  catch (err) { alert(err.message); loadPay(); }
+  catch (err) { await uiAlert(err.message); loadPay(); }
 });
 
 /* ---------- 매입처 결제 요청 (본사) ---------- */
@@ -2098,7 +2209,7 @@ function closePay() { payCur = null; $('pv').classList.remove('on'); }
 async function payAction(fn) {
   const btns = [...$('pv').querySelectorAll('button')];
   btns.forEach(b => b.disabled = true);
-  try { await fn(); } catch (e) { alert(e.message); }
+  try { await fn(); } catch (e) { await uiAlert(e.message); }
   btns.forEach(b => b.disabled = false);
 }
 $('pvClose').onclick = closePay;
@@ -2113,12 +2224,12 @@ $('pvCopy').onclick = async () => {
 };
 $('pvPaid').onclick = () => payAction(async () => {
   const paid = payCur.status !== 'paid';
-  if (paid && !confirm(`${payCur.supplier}에 ${fmt(payCur.amount)}원을 송금하셨나요?\n결제 완료로 표시하면 매장 화면에도 결제 완료로 보입니다.`)) return;
+  if (paid && !(await uiConfirm(`${payCur.supplier}에 ${fmt(payCur.amount)}원을 송금하셨나요?\n결제 완료로 표시하면 매장 화면에도 결제 완료로 보입니다.`, { title: '결제 완료 표시', okText: '결제 완료' }))) return;
   Object.assign(payCur, await api('paySetStatus', { id: payCur.id, paid }));
   closePay(); drawPay();
 });
 $('pvDelete').onclick = () => payAction(async () => {
-  if (!confirm('이 결제 요청을 삭제할까요?\n명세서는 지워지지 않고, 매장에서 다시 요청할 수 있게 됩니다.')) return;
+  if (!(await uiConfirm('이 결제 요청을 삭제할까요?\n명세서는 지워지지 않고, 매장에서 다시 요청할 수 있게 됩니다.', { title: '결제 요청 삭제', okText: '삭제', danger: true }))) return;
   await api('payDelete', { id: payCur.id });
   payReqs = payReqs.filter(r => r.id !== payCur.id);
   closePay(); drawPay();
