@@ -284,7 +284,7 @@ const storeName = id => (BOOT.stores.find(s => s.id === id) || {}).name || '';
 function msgOf(p) { return `[${p.store_name}] ${p.name}님, ${ymText(p.ym)} 급여명세서입니다.\n아래 링크를 누르고 휴대폰 번호 뒷 4자리를 넣으면 볼 수 있어요.\n${linkOf(p.token)}`; }
 function header() {
   $('top').hidden = false;
-  $('topRight').innerHTML = `<a href="contract.html">근로계약서</a><a href="./">정산 화면으로</a>`;
+  $('topRight').innerHTML = `<a href="contract.html">근로계약서</a><a href="./">직영점 관리로</a>`;
 }
 async function adminStart() {
   BOOT = await api('boot');
@@ -596,9 +596,9 @@ async function start() {
   const m = location.hash.match(/^#p=([0-9a-f]{32})$/);
   if (m) return viewStart(m[1]);
   let s = ''; try { s = localStorage.getItem(SKEY) || ''; } catch (e) {}
-  if (!s) { main.innerHTML = `<div class="card center"><h3>급여명세서</h3><p>본사는 정산 프로그램에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; return; }
+  if (!s) { main.innerHTML = `<div class="card center"><h3>급여명세서</h3><p>본사는 직영점 관리에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`; return; }
   AUTH = { session: s };
-  try { await adminStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; }
+  try { await adminStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`; }
 }
 window.addEventListener('hashchange', () => location.reload());
 start();

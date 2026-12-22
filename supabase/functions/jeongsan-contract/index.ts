@@ -62,7 +62,7 @@ async function storeByLink(b: Any) {
 async function who(b: Any): Promise<Who> {
   if (b.session) {
     if (await isAdmin(b)) return { role: "admin", label: "본사" };
-    throw new Fail(401, "로그인이 필요합니다. 정산 프로그램에서 다시 로그인해 주세요.");
+    throw new Fail(401, "로그인이 필요합니다. 직영점 관리에서 다시 로그인해 주세요.");
   }
   const s = await storeByLink(b);
   if (typeof b.ticket !== "string" || b.ticket.length !== 64) throw new Fail(401, "점장 비밀번호를 입력해 주세요.");
@@ -71,7 +71,7 @@ async function who(b: Any): Promise<Who> {
   return { role: "manager", storeId: s.id, label: "점장" };
 }
 async function needAdmin(b: Any) {
-  if (!(await isAdmin(b))) throw new Fail(401, "본사만 할 수 있습니다. 정산 프로그램에서 로그인해 주세요.");
+  if (!(await isAdmin(b))) throw new Fail(401, "본사만 할 수 있습니다. 직영점 관리에서 로그인해 주세요.");
 }
 // 점장은 자기 매장 계약서만
 async function getOwn(w: Who, id: unknown, cols = FULL_COLS) {

@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#06004c">
 <link rel="icon" type="image/png" href="icon-jogae.png" id="icoFav">
 <link rel="apple-touch-icon" href="icon-jogae.png" id="icoApple">
-<meta name="apple-mobile-web-app-title" content="택이네 정산" id="icoTitle">
-<title>직영점 월별 정산</title>
+<meta name="apple-mobile-web-app-title" content="직영점 관리" id="icoTitle">
+<title>직영점 관리</title>
 <style>
   :root {
     --bg: #f6f5f9; --card: #fff; --line: #e3e0ea; --text: #1c1a26; --sub: #6b6880;
@@ -371,7 +371,7 @@
 
 <div id="app" hidden>
 <header class="top">
-  <h1>직영점 월별 정산</h1>
+  <h1>직영점 관리</h1>
   <nav>
     <button data-tab="home" class="on">홈</button>
     <button data-tab="entry">월 정산 입력</button>
@@ -534,7 +534,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.22-6</div>
+    <div class="ver">화면 버전 12.22-7</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -759,7 +759,7 @@ function setSession(s) {
 let authSetup = false;
 function showAuth(setup) {
   authSetup = setup;
-  $('authTitle').textContent = setup ? '본사 비밀번호 정하기' : '직영점 월별 정산';
+  $('authTitle').textContent = setup ? '본사 비밀번호 정하기' : '직영점 관리';
   $('authDesc').textContent = setup
     ? '처음 사용하는 화면입니다. 본사에서 정산을 볼 때 쓸 비밀번호를 정해 주세요. 6자 이상이어야 합니다.'
     : '본사 비밀번호를 입력해 주세요.';

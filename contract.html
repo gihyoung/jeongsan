@@ -683,7 +683,7 @@ function header(sub) {
   $('top').hidden = false;
   $('topTitle').textContent = sub;
   $('topRight').innerHTML = BOOT.role === 'admin'
-    ? `<a href="./">정산 화면으로</a>`
+    ? `<a href="./">직영점 관리로</a>`
     : `<a href="./#s=${esc(AUTH.store)}">‹ 처음 화면</a><button id="lockBtn">잠그기</button>`;
   const lb = $('lockBtn'); if (lb) lb.onclick = () => { sessionStorage.removeItem('jeongsan-ct-ticket:' + AUTH.store); location.reload(); };
 }
@@ -699,9 +699,9 @@ async function start() {
     return pinGate();
   }
   let s = ''; try { s = localStorage.getItem(SKEY) || ''; } catch (e) {}
-  if (!s) { main.innerHTML = `<div class="card center"><h3>근로계약서</h3><p>본사는 정산 프로그램에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p><p class="hint">점장님은 본사에서 받은 「점장용 근로계약서 링크」로 들어와 주세요.</p></div>`; return; }
+  if (!s) { main.innerHTML = `<div class="card center"><h3>근로계약서</h3><p>본사는 직영점 관리에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p><p class="hint">점장님은 본사에서 받은 「점장용 근로계약서 링크」로 들어와 주세요.</p></div>`; return; }
   AUTH = { session: s };
-  try { await appStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">정산 프로그램 로그인</a></p></div>`; }
+  try { await appStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`; }
 }
 addEventListener('hashchange', () => location.reload());
 
