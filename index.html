@@ -255,15 +255,92 @@
   .scroll table.grid tr.total td:first-child { background: #f8f7fb; }
   .scroll table.grid tr.subtotal td:first-child { background: #efedf6; }
   .mini { display: none; }
+  /* ---------- 월 정산 입력: 도구 카드 · 섹션 카드 · 하단 요약 바 ---------- */
+  .entry-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    grid-template-areas: "store store" "month month" "import import" "copy print";
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(20,15,60,.05); padding: 12px; margin-bottom: 14px; }
+  .et-field { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .et-field > span { flex: none; width: 42px; font-size: 12.5px; font-weight: 700; color: var(--sub); letter-spacing: -.01em; }
+  .et-store { grid-area: store; } .et-month { grid-area: month; }
+  .et-store select { flex: 1; min-width: 0; width: 100%; height: 42px; padding: 6px 30px 6px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; }
+  .month-ctl { flex: 1; min-width: 0; display: flex; align-items: stretch; height: 42px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+  .month-ctl button { flex: none; width: 42px; border: 0; background: #f6f5fb; color: var(--accent);
+    font-size: 12px; line-height: 1; cursor: pointer; padding: 0; }
+  .month-ctl button:hover { background: var(--accent-weak); }
+  .month-ctl button:active { background: #dedcf5; }
+  .month-ctl input[type=month] { flex: 1; min-width: 0; width: 100%; border: 0; height: 100%;
+    padding: 0 4px; text-align: center; font-weight: 700; font-size: 16px; background: transparent; color: var(--text); }
+  .month-ctl input[type=month]:focus { outline: none; }
+  .month-ctl:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(36,31,143,.14); }
+  #tab-entry .et-import { grid-area: import; width: 100%; height: 46px; padding: 0 14px; font-size: 15px;
+    font-weight: 700; border-radius: 10px; letter-spacing: -.01em; box-shadow: 0 2px 6px rgba(36,31,143,.22); }
+  #tab-entry .et-copy, #tab-entry .et-print { min-height: 42px; padding: 6px 8px; font-size: 13px; font-weight: 600;
+    line-height: 1.3; border-radius: 10px; border-color: #d9d6e8; background: #faf9fe; color: #35324e;
+    display: flex; align-items: center; justify-content: center; text-align: center; word-break: keep-all; }
+  #tab-entry .et-copy { grid-area: copy; } #tab-entry .et-print { grid-area: print; }
+  #tab-entry .et-copy:hover, #tab-entry .et-print:hover { background: #efedf6; }
+  #tab-entry .et-clear { min-height: 34px; padding: 5px 13px; font-size: 12.5px; border-radius: 999px;
+    border: 1px solid #f0d3d0; background: transparent; color: var(--bad); }
+  #tab-entry .et-clear:hover { background: #fdf1f0; }
+  #tab-entry .summary-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid #eceaf2; display: flex; justify-content: flex-end; }
+  #eGroups .card { --sec: var(--accent); --sec-soft: #f1f1fd; --sec-line: #dcdaf5;
+    padding: 0; border-radius: 14px; overflow: hidden; border-color: var(--line); }
+  #eGroups .card > h2 { margin: 0; padding: 11px 14px; display: flex; align-items: center; gap: 8px;
+    background: var(--sec-soft); border-bottom: 1px solid var(--sec-line); font-size: 14.5px; color: #26233b; }
+  #eGroups .card > h2::before { content: ''; flex: none; width: 4px; height: 15px; border-radius: 2px; background: var(--sec); }
+  #eGroups .card > h2 span { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--text);
+    font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  #eGroups .card.sales { --sec: #241f8f; --sec-soft: #eef0fd; --sec-line: #d8daf7; }
+  #eGroups .card.cogs { --sec: #b26a00; --sec-soft: #fff5e5; --sec-line: #f6e1bd; }
+  #eGroups .card.labor { --sec: #0a7f4f; --sec-soft: #e9f7f0; --sec-line: #c9ead9; }
+  #eGroups .card.fixed { --sec: #2f5aa8; --sec-soft: #edf3fc; --sec-line: #d3e0f5; }
+  #eGroups .card.variable { --sec: #7b3fa6; --sec-soft: #f5eefb; --sec-line: #e5d4f4; }
+  #eGroups .rows { padding: 2px 14px 8px; }
+  #eGroups .row { display: grid; grid-template-columns: minmax(0, 1fr) 136px; align-items: center;
+    gap: 0 10px; padding: 6px 0; flex-wrap: unset; }
+  #eGroups .row + .row { border-top: 1px solid #f0eef6; }
+  #eGroups .row label { font-size: 14px; color: #3a3752; line-height: 1.3; }
+  #eGroups .row .inp { position: relative; display: block; }
+  #eGroups .row input { width: 100%; height: 40px; padding: 6px 26px 6px 10px; text-align: right;
+    font-size: 16px; font-weight: 600; border-radius: 9px; border: 1px solid #dcd9ea; background: #fff;
+    color: var(--text); font-variant-numeric: tabular-nums; }
+  #eGroups .row input::placeholder { color: #b6b3c7; font-weight: 500; }
+  #eGroups .row input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(36,31,143,.13); }
+  #eGroups .row .inp i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-style: normal; font-size: 12px; color: #9b98b0; pointer-events: none; }
+  #eGroups .row small { grid-column: 1 / -1; flex-basis: auto; text-align: right; font-size: 12px;
+    margin-top: 4px; line-height: 1.4; }
+  #tab-entry .memo { margin-top: 14px; }
+  #tab-entry .memo h2 { margin-bottom: 8px; }
+  #eMemo { border-radius: 9px; }
+  #tab-entry .summary { border-radius: 14px; border-color: #dcd9ea; }
+  #tab-entry .summary h2 { padding-bottom: 8px; border-bottom: 1px solid #eceaf2; }
+  #tab-entry .summary tr.strong td:nth-child(2) { font-size: 18px; }
   @media (max-width: 900px) {
     .entry, .ivgrid { grid-template-columns: 1fr; } .groups, .wide .rows { grid-template-columns: 1fr; }
     .summary { position: static; }
-    /* 입력 중에도 매출·영업이익이 보이도록 화면 아래에 고정 */
-    #tab-entry.on .mini { display: flex; justify-content: space-between; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-      background: #17143a; color: #dddaf3; font-size: 13px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
-    .mini b { color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; margin-left: 4px; }
-    .mini b.neg { color: #ffe08a; }
-    main { padding-bottom: 90px; }
+    /* 입력 중에도 매출·영업이익이 보이도록 화면 아래에 고정 (라이트 바 + 아이폰 하단 여백) */
+    #tab-entry.on .mini { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(20,15,60,.10);
+      color: var(--sub); font-size: 12px; line-height: 1.25;
+      padding: 9px 16px calc(9px + env(safe-area-inset-bottom)); }
+    .mini .mi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .mini .mi small { font-size: 11.5px; color: var(--sub); font-weight: 700; letter-spacing: -.01em; }
+    .mini .mi b { color: var(--text); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+      letter-spacing: -.02em; white-space: nowrap; margin: 0; }
+    .mini .mi b i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--sub); margin-left: 2px; }
+    .mini .mi b.neg { color: var(--bad); }
+    .mini .mi-op { align-items: flex-end; }
+    .mini .mi-val { display: flex; align-items: center; gap: 6px; }
+    .mini .mi-val em { font-style: normal; font-size: 11.5px; font-weight: 700; border-radius: 999px;
+      padding: 2px 7px; background: #e9f7f0; color: var(--good); font-variant-numeric: tabular-nums; }
+    .mini .mi-val em.down { background: #fdeceb; color: var(--bad); }
+    main { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
   }
   @media (max-width: 640px) {
     body { font-size: 15px; }
@@ -272,10 +349,15 @@
     header.top h1 { font-size: 16px; padding: 12px 0 4px; }
     header.top .right { padding-top: 8px; }
     #saveState { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 6px; scrollbar-width: none; }
+    nav { order: 3; flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none;
+          -webkit-overflow-scrolling: touch; scroll-padding: 0 24px; }
     nav::-webkit-scrollbar { display: none; }
-    nav button, nav a.navlink { padding: 10px 10px 9px; white-space: nowrap; flex: none; }
-    main { padding: 12px 12px 90px; }
+    nav button, nav a.navlink { padding: 11px 9px 9px; white-space: nowrap; flex: none; font-size: 13.5px; }
+    /* 오른쪽(또는 왼쪽)에 더 볼 탭이 있으면 가장자리를 흐리게 해서 가로 스크롤이 있는 걸 알 수 있게 한다 */
+    nav.can-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
+    nav.can-left { -webkit-mask-image: linear-gradient(to right, transparent, #000 22px); mask-image: linear-gradient(to right, transparent, #000 22px); }
+    nav.can-left.can-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 34px), transparent); }
+    main { padding: 12px 12px calc(104px + env(safe-area-inset-bottom)); }
     .card { padding: 14px; }
     .bar { gap: 8px; }
     .bar .sp { display: none; }
@@ -339,12 +421,22 @@
     #iTable tr.total td:last-child { display: none; }
     #iTable tr td.empty, #pTable tr td.empty { display: block; border: 0; padding: 22px 10px; text-align: center; }
   }
+  /* 넓은 화면에서는 정산 도구를 한 줄로 펼친다 */
+  @media (min-width: 641px) {
+    .entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; }
+    .et-field { flex: 0 1 auto; }
+    .et-store { flex: 1 1 240px; min-width: 200px; max-width: 340px; }
+    .et-month { flex: 1 1 280px; min-width: 240px; max-width: 380px; }
+    #tab-entry .et-import { flex: 1 1 190px; width: auto; }
+    #tab-entry .et-copy { flex: 1 1 190px; }
+    #tab-entry .et-print { flex: 0 1 auto; padding-left: 14px; padding-right: 14px; }
+  }
   /* 컴퓨터 화면에서는 글자만 조금 키워 보여 준다 (확대 zoom은 고정 팝업·토스트 위치가 어긋나서 쓰지 않는다) */
   @media (min-width: 901px) { body { font-size: 15px; } }
   @media (min-width: 901px) and (max-width: 1279px) { .groups, .wide .rows { grid-template-columns: 1fr; } .entry { grid-template-columns: 1fr 300px; } }
   @media (min-width: 1280px) { main { max-width: 1320px; } }
   @media print {
-    header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini { display: none !important; }
+    header.top, .bar button, .bar label.btn, .noprint, .overlay, .mini, .entry-tools { display: none !important; }
     body { background: #fff; } main { padding: 0; max-width: none; }
     .card { break-inside: avoid; border-color: #999; }
     .print-title { display: block; font-size: 20px; font-weight: 700; margin: 0 0 12px; }
@@ -396,23 +488,25 @@
 
 <section id="tab-entry">
   <div class="print-title" id="entryPrintTitle"></div>
-  <div class="bar">
-    <label>매장</label><select id="eStore"></select>
-    <label>정산월</label><input type="month" id="eMonth">
-    <button class="btn" id="ePrev">◀ 전월</button>
-    <button class="btn" id="eNext">다음월 ▶</button>
-    <span class="sp"></span>
-    <button class="btn primary" id="eImport" title="은행에서 받은 거래내역 파일(.xlsx, .xls, .csv)을 읽어 항목별로 자동 입력합니다">통장 거래내역 불러오기</button>
+  <div class="entry-tools">
+    <label class="et-field et-store"><span>매장</span><select id="eStore"></select></label>
+    <div class="et-field et-month"><span>정산월</span>
+      <div class="month-ctl">
+        <button type="button" id="ePrev" title="전월" aria-label="전월">◀</button>
+        <input type="month" id="eMonth" aria-label="정산월">
+        <button type="button" id="eNext" title="다음월" aria-label="다음월">▶</button>
+      </div>
+    </div>
+    <button class="btn primary et-import" id="eImport" title="은행에서 받은 거래내역 파일(.xlsx, .xls, .csv)을 읽어 항목별로 자동 입력합니다">통장 거래내역 불러오기</button>
     <input type="file" id="eFile" accept=".xlsx,.xls,.csv" hidden>
-    <button class="btn" id="eCopy" title="전월의 인건비·고정비 금액을 이 달에 채웁니다">전월 인건비·고정비 불러오기</button>
-    <button class="btn" id="ePrint">정산서 인쇄</button>
-    <button class="btn danger" id="eClear">이 달 비우기</button>
+    <button class="btn et-copy" id="eCopy" title="전월의 인건비·고정비 금액을 이 달에 채웁니다">전월 인건비·고정비 불러오기</button>
+    <button class="btn et-print" id="ePrint">정산서 인쇄</button>
   </div>
   <div class="notice dup" id="eDupNotice" hidden></div>
   <div class="entry">
     <div>
       <div class="groups" id="eGroups"></div>
-      <div class="card" style="margin-top:14px">
+      <div class="card memo">
         <h2>메모</h2>
         <textarea id="eMemo" placeholder="특이사항 (행사, 휴무, 설비 수리 등)"></textarea>
       </div>
@@ -421,6 +515,7 @@
       <h2>정산 요약</h2>
       <table id="eSummary"></table>
       <div class="delta" id="eDelta"></div>
+      <div class="summary-foot noprint"><button class="btn danger et-clear" id="eClear">이 달 비우기</button></div>
     </div>
   </div>
   <div class="mini" id="eMini"></div>
@@ -534,7 +629,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.22-8</div>
+    <div class="ver">화면 버전 12.22-9</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -882,7 +977,7 @@ async function reload() {
 }
 async function startAdmin() {
   await reload();
-  show('app'); render();
+  show('app'); render(); paintNav();
 }
 const getRec = (sid, ym) => state.records[rkey(sid, ym)];
 const getInv = (sid, ym) => state.invCount ? state.sums[rkey(sid, ym)] : null;
@@ -941,10 +1036,27 @@ addEventListener('beforeunload', e => { if (pendingSave.size || saveFailed) { e.
 
 /* ---------- 탭 ---------- */
 let tab = 'home';
+const navBar = document.querySelector('header.top nav');
+// 좁은 화면에서 탭 줄이 옆으로 밀릴 때, 더 볼 탭이 있는 쪽을 흐리게 보여 준다
+function paintNav() {
+  if (!navBar) return;
+  const max = navBar.scrollWidth - navBar.clientWidth;
+  navBar.classList.toggle('can-left', navBar.scrollLeft > 2);
+  navBar.classList.toggle('can-right', max - navBar.scrollLeft > 2);
+}
+function centerNav(b) {
+  if (!navBar || navBar.scrollWidth <= navBar.clientWidth + 1) return;
+  const nr = navBar.getBoundingClientRect(), br = b.getBoundingClientRect();
+  const left = navBar.scrollLeft + (br.left - nr.left) - (navBar.clientWidth - br.width) / 2;
+  navBar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+}
+if (navBar) navBar.addEventListener('scroll', paintNav, { passive: true });
+addEventListener('resize', paintNav);
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.id === 'tab-' + tab));
+  centerNav(b); paintNav();
   render();
 });
 function goTab(name) { document.querySelector(`nav button[data-tab=${name}]`).click(); scrollTo(0, 0); }
@@ -1015,12 +1127,12 @@ function renderEntry() {
   const sid = $('eStore').value, ym = $('eMonth').value || thisYm();
   const rec = getRec(sid, ym) || { v: {}, memo: '' };
   $('eGroups').innerHTML = GROUPS.map(g => `
-    <div class="card${g.wide ? ' wide' : ''}">
+    <div class="card ${g.id}${g.wide ? ' wide' : ''}">
       <h2>${g.name}<span id="sub-${g.id}"></span></h2>
       <div class="rows">${g.items.map(([id, l]) => `
         <div class="row"><label for="f-${id}">${l}</label>
-          <input type="text" inputmode="numeric" id="f-${id}" data-item="${id}" placeholder="0"
-                 value="${rec.v[id] ? fmt(rec.v[id]) : ''}"><small id="inv-${id}"></small></div>`).join('')}
+          <span class="inp"><input type="text" inputmode="numeric" id="f-${id}" data-item="${id}" placeholder="0"
+                 value="${rec.v[id] ? fmt(rec.v[id]) : ''}"><i>원</i></span><small id="inv-${id}"></small></div>`).join('')}
       </div>
     </div>`).join('');
   $('eMemo').value = rec.memo || '';
@@ -1056,8 +1168,9 @@ function renderSummary() {
     row('mid', '총매출', c.sales) + row('sub', '매출원가', c.cogs, 1) + row('mid', '매출총이익', c.gross, 1) +
     row('sub', '인건비', c.labor, 1) + row('sub', '고정비', c.fixed, 1) + row('sub', '변동비·기타', c.variable, 1) +
     `<tr class="strong"><td>영업이익</td><td class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}</td><td>${pct(c.op, c.sales)}</td></tr>`;
-  $('eMini').innerHTML = `<span>매출<b>${fmt(c.sales)}</b></span>` +
-    `<span>영업이익<b class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}</b> (${pct(c.op, c.sales)})</span>`;
+  $('eMini').innerHTML = `<span class="mi"><small>매출</small><b>${fmt(c.sales)}<i>원</i></b></span>` +
+    `<span class="mi mi-op"><small>영업이익</small><span class="mi-val"><b class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}<i>원</i></b>` +
+    (c.sales ? `<em class="${c.op < 0 ? 'down' : ''}">${pct(c.op, c.sales)}</em>` : '') + `</span></span>`;
   const d = (name, now, was) => {
     if (!was) return '';
     const diff = now - was, r = (diff / Math.abs(was) * 100).toFixed(1);
