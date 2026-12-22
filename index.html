@@ -534,7 +534,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.22-7</div>
+    <div class="ver">화면 버전 12.22-8</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -1695,7 +1695,8 @@ async function startStaff() {
   document.title = '거래명세서 등록 · ' + $('sStoreName').textContent;
   sInvoices = d.invoices; sToday = d.today;
   $('icoFav').href = $('icoApple').href = jj ? 'icon-jjamppong.png' : 'icon-jogae.png';
-  $('icoTitle').content = d.store.name + ' 명세서';
+  // 홈 화면 아이콘 이름: 택이짬뽕 평촌점, 택이네 가산디지털점 처럼 (택이네조개전골은 짧게 「택이네」)
+  $('icoTitle').content = (jj ? '택이짬뽕' : '택이네') + ' ' + d.store.name;
   // 브랜드별로 링크를 따로 저장해 한 폰에 두 매장 아이콘을 둬도 서로 덮어쓰지 않는다 (기존 #staff 아이콘을 위해 TKEY에도 함께 저장)
   try { localStorage.setItem(TKEY, STORE); localStorage.setItem(TKEY_KIND[kind], STORE); } catch (e) {}
   setManifest(jj ? 'manifest-jjamppong.json' : 'manifest-jogae.json');
