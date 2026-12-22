@@ -142,6 +142,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const won = n => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
 const box = v => v ? '☑' : '☐';
 const digits = s => String(s || '').replace(/\D/g, '');
+// 휴대폰 칸: 010- 고정, 나머지 8자리는 치는 대로 010-1234-5678 모양으로
+function fmtMobile(v) { const d = digits(v), r = (d.startsWith('010') ? d.slice(3) : d).slice(0, 8); return '010-' + r.slice(0, 4) + (r.length > 4 ? '-' + r.slice(4) : ''); }
+function mobileInput(el, onChange) {
+  if (!el) return;
+  el.setAttribute('inputmode', 'numeric'); el.setAttribute('maxlength', '13'); el.placeholder = '010-1234-5678';
+  el.value = fmtMobile(el.value);
+  const fix = () => { const v = fmtMobile(el.value); if (el.value !== v) el.value = v; onChange(v); };
+  el.addEventListener('input', fix);
+  el.addEventListener('focus', () => setTimeout(() => el.setSelectionRange(el.value.length, el.value.length), 0));
+}
 const todayKst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function fmtPhone(p) { const d = digits(p); return d.length === 11 ? `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}` : (p || ''); }
@@ -873,7 +883,8 @@ function bindEditor() {
     ED.kind = b.dataset.k; ED.data = Object.assign(defaultData(ED.kind, EMP.address), keep); renderEditor();
   });
   const bind = (id, fn) => { const el = $(id); if (el) el.oninput = el.onchange = () => { fn(el); refresh(); }; };
-  bind('eName', el => ED.name = el.value); bind('ePhone', el => ED.phone = el.value);
+  bind('eName', el => ED.name = el.value);
+  mobileInput($('ePhone'), v => { ED.phone = v; refresh(); }); ED.phone = $('ePhone').value;
   bind('eStart', el => d.start = el.value); bind('eEnd', el => d.end = el.value);
   bind('eProb', el => d.probation = Number(el.value)); bind('eProbRate', el => d.probation_rate = Number(el.value));
   bind('ePlace', el => d.place = el.value); bind('eJob', el => d.job = el.value);

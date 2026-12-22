@@ -160,6 +160,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const won = n => `${Math.round(Number(n) || 0).toLocaleString('ko-KR')}원`;
 const comma = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
 const digits = s => String(s || '').replace(/\D/g, '');
+// 휴대폰 칸: 010- 고정, 나머지 8자리는 치는 대로 010-1234-5678 모양으로
+function fmtMobile(v) { const d = digits(v), r = (d.startsWith('010') ? d.slice(3) : d).slice(0, 8); return '010-' + r.slice(0, 4) + (r.length > 4 ? '-' + r.slice(4) : ''); }
+function mobileInput(el, onChange) {
+  if (!el) return;
+  el.setAttribute('inputmode', 'numeric'); el.setAttribute('maxlength', '13'); el.placeholder = '010-1234-5678';
+  el.value = fmtMobile(el.value);
+  const fix = () => { const v = fmtMobile(el.value); if (el.value !== v) el.value = v; onChange(v); };
+  el.addEventListener('input', fix);
+  el.addEventListener('focus', () => setTimeout(() => el.setSelectionRange(el.value.length, el.value.length), 0));
+}
 const num = v => { const s = String(v ?? '').replace(/[^\d.-]/g, ''); return Number(s) || 0; };
 const r10 = n => Math.round(n);                       // 원 단위 반올림
 const kst = () => new Date(Date.now() + 9 * 3600e3);
@@ -409,7 +419,7 @@ function bind() {
   const d = ED.data, c = d.calc;
   $('back').onclick = () => { if (confirm('저장하지 않은 내용은 사라져요. 목록으로 갈까요?')) showList(); };
   $('eName').oninput = e => { ED.name = e.target.value; refresh(); };
-  $('ePhone').oninput = e => { ED.phone = digits(e.target.value); };
+  mobileInput($('ePhone'), v => { ED.phone = digits(v).length > 3 ? digits(v) : ''; });
   $('eBirth').oninput = e => { ED.birth = e.target.value; refresh(); };
   $('ePay').oninput = e => { d.pay_date = e.target.value; refresh(); };
   $('eNote').oninput = e => { d.note = e.target.value; refresh(); };
