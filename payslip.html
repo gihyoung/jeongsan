@@ -33,6 +33,10 @@
   textarea { min-height: 70px; resize: vertical; }
   label.f { display: block; font-size: 13px; color: var(--sub); margin: 10px 0 4px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row > * { min-width: 0; }
+  /* 아이폰: 날짜·시간·월 칸이 카드 밖으로 삐져나오지 않게 */
+  input[type=date], input[type=time], input[type=month] { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; }
+  input::-webkit-date-and-time-value { text-align: left; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .chk { display: flex; align-items: center; gap: 8px; margin: 10px 0; cursor: pointer; }
   .chk input { width: 20px; height: 20px; }
