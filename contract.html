@@ -205,7 +205,7 @@ function defaultData(kind, place) {
     // 주 15시간 미만 알바의 기본값: 산재보험만 필수. 15시간 이상이면 4대 보험 모두 대상.
     ins: wMin >= 900 ? { emp: true, acc: true, pension: true, health: true } : { emp: false, acc: true, pension: false, health: false },
     meal: MEALS[0], health_cert: true, note: '',
-    tpl: 3, pay_month: 'next', ot_hours: 0, ot_amount: 0, hol_amount: 0, leave_amount: 0, position: full ? '' : '아르바이트',
+    tpl: 3, pay_month: 'next', ot_hours: 0, ot_amount: 0, hol_amount: 0, leave_amount: 0, position: full ? '직원' : '아르바이트', dept: '',
   };
 }
 // 주 15시간 기준 4대 보험 안내와 추천 체크 상태
@@ -261,6 +261,7 @@ function checkContract(c, minWage) {
     E('info', '고정연장근로수당을 넣으면, 실제 연장근로가 그보다 많은 달은 넘은 시간만큼 따로 더 줘야 해요.');
   }
   if (d.tpl === 3 && d.wage_type === 'monthly' && wH > 40 && !(Number(d.ot_amount) > 0)) E('warn', `일주일 ${fmtHours(wMin)}이라 40시간이 넘는 시간이 연장근로예요. 「연장수당」 금액을 넣어 주세요.`);
+  if (d.tpl === 3 && !String(d.dept || '').trim() && c.kind !== 'minor') E('warn', '부서를 넣어 주세요. (연장근로 동의서의 부서명에 들어가요. 예: 주방 직원, 홀 서빙)');
   if (d.tpl === 3 && !String(d.position || '').trim()) E('warn', '직책을 넣어 주세요. (계약서 제1조와 연장근로 동의서에 들어가요)');
   if (d.probation > 0 && d.probation_rate < 100)
     E('warn', '수습 중 임금을 줄이는 건 1년 이상 계약일 때만 되고, 서빙·주방보조·설거지 같은 단순 업무는 줄일 수 없어요. 잘 모르면 100%로 두세요.');
@@ -623,7 +624,7 @@ function docTail(c, emp) {
       <p class="sub">첨부: 가족관계증명서 1부 (매장에 직접 제출)</p></section>`;
   const agreed = c.status === 'signed';
   if (c.data && c.data.tpl === 3 && k !== 'minor') h += `<section class="cdoc-consent"><h2>연장·휴일 및 야간근로 동의서</h2>
-    <table class="cdoc-tbl"><tbody><tr><th>회 사 명</th><td>${co}</td></tr><tr><th>부 서 명</th><td>${esc(emp.store_name || '')}</td></tr>
+    <table class="cdoc-tbl"><tbody><tr><th>회 사 명</th><td>${co}</td></tr><tr><th>부 서 명</th><td>${esc(c.data.dept || emp.store_name || '')}</td></tr>
       <tr><th>직　　책</th><td>${esc(c.data.position || '')}</td></tr><tr><th>성　　명</th><td>${name}</td></tr><tr><th>생년월일</th><td>${w.birth ? ymd(w.birth) : ''}</td></tr></tbody></table>
     <p>본인은 ${co}에서 근무함에 있어서 근로기준법의 규정에 의한 연장(시간외) 및 휴일, 야간근로에 동의합니다.</p>
     <div class="cdoc-agree"><div class="agree-txt">${c.signed_at ? ymd(c.signed_at.slice(0, 10)) : ''} &nbsp; 위 본인 ${name} (서명)</div><div class="agree-sign">${c.sign_png ? `<img src="${esc(c.sign_png)}" alt="근로자 서명">` : '<span class="agree-none">서명</span>'}</div></div>
@@ -831,8 +832,10 @@ function renderEditor() {
     <label class="f">근무 장소</label><input type="text" id="ePlace" value="${esc(d.place)}">
     <label class="f">하는 일 (담당업무)</label><input type="text" id="eJob" value="${esc(d.job)}" placeholder="눌러서 고르거나 직접 쓰기">
     <div class="chips">${JOBS.map(j => `<span class="chip" data-job="${j}">＋ ${j}</span>`).join('')}</div>
-    <label class="f">직책</label><input type="text" id="ePos" value="${esc(d.position || '')}" placeholder="예: 홀 매니저, 주방장, 아르바이트">
-    <div class="chips">${['점장', '매니저', '주방장', '주방 직원', '홀 직원', '아르바이트'].map(j => `<span class="chip" data-pos="${j}">${j}</span>`).join('')}</div></div>
+    <label class="f">부서 (연장근로 동의서의 부서명)</label><input type="text" id="eDept" value="${esc(d.dept || '')}" placeholder="예: 주방 직원, 홀 서빙">
+    <div class="chips">${['주방 직원', '홀 서빙', '주방·홀'].map(j => `<span class="chip" data-dept="${j}">${j}</span>`).join('')}</div>
+    <label class="f">직책</label><input type="text" id="ePos" value="${esc(d.position || '')}" placeholder="예: 직원, 주방장, 아르바이트">
+    <div class="chips">${['점장', '매니저', '주방장', '직원', '아르바이트'].map(j => `<span class="chip" data-pos="${j}">${j}</span>`).join('')}</div></div>
   <div class="card"><h3>⑤ 일하는 요일·시간</h3>
     <table class="days" style="width:100%"><thead><tr><th>요일</th><th>시작</th><th>끝</th><th>휴게(분)</th><th>하루</th></tr></thead><tbody>
     ${d.days.map((x, i) => `<tr class="${x.on ? '' : 'off'}"><td><label class="chk" style="margin:0;justify-content:center"><input type="checkbox" data-day="${i}" ${x.on ? 'checked' : ''}>${x.d}</label></td>
@@ -879,7 +882,7 @@ function bindEditor() {
   if ($('eStore')) $('eStore').onchange = async e => { ED.store_id = e.target.value; await loadEmp(); ED.data.place = EMP.address || ED.data.place; renderEditor(); };
   main.querySelectorAll('.kind').forEach(b => b.onclick = () => {
     if (b.dataset.k === ED.kind) return;
-    const keep = { start: d.start, place: d.place, job: d.job, note: d.note };
+    const keep = { start: d.start, place: d.place, job: d.job, note: d.note, dept: d.dept };
     ED.kind = b.dataset.k; ED.data = Object.assign(defaultData(ED.kind, EMP.address), keep); renderEditor();
   });
   const bind = (id, fn) => { const el = $(id); if (el) el.oninput = el.onchange = () => { fn(el); refresh(); }; };
@@ -893,7 +896,8 @@ function bindEditor() {
   bind('eBonus', el => d.bonus = el.value); bind('ePay', el => d.pay_day = Math.min(31, Math.max(1, Number(el.value) || 1)));
   bind('ePM', el => d.pay_method = el.value); bind('ePM2', el => d.pay_month = el.value);
   bind('eOtH', el => d.ot_hours = Math.min(52, num(el.value))); bind('eOtA', el => d.ot_amount = num(el.value));
-  bind('eHolA', el => d.hol_amount = num(el.value)); bind('eLvA', el => d.leave_amount = num(el.value)); bind('ePos', el => d.position = el.value);
+  bind('eHolA', el => d.hol_amount = num(el.value)); bind('eLvA', el => d.leave_amount = num(el.value)); bind('ePos', el => d.position = el.value); bind('eDept', el => d.dept = el.value);
+  main.querySelectorAll('[data-dept]').forEach(c => c.onclick = () => { d.dept = c.dataset.dept; $('eDept').value = d.dept; refresh(); });
   main.querySelectorAll('[data-pos]').forEach(c => c.onclick = () => { d.position = c.dataset.pos; $('ePos').value = d.position; refresh(); }); bind('eMeal', el => d.meal = el.value);
   bind('eFive', el => d.five_plus = el.checked); bind('eHC', el => d.health_cert = el.checked); bind('eNote', el => d.note = el.value);
   main.querySelectorAll('[data-job]').forEach(c => c.onclick = () => { const j = c.dataset.job; if (!d.job.includes(j)) d.job = d.job ? `${d.job}, ${j}` : j; $('eJob').value = d.job; refresh(); });
