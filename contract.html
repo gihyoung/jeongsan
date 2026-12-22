@@ -77,6 +77,10 @@
   .cdoc p { margin: 2px 0; }
   .cdoc p.cl { margin: 3px 0 3px 4px; }
   .cdoc p.cl b { font-weight: 600; }
+  .cdoc .ini { text-align: right; margin: 2px 0 8px; font-size: .92em; color: #333; }
+  .cdoc .ini img { height: 30px; vertical-align: middle; margin-left: 4px; }
+  .cdoc ol.cdoc-ol { margin: 4px 0 6px; padding-left: 26px; }
+  .cdoc ol.cdoc-ol li { margin: 1px 0; }
   .cdoc .sub { color: #444; font-size: 13px; }
   .cdoc .note { white-space: pre-wrap; border-left: 3px solid #ccc; padding-left: 8px; margin-top: 6px; }
   .cdoc .date { text-align: center; font-size: 16px; margin: 26px 0 18px; font-weight: 600; }
@@ -183,11 +187,11 @@ function defaultData(kind, place) {
     days,
     brk_time: '', holiday: full ? '일' : '월',
     wage_type: full ? 'monthly' : 'hourly', wage: 0, allowances: full ? [{ name: '식대', amount: 0 }] : [],
-    bonus: '없음', pay_day: 10, pay_method: '근로자 명의 예금통장에 입금', five_plus: true,
+    bonus: '없음', pay_day: 5, pay_method: '현금, 온라인 계좌이체', five_plus: true,
     // 주 15시간 미만 알바의 기본값: 산재보험만 필수. 15시간 이상이면 4대 보험 모두 대상.
     ins: wMin >= 900 ? { emp: true, acc: true, pension: true, health: true } : { emp: false, acc: true, pension: false, health: false },
     meal: MEALS[0], health_cert: true, note: '',
-    tpl: 2, pay_month: 'next', ot_hours: 0, ot_amount: 0,
+    tpl: 3, pay_month: 'next', ot_hours: 0, ot_amount: 0, hol_amount: 0, leave_amount: 0, position: full ? '' : '아르바이트',
   };
 }
 // 주 15시간 기준 4대 보험 안내와 추천 체크 상태
@@ -231,17 +235,19 @@ function checkContract(c, minWage) {
     if (d.wage_type === 'hourly' && d.wage < mw) E('err', `시급 ${d.wage.toLocaleString()}원은 ${year}년 최저임금 ${mw.toLocaleString()}원보다 적어요.`);
     if (d.wage_type === 'monthly' && wH > 0) {
       const total = d.wage + d.allowances.reduce((s, a) => s + (Number(a.amount) || 0), 0);
-      const per = total / monthPaidHours(d.days);
-      if (per < mw) E('err', `월급을 시간으로 나누면 시급 약 ${Math.floor(per).toLocaleString()}원이라 ${year}년 최저임금 ${mw.toLocaleString()}원보다 적어요. (주휴 포함 월 ${Math.round(monthPaidHours(d.days))}시간 기준)`);
+      const hrs = d.tpl === 3 ? stdMonthHours(d.days) : monthPaidHours(d.days), per = total / hrs;
+      if (per < mw) E('err', `월급을 시간으로 나누면 시급 약 ${Math.floor(per).toLocaleString()}원이라 ${year}년 최저임금 ${mw.toLocaleString()}원보다 적어요. (주휴 포함 월 ${Math.round(hrs)}시간 기준${d.tpl === 3 ? ', 연장·휴일·연차수당은 빼고 계산' : ''})`);
     }
   }
   if (d.wage_type === 'monthly' && Number(d.ot_hours) > 0) {
-    const otH = Number(d.ot_hours), otA = Number(d.ot_amount) || 0, perH = (Number(d.wage) || 0) / monthPaidHours(d.days);
+    const otH = Number(d.ot_hours), otA = Number(d.ot_amount) || 0, perH = (Number(d.wage) || 0) / (d.tpl === 3 ? stdMonthHours(d.days) : monthPaidHours(d.days));
     const need = Math.ceil(perH * otH * (d.five_plus ? 1.5 : 1));
     if (!otA) E('err', '고정연장근로수당 금액을 넣어 주세요. (시간만 넣고 금액이 없으면 안 돼요)');
     else if (perH > 0 && otA < need) E('err', `고정연장근로수당이 적어요. 기본급 기준 월 ${otH}시간분은 약 ${need.toLocaleString()}원 이상이어야 해요.${d.five_plus ? ' (50% 가산 포함)' : ''}`);
     E('info', '고정연장근로수당을 넣으면, 실제 연장근로가 그보다 많은 달은 넘은 시간만큼 따로 더 줘야 해요.');
   }
+  if (d.tpl === 3 && d.wage_type === 'monthly' && wH > 40 && !(Number(d.ot_amount) > 0)) E('warn', `일주일 ${fmtHours(wMin)}이라 40시간이 넘는 시간이 연장근로예요. 「연장수당」 금액을 넣어 주세요.`);
+  if (d.tpl === 3 && !String(d.position || '').trim()) E('warn', '직책을 넣어 주세요. (계약서 제1조와 연장근로 동의서에 들어가요)');
   if (d.probation > 0 && d.probation_rate < 100)
     E('warn', '수습 중 임금을 줄이는 건 1년 이상 계약일 때만 되고, 서빙·주방보조·설거지 같은 단순 업무는 줄일 수 없어요. 잘 모르면 100%로 두세요.');
   for (const x of on) {
@@ -366,7 +372,107 @@ function docHTMLv1(c, emp, preview) {
   return h + docTail(c, emp);
 }
 function docHTML(c, emp, preview) {
-  return c.data && c.data.tpl === 2 ? docHTML2(c, emp, preview) : docHTMLv1(c, emp, preview);
+  const t = c.data && c.data.tpl;
+  return t === 3 ? docHTML3(c, emp, preview) : t === 2 ? docHTML2(c, emp, preview) : docHTMLv1(c, emp, preview);
+}
+// 소정근로(주 40시간까지)의 월 시간 — 통상임금 계산 기준 (주 40시간이면 209시간)
+function stdMonthHours(days) { const w = Math.min(40, weekMinutes(days) / 60); return Math.round((w + (w >= 15 ? Math.min(8, (w / 40) * 8) : 0)) * (365 / 7 / 12)); }
+// 양식 3 (2026-12-22~): 노무사가 보내 준 근로계약서(월급제·파트·파트 주15시간 미만) 문구 그대로. 빈칸만 계약 내용으로 채움
+function docHTML3(c, emp, preview) {
+  const d = c.data, k = c.kind, monthly = d.wage_type === 'monthly';
+  const on = d.days.filter(x => x.on);
+  const same = on.length > 0 && on.every(x => x.start === on[0].start && x.end === on[0].end && x.brk === on[0].brk);
+  const wMin = weekMinutes(d.days), under15 = wMin > 0 && wMin < 900;
+  const EX = under15 ? '(주15시간 미만 근무자는 적용제외)' : '';
+  const co = esc(emp.biz_name || '회사'), name = esc(c.name || '근로자');
+  const allow = d.allowances.filter(a => String(a.name).trim() && Number(a.amount) > 0);
+  const otA = monthly ? Number(d.ot_amount) || 0 : 0, otH = monthly ? Number(d.ot_hours) || 0 : 0;
+  const holA = monthly ? Number(d.hol_amount) || 0 : 0, lvA = monthly ? Number(d.leave_amount) || 0 : 0;
+  const total = monthly ? (Number(d.wage) || 0) + otA + holA + lvA + allow.reduce((s, a) => s + Number(a.amount), 0) : 0;
+  const ini = () => `<div class="ini">근로자 ${name} (인)${c.sign_png ? `<img src="${esc(c.sign_png)}" alt="근로자 서명">` : ''}</div>`;
+  const I = (n, t) => `<p class="cl"><b>${'①②③④⑤⑥⑦⑧⑨'[n - 1]}</b> ${t}</p>`;
+  const Hd = (n, t) => `<h3>제 ${n} 조 ${t}</h3>`;
+  const wEnd = d.end || addMonths(d.start, 12);
+  let h = `<article class="cdoc">${preview ? '<div class="cdoc-preview">미리보기 · 아직 서명하지 않은 계약서예요</div>' : ''}
+    <h1>근 로 계 약 서</h1>
+    <p><b>${co}</b>(이하 회사라 칭함)와 <b>${name}</b>(이하 근로자라 칭함)간에 ${d.end ? '고용기간을 정하여 ' : ''}근로계약을 체결하고 이를 성실히 이행하기로 합의한다.</p>`;
+  // 제1조
+  h += Hd(1, '담당업무') + I(1, `담당업무 : ${esc(d.job) || '-'}`) + I(2, `직　　책 : ${esc(d.position) || '-'}`)
+    + I(3, `근무장소 : ${esc(d.place) || '-'} 사업장 내${monthly ? ' 및 거래처' : ''}<br>단, 회사 업무 형편상 필요한 경우 배치전환에 따르기로 한다.`);
+  // 제2조
+  let n = 0; const N = t => I(++n, t);
+  h += Hd(2, `${monthly ? '월급여' : '급여'} 및 근로조건・시간`);
+  if (monthly) {
+    const rows = [['기 본 급', won(d.wage)], [`연장수당${otH ? ` (월 ${otH}시간분)` : ''}`, won(otA)], ['휴일수당', won(holA)], ['연차수당', won(lvA)]];
+    allow.forEach(a => rows.push([esc(a.name), won(a.amount)]));
+    h += N(`월 지급액 : ${won(total)}`) + `<table class="cdoc-tbl"><tbody>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join('')}<tr><th>월 지급액</th><td><b>${won(total)}</b></td></tr></tbody></table>`
+      + N(`통상임금은 월 ${stdMonthHours(d.days)}시간의 소정근로시간 기준으로 하며, 월 지급액 중 연장수당은 고정적인 연장근로, 휴일수당은 휴일근로에 대하여 수당으로 계산된 것으로 양 당사자는 이에 대하여 원만히 합의하고 어떠한 법적 이의를 제기치 아니하기로 한다.(부제소의 특약합의)`)
+      + N(`연차휴가는 근로자가 사용함을 원칙으로 한다. 또한, 회사 업무 특성상 사용하지 못하는 연차휴가는 통상임금에 따라 수당으로 산정되어 매월 지급되는 임금에 추가로 지급하기로 하며, 근로자는 이를 숙지하고 동의한다.${EX}`)
+      + N(`신규입사자는 입사일로부터 ( ${d.probation || 0} )개월간 시용수습기간으로 하며, 시용수습 기간 중 임금은 본봉의 ( ${d.probation_rate || 100} )%로 하기로 한다. 또한 시용수습기간 중 사고를 유발하거나 또는 직원으로서 부적격하다고 판단될 때는 본 채용을 거부할 수 있으며, 담당 공종이 종료 될 때까지 충실히 임할 것을 서약한다.<br>${box(d.probation > 0)} 적용 &nbsp; ${box(!(d.probation > 0))} 미적용`) + ini();
+  } else {
+    h += N(`시급액 : ${won(d.wage)}`) + N('통상임금은 시급액을 기준으로 한다')
+      + N(`연차휴가는 근로자가 사용함을 원칙으로 하나, 연차휴가대체 노사합의에 따라 연차대체하기로 한다.${EX}`);
+  }
+  h += N(`1주간의 소정근로일수를 개근한 자에 한하여 1주일에 1회의 유급 주휴일을 부여하며, 주휴일은 매주 ${esc(d.holiday) || ''}요일로 정한다.${EX}`);
+  const totBrk = on.length ? Number(on[0].brk) || 0 : 0;
+  const brkTxt = under15 && on.every(x => dayMinutes(x) + (Number(x.brk) || 0) < 240) ? '4시간 미만 적용제외'
+    : `${totBrk >= 60 ? fmtHours(totBrk) : totBrk + '분'}${d.brk_time ? `(${esc(d.brk_time)})` : ''} 작업상황에 따라 변동 가능`;
+  h += same
+    ? N(`근무시간 ${on.length === 7 ? '매일' : on.length >= 5 && on.length <= 6 && on.map(x => x.d).join('') === DAYS.slice(0, on.length).join('') ? `주${on.length}일` : on.map(x => x.d).join('')} ${esc(on[0].start)} – ${esc(on[0].end)}<br>휴게시간 ${brkTxt}`)
+    : N(`근무시간 (요일별, 일주일 ${fmtHours(wMin)})`) + dayTable(on, d.brk_time) + (under15 ? '<p class="sub">휴게시간 4시간 미만 적용제외</p>' : '<p class="sub">휴게시간은 작업상황에 따라 변동 가능</p>');
+  h += N('본 계약에서 정한 임금은 세전 금액으로 회사는 매월 임금액에서 법령이 정한 근로자의 세금, 4대보험료 부담분을 공제하고 지급한다.');
+  if (String(d.meal || '').trim()) h += N(`식사 : ${esc(d.meal)}`);
+  if (!d.five_plus) h += `<p class="sub">※ 상시근로자 5인 미만 사업장으로 근로기준법상 연장·야간·휴일근로 가산수당과 연차유급휴가 규정은 적용하지 않는다.</p>`;
+  if (k === 'minor') h += '<p class="sub">※ 18세 미만은 1일 7시간, 1주 35시간을 넘지 않으며, 당사자 간 합의 시 1일 1시간·1주 5시간 한도로 연장할 수 있다. 오후 10시부터 오전 6시까지의 근로는 본인 동의와 고용노동부장관의 인가를 받은 경우에만 한다.</p>';
+  // 제3조
+  h += Hd(3, '근로계약기간 등')
+    + I(1, d.end ? `근로계약 기간은 ${ymd(d.start)}부터 ${ymd(d.end)} 까지로 한다.` : `근로계약 기간은 ${ymd(d.start)}부터로 하며, 기간의 정함이 없는 것으로 한다.`)
+    + I(2, `임금계약 기간은 ${ymd(d.start)}부터 ${ymd(wEnd)} 까지로 한다.`)
+    + (d.end ? I(3, '별도의 재계약 협의가 없는 경우 계약은 계약만료일로 자동종료되는 것으로 한다.') : I(3, '임금계약 기간이 끝난 뒤 별도의 협의가 없는 경우 같은 조건으로 계속 적용하는 것으로 한다.'))
+    + ini()
+    + (monthly ? I(4, '출퇴근은 해당시간을 기록하여 제출하는 것으로 한다. 출근기록이 없을 시에는 결근처리하고 퇴근기록이 없을 시에는 반일 근무 조퇴한 것으로 처리한다.') : '');
+  // 제4조
+  h += Hd(4, '급여지급')
+    + I(1, `월 급여 : 매월 ( 초 )일부터 매월 ( 말 )일 마감하여 ${d.pay_month === 'same' ? '당월' : '익월'} ( ${Number(d.pay_day) || ''} )일에 지급한다.`)
+    + I(2, `상기 임금액은 전액 (${esc(d.pay_method)})의 방법으로 지급키로 한다.`)
+    + I(3, '근로관계가 종료된 경우 임금 및 퇴직금을 퇴직일 이후 돌아오는 임금지급일에 지급받기로 하는 것에 동의한다.') + ini();
+  // 제5조
+  h += Hd(5, '임금조정')
+    + I(1, '인사고과 평점, 상벌, 경영기여도, 근무태도 등을 종합 반영하여 사용자와 근로자의 협의를 거쳐 재계약시에 조정한다.')
+    + I(2, '근로자는 본인 및 타인의 임금액을 절대 타인에게 공개하거나 누설해서는 아니되며, 만약 상기 사항을 위반할 경우 징계등 적절한 조치를 취할 수 있다.');
+  // 제6조
+  h += Hd(6, '퇴직금') + `<p>퇴직금은 근로기준법에 따라 계속 근속년수 1년에 대하여 30일분의 평균임금으로 퇴사시 지급함을 원칙으로 한다.${EX}</p>`;
+  // 제7조
+  h += Hd(7, '계약해지')
+    + I(1, '제3조의 근로계약 기간 만료에 따라 당사자간에 재계약이 이루어지지 아니하면 본 계약은 자동으로 해지되며, 이에 대하여 어떠한 법적 이의를 제기치 아니한다.') + ini()
+    + I(2, '계약 기간 중 어느 한쪽이 중요한 계약 사항을 위반하거나 혹은 정당한 사유가 있을 시 30일 전에 상대방에게 서면으로 통보함으로써 해지된다.')
+    + I(3, '근로자는 업무인수인계 및 후임자가 선임될 때까지 성실하게 근무하여야 한다.');
+  // 제8조
+  h += Hd(8, '해고사유') + '<p>회사는 다음 각호에 해당하는 경우는 근로자를 해고할 수 있다.</p><ol class="cdoc-ol">' + [
+    '형사소추의 원인이 되는 부정불법한 행위를 하여 형사소추된 자', '금치산 또는 한정치산 선고를 받은 자와 이에 준하는 자',
+    '정기 또는 수시 검진결과 업무수행이 부정당하다고 판단되는 자', '중요한 경력 및 학력을 기망하여 채용된 자', '징계처분을 3회 이상 받은 자',
+    '무단결근이 연속 3일 이상이거나 월간 5일 이상인 자', '무단지각, 조퇴, 외출이 월간 5회 이상인 자', '업무상 부정하게 금품 또는 향응을 제공받은 자',
+    '업무용 차량을 임의로 타인에게 대리 운전하게 하여 교통사고를 일으킨 경우', '사업의 기밀 기타 정보를 경쟁관계에 있는 다른 사업자 등에 제공하여 사업에 지장을 가져온 경우',
+    '허위사실을 날조․유포하거나 불법 집단행동을 주도하여 사업에 막대한 지장을 가져온 경우', '직책과 직무를 이용하여 공금을 착복․유용․횡령하거나 배임한 경우',
+    '부당하게 허가없이 회사물품을 지출하거나 또는 하려고 하는 자', '인사․경리․회계담당 직원이 근로자의 근무상황 실적을 조작하거나 허위서류 등을 작성하여 사업에 손해를 끼친 경우',
+    '고의 또는 과실로 사고를 발생케 하였거나 또는 회사의 설비, 기계, 기구, 기타 물품 등을 파손 혹은 임의로 대여한 자', '기타 사업통념상 막대한 지장을 가져오거나 재산상 손해를 끼쳤다고 인정되는 경우',
+    '전 각호에 준하는 자 및 취업규칙상 규정에 해당하는 경우'].map(x => `<li>${x}</li>`).join('') + '</ol>';
+  // 제9조
+  h += Hd(9, '기밀유지 및 안전수칙')
+    + I(1, '근로자는 근무 중 취득한 회사의 경영상의 정보 등 일체의 기밀을 재직 중에는 물론 퇴직 후에도 타인에게 누설하여서는 안 되며, 상기 사항을 위반으로 민·형사상의 책임을 진다.')
+    + I(2, '근로자는 회사가 정한 지시사항 및 안전수칙 등을 준수하여야 한다.')
+    + (monthly ? I(3, '근로자는 퇴사시 퇴사할 때까지 충실히 근무에 임할 것을 서약한다.') : '')
+    + (d.health_cert !== false ? `<p class="sub">※ 근로자는 식품위생법에 따라 근무 시작 전에 건강진단결과서(보건증)를 회사에 제출하고, 유효기간(1년)이 끝나기 전에 다시 받아 제출한다.</p>` : '');
+  // 제10조
+  h += Hd(10, '손해배상') + '<p>고의 또는 중과실로 회사에 재산상 손해를 가한 근로자는 즉시 이를 배상하여야 한다. 고의 또는 중과실로 손해를 입히거나 그 위험성이 예측 가능한 업무의 경우 신원보증을 요구할 수 있으며, 근로자는 회사의 요구에 성실히 따라야 한다.</p>';
+  // 제11조
+  h += Hd(11, '취업규칙 등의 준수') + '<p>본 계약을 체결함에 있어 당사자인 근로자는 취업규칙과 본 계약에 명시되지 아니한 사항은 근로기준법에 따르기로 한다.</p>';
+  h += `<p class="cdoc-tbl-cap">사회보험 : ${box(d.ins.emp)} 고용보험 &nbsp; ${box(d.ins.acc)} 산재보험 &nbsp; ${box(d.ins.pension)} 국민연금 &nbsp; ${box(d.ins.health)} 건강보험</p>`;
+  if (k === 'minor') h += `<p>가족관계기록사항에 관한 증명서 제출 여부: 제출 (매장 보관)<br>친권자 또는 후견인의 동의서 구비 여부: ${box(!!c.guardian_sign_png)} 구비 (아래 동의서)</p>`;
+  if (String(d.note || '').trim()) h += `<p class="note">${esc(d.note)}</p>`;
+  h += '<p>사용자와 근로자는 상기와 같이 근로계약을 이의없이 합의로 체결하며, 근로계약을 체결함과 동시에 본 계약서를 사본하여 근로자에게 교부한다. 본 계약서는 전자문서로 작성·서명하며, 근로자는 받은 링크에서 언제든지 열람·저장·인쇄할 수 있다.</p>'
+    + `<p>근로계약서 사본을 교부받았음을 확인함.</p>` + ini();
+  return h + docTail(c, emp);
 }
 // 양식 2 (2026-12-21~): 회사에서 쓰던 근로계약서 순서·조항을 따르되, 법에 어긋날 수 있는 문구는 고쳐 넣음
 function docHTML2(c, emp, preview) {
@@ -476,6 +582,7 @@ function docHTML2(c, emp, preview) {
 function docTail(c, emp) {
   const k = c.kind, co = esc(emp.biz_name || '사업주'), name = esc(c.name || '근로자');
   const w = c.worker || {}, g = c.guardian || {};
+  const empPhone = emp.phone || defaultStorePhone(emp.biz_name, emp.store_name);
   const signImg = (src, alt) => src ? `<img class="sign-mark" src="${esc(src)}" alt="${alt}">` : '';
   let h = '';
   h += `<p class="date">${ymd((c.signed_at || c.sent_at || new Date().toISOString()).slice(0, 10))}</p>
@@ -501,6 +608,12 @@ function docTail(c, emp) {
       <div class="cdoc-agree"><div class="agree-txt">친권자(후견인) ${esc(g.name) || '　　　'} (서명)</div><div class="agree-sign">${c.guardian_sign_png ? `<img src="${esc(c.guardian_sign_png)}" alt="친권자 서명">` : '<span class="agree-none">서명</span>'}</div></div>
       <p class="sub">첨부: 가족관계증명서 1부 (매장에 직접 제출)</p></section>`;
   const agreed = c.status === 'signed';
+  if (c.data && c.data.tpl === 3 && k !== 'minor') h += `<section class="cdoc-consent"><h2>연장·휴일 및 야간근로 동의서</h2>
+    <table class="cdoc-tbl"><tbody><tr><th>회 사 명</th><td>${co}</td></tr><tr><th>부 서 명</th><td>${esc(emp.store_name || '')}</td></tr>
+      <tr><th>직　　책</th><td>${esc(c.data.position || '')}</td></tr><tr><th>성　　명</th><td>${name}</td></tr><tr><th>생년월일</th><td>${w.birth ? ymd(w.birth) : ''}</td></tr></tbody></table>
+    <p>본인은 ${co}에서 근무함에 있어서 근로기준법의 규정에 의한 연장(시간외) 및 휴일, 야간근로에 동의합니다.</p>
+    <div class="cdoc-agree"><div class="agree-txt">${c.signed_at ? ymd(c.signed_at.slice(0, 10)) : ''} &nbsp; 위 본인 ${name} (서명)</div><div class="agree-sign">${c.sign_png ? `<img src="${esc(c.sign_png)}" alt="근로자 서명">` : '<span class="agree-none">서명</span>'}</div></div>
+    <p style="text-align:right">${esc(emp.ceo || '')} 대표 귀하</p></section>`;
   h += `<section class="cdoc-consent"><h2>${PRIVACY.title}</h2><p>${PRIVACY.lead}</p>
     <table class="cdoc-tbl"><tbody>${PRIVACY.rows.filter(([t]) => k === 'minor' || !t.startsWith('18세')).map(([t, v]) => `<tr><th>${t}</th><td>${v}</td></tr>`).join('')}</tbody></table>
     <p class="sub">${PRIVACY.refuse}</p><p class="sub">※ ${PRIVACY.note}</p>
@@ -673,7 +786,7 @@ async function editor(c) {
   await loadEmp();
   if (!ED.data) ED.data = defaultData(ED.kind, EMP.address);
   // 예전 양식으로 임시 저장한 계약서는 고칠 때 새 양식으로 바꾼다 (보낸·서명한 계약서는 고칠 수 없으므로 그대로)
-  if (ED.data.tpl !== 2) Object.assign(ED.data, { tpl: 2, pay_month: ED.data.pay_month || 'next', ot_hours: ED.data.ot_hours || 0, ot_amount: ED.data.ot_amount || 0 });
+  if (ED.data.tpl !== 3) Object.assign(ED.data, { tpl: 3, pay_month: ED.data.pay_month || 'next', ot_hours: ED.data.ot_hours || 0, ot_amount: ED.data.ot_amount || 0, hol_amount: ED.data.hol_amount || 0, leave_amount: ED.data.leave_amount || 0, position: ED.data.position || '' });
   renderEditor();
 }
 async function loadEmp() {
@@ -702,8 +815,10 @@ function renderEditor() {
       <div><label class="f">수습 중 임금</label><select id="eProbRate"><option value="100" ${d.probation_rate == 100 ? 'selected' : ''}>100% (추천)</option><option value="90" ${d.probation_rate == 90 ? 'selected' : ''}>90%</option></select></div></div>` : ''}</div>
   <div class="card"><h3>④ 장소·하는 일</h3>
     <label class="f">근무 장소</label><input type="text" id="ePlace" value="${esc(d.place)}">
-    <label class="f">하는 일</label><input type="text" id="eJob" value="${esc(d.job)}" placeholder="눌러서 고르거나 직접 쓰기">
-    <div class="chips">${JOBS.map(j => `<span class="chip" data-job="${j}">＋ ${j}</span>`).join('')}</div></div>
+    <label class="f">하는 일 (담당업무)</label><input type="text" id="eJob" value="${esc(d.job)}" placeholder="눌러서 고르거나 직접 쓰기">
+    <div class="chips">${JOBS.map(j => `<span class="chip" data-job="${j}">＋ ${j}</span>`).join('')}</div>
+    <label class="f">직책</label><input type="text" id="ePos" value="${esc(d.position || '')}" placeholder="예: 홀 매니저, 주방장, 아르바이트">
+    <div class="chips">${['점장', '매니저', '주방장', '주방 직원', '홀 직원', '아르바이트'].map(j => `<span class="chip" data-pos="${j}">${j}</span>`).join('')}</div></div>
   <div class="card"><h3>⑤ 일하는 요일·시간</h3>
     <table class="days" style="width:100%"><thead><tr><th>요일</th><th>시작</th><th>끝</th><th>휴게(분)</th><th>하루</th></tr></thead><tbody>
     ${d.days.map((x, i) => `<tr class="${x.on ? '' : 'off'}"><td><label class="chk" style="margin:0;justify-content:center"><input type="checkbox" data-day="${i}" ${x.on ? 'checked' : ''}>${x.d}</label></td>
@@ -711,7 +826,7 @@ function renderEditor() {
       <td><input type="number" min="0" step="10" data-db="${i}" value="${x.brk}"></td><td class="hint" id="dh${i}">${x.on ? fmtHours(dayMinutes(x)) : '-'}</td></tr>`).join('')}
     </tbody></table>
     <p><b id="wkSum"></b></p>
-    <div class="row"><div><label class="f">휴게 시간 설명 (선택)</label><input type="text" id="eBrk" value="${esc(d.brk_time)}" placeholder="예: 15:00~16:00"></div>
+    <div class="row"><div><label class="f">휴게 시간대 (선택)</label><input type="text" id="eBrk" value="${esc(d.brk_time)}" placeholder="예: 10:30–11:00, 15:00–17:30"></div>
       <div><label class="f">휴일 (주휴일 / 무급 휴무일)</label><select id="eHol">${DAYS.map(x => `<option ${d.holiday === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
     <p class="hint" id="holHint"></p></div>
   <div class="card"><h3>⑥ 임금</h3><div class="row">
@@ -724,8 +839,11 @@ function renderEditor() {
     <div class="row"><div><label class="f">상여금</label><input type="text" id="eBonus" value="${esc(d.bonus)}"></div>
       <div><label class="f">월급날</label><div class="row" style="margin:0;grid-template-columns:1fr 1fr"><select id="ePM2"><option value="next" ${d.pay_month !== 'same' ? 'selected' : ''}>다음 달</option><option value="same" ${d.pay_month === 'same' ? 'selected' : ''}>그달</option></select><input type="number" min="1" max="31" id="ePay" value="${d.pay_day}" aria-label="월급날 (일)"></div></div></div>
     <p class="hint">매월 1일~말일 일한 것을 언제 주는지예요. 예) 다음 달 10일</p>
-    ${d.wage_type === 'monthly' ? `<label class="f">고정연장근로수당 (월급에 연장근로 몇 시간분을 미리 넣는 경우만)</label>
-    <div class="row"><div><input type="number" min="0" max="52" id="eOtH" value="${d.ot_hours || ''}" placeholder="월 몇 시간 (없으면 비움)"></div><div><input type="text" inputmode="numeric" id="eOtA" value="${d.ot_amount || ''}" placeholder="금액 (원)"></div></div>` : ''}
+    ${d.wage_type === 'monthly' ? `<p class="hint">월급제는 금액 칸이 「기본급」이에요. 아래 연장수당·휴일수당·연차수당을 더한 값이 계약서의 「월 지급액」이 돼요.</p>
+    <label class="f">연장수당 (고정 연장근로분)</label>
+    <div class="row"><div><input type="number" min="0" max="52" id="eOtH" value="${d.ot_hours || ''}" placeholder="월 몇 시간분 (선택)"></div><div><input type="text" inputmode="numeric" id="eOtA" value="${d.ot_amount || ''}" placeholder="금액 (원)"></div></div>
+    <div class="row"><div><label class="f">휴일수당 (원)</label><input type="text" inputmode="numeric" id="eHolA" value="${d.hol_amount || ''}" placeholder="0"></div>
+      <div><label class="f">연차수당 (원)</label><input type="text" inputmode="numeric" id="eLvA" value="${d.leave_amount || ''}" placeholder="0"></div></div>` : ''}
     <label class="f">주는 방법</label><input type="text" id="ePM" value="${esc(d.pay_method)}">
     <label class="f">식사</label><input type="text" id="eMeal" value="${esc(d.meal)}"><div class="chips">${MEALS.map(m => `<span class="chip" data-meal="${m}">${m}</span>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="eFive" ${d.five_plus ? 'checked' : ''}> 직원이 5명 이상인 매장 (연장·야간 가산수당, 연차휴가 적용)</label></div>
@@ -759,7 +877,9 @@ function bindEditor() {
   main.querySelector('#eWT') && ($('eWT').onchange = () => { d.wage_type = $('eWT').value; renderEditor(); }); bind('eWage', el => d.wage = num(el.value));
   bind('eBonus', el => d.bonus = el.value); bind('ePay', el => d.pay_day = Math.min(31, Math.max(1, Number(el.value) || 1)));
   bind('ePM', el => d.pay_method = el.value); bind('ePM2', el => d.pay_month = el.value);
-  bind('eOtH', el => d.ot_hours = Math.min(52, num(el.value))); bind('eOtA', el => d.ot_amount = num(el.value)); bind('eMeal', el => d.meal = el.value);
+  bind('eOtH', el => d.ot_hours = Math.min(52, num(el.value))); bind('eOtA', el => d.ot_amount = num(el.value));
+  bind('eHolA', el => d.hol_amount = num(el.value)); bind('eLvA', el => d.leave_amount = num(el.value)); bind('ePos', el => d.position = el.value);
+  main.querySelectorAll('[data-pos]').forEach(c => c.onclick = () => { d.position = c.dataset.pos; $('ePos').value = d.position; refresh(); }); bind('eMeal', el => d.meal = el.value);
   bind('eFive', el => d.five_plus = el.checked); bind('eHC', el => d.health_cert = el.checked); bind('eNote', el => d.note = el.value);
   main.querySelectorAll('[data-job]').forEach(c => c.onclick = () => { const j = c.dataset.job; if (!d.job.includes(j)) d.job = d.job ? `${d.job}, ${j}` : j; $('eJob').value = d.job; refresh(); });
   main.querySelectorAll('[data-meal]').forEach(c => c.onclick = () => { d.meal = c.dataset.meal; $('eMeal').value = d.meal; refresh(); });

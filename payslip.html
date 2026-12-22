@@ -185,12 +185,13 @@ function srcFromContract(d) {
   return {
     type: d.wage_type === 'monthly' ? 'monthly' : 'hourly', wage: Number(d.wage) || 0, five: d.five_plus !== false,
     week_h: Math.round(wk * 100) / 100,
-    allow: (d.allowances || []).filter(a => String(a.name).trim() && Number(a.amount) > 0).map(a => ({ name: String(a.name).trim(), amount: Number(a.amount) })),
+    allow: [...(d.wage_type === 'monthly' ? [{ name: '휴일수당', amount: Number(d.hol_amount) || 0 }, { name: '연차수당', amount: Number(d.leave_amount) || 0 }] : []), ...(d.allowances || [])]
+      .filter(a => String(a.name).trim() && Number(a.amount) > 0).map(a => ({ name: String(a.name).trim(), amount: Number(a.amount) })),
     ot_h: d.wage_type === 'monthly' ? Number(d.ot_hours) || 0 : 0, ot_amt: d.wage_type === 'monthly' ? Number(d.ot_amount) || 0 : 0,
   };
 }
 // 월급제 통상시급 계산에 쓰는 월 시간 (주휴 포함). 주 40시간이면 209시간
-const monthHours = wk => { const ju = wk >= 15 ? Math.min(8, wk / 40 * 8) : 0; return Math.round((wk + ju) * 365 / 7 / 12); };
+const monthHours = w => { const wk = Math.min(40, w), ju = wk >= 15 ? Math.min(8, wk / 40 * 8) : 0; return Math.round((wk + ju) * 365 / 7 / 12); };
 // calc 값으로 자동 지급 항목을 만든다
 function autoItems(c) {
   const s = c.src || {}, out = [], add = (name, amount, how) => { amount = r10(amount); if (amount) out.push({ name, amount, how, auto: true }); };
