@@ -56,7 +56,10 @@
   .list .it:hover { background: var(--accent-weak); }
   .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12.5px; }
   .st { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
-  .st.draft { background: #eee; color: #555; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
+  .st.draft { background: #eee; color: #555; }
+  .list .sendrow { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 4px 12px; border-bottom: 1px solid var(--line); }
+  .list .sendrow .btn { min-height: 42px; display: inline-flex; align-items: center; text-decoration: none; }
+  .list .it.has-send { border-bottom: 0; padding-bottom: 6px; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
   .guide { background: #fffaf0; border-color: #f0d9a8; }
   .guide summary { cursor: pointer; font-size: 16px; }
   .guide ol { margin: 10px 0 0; padding-left: 22px; line-height: 1.65; }
@@ -381,6 +384,12 @@ const prevYm = () => { const d = kst(); d.setUTCDate(1); d.setUTCMonth(d.getUTCM
 const linkOf = t => `${location.origin}${location.pathname}#p=${t}`;
 const storeName = id => (BOOT.stores.find(s => s.id === id) || {}).name || '';
 function msgOf(p) { return `[${p.store_name}] ${p.name}님, ${ymText(p.ym)} 급여명세서입니다.\n아래 링크를 누르고 휴대폰 번호 뒷 4자리를 넣으면 볼 수 있어요.\n${linkOf(p.token)}`; }
+let UNVIEWED_ONLY = false;
+const smsHref = p => `sms:${digits(p.phone)}?&body=${encodeURIComponent(msgOf(p))}`;
+async function shareMsg(p) {
+  if (navigator.share) { try { await navigator.share({ text: msgOf(p) }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  copy(msgOf(p));
+}
 function header() {
   $('top').hidden = false;
   $('topRight').innerHTML = `<a href="contract.html">근로계약서</a><a href="./">직영점 관리로</a>`;
@@ -406,12 +415,16 @@ async function showList() {
       <li>「근로계약서에서 불러와 만들기」로 서명한 직원들을 한 번에 불러와요. 시급·월급·수당이 자동으로 들어가요.</li>
       <li>알바는 <b>그달 일한 시간</b>과 <b>개근한 주 수</b>를 넣으면 기본급·주휴수당이 계산돼요.</li>
       <li>4대보험·소득세는 <b>세무사(급여 담당)가 준 금액</b>을 옮겨 적거나, 「세무사 엑셀 올리기」로 급여대장 엑셀을 올리면 이름이 같은 직원에게 한 번에 들어가요.</li>
-      <li>「저장하고 링크 만들기」를 누른 뒤, 문구를 복사해 카톡·문자로 보내요. 직원은 휴대폰 뒷 4자리로 열어요.</li>
+      <li>「저장하고 링크 만들기」를 누른 뒤, 목록에서 바로 <b>공유·문자·복사</b> 버튼으로 보내요. 직원은 휴대폰 뒷 4자리로 열어요.</li>
       <li>보낸 뒤에 고쳐도 같은 링크에서 고친 내용이 보여요.</li></ol></details>
     <div class="card"><h3>${ymText(YM)} 급여명세서 ${LIST.length}명 <small style="font-weight:400;color:var(--sub)">· 실지급 합계 ${won(sum)}</small></h3>
-      <div class="list">${LIST.length ? LIST.map(p => `<div class="it" data-id="${p.id}"><span><b>${esc(p.name)}</b><small>지급 ${won(p.total_pay)} · 공제 ${won(p.total_ded)} · <b>실지급 ${won(p.net)}</b></small></span>
-        <span class="st ${p.status === 'draft' ? 'draft' : p.viewed_at ? 'viewed' : 'sent'}" style="flex:none">${p.status === 'draft' ? '작성 중' : p.viewed_at ? '직원이 봤어요' : '보냄'}</span></div>`).join('')
-        : '<p class="hint">아직 만든 명세서가 없어요.</p>'}</div></div>`;
+      <label class="chk"><input type="checkbox" id="unviewed" ${UNVIEWED_ONLY ? 'checked' : ''}> 안 본 직원만 보기 <small style="color:var(--sub)">(${LIST.filter(p => p.status === 'sent' && !p.viewed_at).length}명)</small></label>
+      <div class="list">${(() => { const rows = UNVIEWED_ONLY ? LIST.filter(p => p.status === 'sent' && !p.viewed_at) : LIST;
+        return rows.length ? rows.map(p => { const canSend = p.status === 'sent' && p.token;
+          return `<div class="it ${canSend ? 'has-send' : ''}" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>지급 ${won(p.total_pay)} · 공제 ${won(p.total_ded)} · <b>실지급 ${won(p.net)}</b></small></span>
+        <span class="st ${p.status === 'draft' ? 'draft' : p.viewed_at ? 'viewed' : 'sent'}" style="flex:none">${p.status === 'draft' ? '작성 중' : p.viewed_at ? '직원이 봤어요' : '보냄'}</span></div>
+        ${canSend ? `<div class="sendrow"><button class="btn" data-share="${esc(p.id)}">공유</button>${digits(p.phone).length >= 10 ? `<a class="btn" href="${esc(smsHref(p))}">문자</a>` : ''}<button class="btn" data-copy="${esc(p.id)}">복사</button></div>` : ''}`; }).join('')
+        : `<p class="hint">${UNVIEWED_ONLY ? '안 본 직원이 없어요.' : '아직 만든 명세서가 없어요.'}</p>`; })()}</div></div>`;
   $('lStore').onchange = e => { SID = e.target.value; showList(); };
   $('lYm').onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { YM = e.target.value; showList(); } };
   $('fromCt').onclick = pickPeople;
@@ -419,7 +432,10 @@ async function showList() {
   $('xFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importExcel(f); };
   $('xOut').onclick = exportExcel;
   $('blank').onclick = () => editor({ store_id: SID, ym: YM, name: '', phone: '', birth: '', data: { calc: { src: { type: 'hourly', wage: BOOT.min_wage[YM.slice(0, 4)] || 0, five: true, week_h: 0, allow: [] } }, items: [], deds: [], pay_date: defaultPayDate() } });
+  $('unviewed').onchange = e => { UNVIEWED_ONLY = e.target.checked; showList(); };
   main.querySelectorAll('.it[data-id]').forEach(el => el.onclick = () => editor(LIST.find(p => p.id === el.dataset.id)));
+  main.querySelectorAll('[data-share]').forEach(el => el.onclick = e => { e.stopPropagation(); shareMsg(LIST.find(p => p.id === el.dataset.share)); });
+  main.querySelectorAll('[data-copy]').forEach(el => el.onclick = e => { e.stopPropagation(); copy(msgOf(LIST.find(p => p.id === el.dataset.copy))); });
 }
 function defaultPayDate(src) { // 다음 달 10일
   const [y, m] = YM.split('-').map(Number); const d = new Date(Date.UTC(y, m, 10)); return d.toISOString().slice(0, 10);
@@ -549,9 +565,9 @@ function drawSend() {
   b.hidden = false;
   b.innerHTML = `<h3>보내기 <small style="font-weight:400;color:var(--sub)">${ED.viewed_at ? `✅ ${new Date(ED.viewed_at).toLocaleString('ko-KR')}에 직원이 봤어요` : '아직 안 봤어요'}</small></h3>
     <div class="msg">${esc(msgOf(ED))}</div>
-    <div class="bar" style="margin-top:8px"><button class="btn primary" id="cpMsg">문구 복사 (카톡·문자)</button>${navigator.share ? '<button class="btn" id="share">공유하기</button>' : ''}</div>`;
+    <div class="bar" style="margin-top:8px"><button class="btn primary" id="cpMsg" style="min-height:42px">문구 복사 (카톡·문자)</button>${digits(ED.phone).length >= 10 ? `<a class="btn" style="min-height:42px;display:inline-flex;align-items:center;text-decoration:none" href="${esc(smsHref(ED))}">문자 보내기</a>` : ''}<button class="btn" id="share" style="min-height:42px">공유하기</button></div>`;
   $('cpMsg').onclick = () => copy(msgOf(ED));
-  if ($('share')) $('share').onclick = () => navigator.share({ text: msgOf(ED) }).catch(() => {});
+  $('share').onclick = () => shareMsg(ED);
 }
 async function save(send) {
   const d = ED.data;
