@@ -560,6 +560,32 @@
   .authcard h1 { letter-spacing: -.02em; }
   #hTodo .todo, .hstore { border-radius: 14px; }
   @media (max-width: 640px) { .card { padding: 16px 14px; } main { padding-top: 14px; } }
+
+  /* 12.25-3 디자인 5번(한눈 요약 + 상세 펼침형): 왼쪽 요약 패널, 오른쪽 펼침 상세 */
+  .entry { grid-template-columns: 380px 1fr; gap: 18px; }
+  .groups { grid-template-columns: 1fr; gap: 12px; }
+  #tab-entry .summary { padding: 22px 24px; }
+  #tab-entry .summary h2 { font-size: 14px; color: var(--sub); letter-spacing: .01em; }
+  .hero-op { padding: 14px 0 16px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .hero-op small { display: block; color: var(--sub); font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .hero-op b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .hero-op b i { font-style: normal; font-size: 16px; font-weight: 600; color: var(--sub); margin-left: 3px; }
+  .hero-op b.neg { color: var(--bad); }
+  .hero-rows { padding: 6px 0 4px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .hero-rows .hr { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 0; }
+  .hero-rows .hr span { color: var(--sub); font-size: 13.5px; }
+  .hero-rows .hr b { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .hero-rows .hr b i { font-style: normal; font-size: 12.5px; font-weight: 500; color: var(--sub); margin-left: 2px; }
+  #eGroups .card > h2 { cursor: pointer; user-select: none; padding: 15px 16px; font-size: 15.5px; }
+  #eGroups .card > h2::after { content: '\2303'; flex: none; margin-left: 10px; font-size: 18px; line-height: 1; color: var(--sub); transition: transform .18s; }
+  #eGroups .card.closed > h2 { border-bottom: 0; }
+  #eGroups .card.closed > h2::after { transform: rotate(180deg); }
+  #eGroups .card.closed .rows { display: none; }
+  #eGroups .card > h2:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #tab-entry .memo { margin-top: 12px; }
+  @media (min-width: 901px) and (max-width: 1279px) { .entry { grid-template-columns: 300px 1fr; } }
+  @media (max-width: 900px) { .entry { grid-template-columns: 1fr; } .hero-op b { font-size: 30px; } }
+  @media print { .entry { grid-template-columns: 300px 1fr; } #eGroups .card.closed .rows { display: block; } #eGroups .card > h2::after { display: none; } }
 </style>
 </head>
 <body>
@@ -627,18 +653,19 @@
   </div>
   <div class="notice dup" id="eDupNotice" hidden></div>
   <div class="entry">
+    <div class="card summary">
+      <h2>이번 달 요약</h2>
+      <div id="eHero"></div>
+      <table id="eSummary"></table>
+      <div class="delta" id="eDelta"></div>
+      <div class="summary-foot noprint"><button class="btn danger et-clear" id="eClear">이 달 비우기</button></div>
+    </div>
     <div>
       <div class="groups" id="eGroups"></div>
       <div class="card memo">
         <h2>메모</h2>
         <textarea id="eMemo" placeholder="특이사항 (행사, 휴무, 설비 수리 등)"></textarea>
       </div>
-    </div>
-    <div class="card summary">
-      <h2>정산 요약</h2>
-      <table id="eSummary"></table>
-      <div class="delta" id="eDelta"></div>
-      <div class="summary-foot noprint"><button class="btn danger et-clear" id="eClear">이 달 비우기</button></div>
     </div>
   </div>
   <div class="mini" id="eMini"></div>
@@ -757,7 +784,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.25-2</div>
+    <div class="ver">화면 버전 12.25-3</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -1363,13 +1390,14 @@ $('hStores').addEventListener('click', e => {
 
 /* ---------- 월 정산 입력 ---------- */
 $('eMonth').value = $('cMonth').value = $('iMonth').value = thisYm();
+const eOpen = new Set(['sales', 'cogs']);  // 상세 펼침 상태 (매출·매출원가 기본 펼침)
 function renderEntry() {
   fillStores($('eStore'), 0);
   const sid = $('eStore').value, ym = $('eMonth').value || thisYm();
   const rec = getRec(sid, ym) || { v: {}, memo: '' };
   $('eGroups').innerHTML = GROUPS.map(g => `
-    <div class="card ${g.id}${g.wide ? ' wide' : ''}">
-      <h2>${g.name}<span id="sub-${g.id}"></span></h2>
+    <div class="card ${g.id}${g.wide ? ' wide' : ''}${eOpen.has(g.id) ? '' : ' closed'}">
+      <h2 data-acc="${g.id}" tabindex="0" role="button" aria-expanded="${eOpen.has(g.id)}" title="눌러서 펼치기/접기">${g.name}<span id="sub-${g.id}"></span></h2>
       <div class="rows">${g.items.map(([id, l]) => `
         <div class="row"><label for="f-${id}">${l}</label>
           <span class="inp"><input type="text" inputmode="numeric" id="f-${id}" data-item="${id}" placeholder="0"
@@ -1405,6 +1433,12 @@ function renderSummary() {
   dup.hidden = !dupIds.length;
   const row = (cls, name, v, ratio) =>
     `<tr class="${cls}"><td>${name}</td><td>${fmt(v)}</td><td>${ratio ? pct(v, c.sales) : ''}</td></tr>`;
+  $('eHero').innerHTML =
+    `<div class="hero-op"><small>영업이익</small><b class="${c.op < 0 ? 'neg' : ''}">${fmt(c.op)}<i>원</i></b></div>` +
+    `<div class="hero-rows">` +
+    `<div class="hr"><span>매출 합계</span><b>${fmt(c.sales)}<i>원</i></b></div>` +
+    `<div class="hr"><span>비용 합계</span><b>${fmt(c.sales - c.op)}<i>원</i></b></div>` +
+    `<div class="hr"><span>이익률</span><b>${c.sales ? pct(c.op, c.sales) : '—'}</b></div></div>`;
   $('eSummary').innerHTML =
     row('mid', '총매출', c.sales) + row('sub', '매출원가', c.cogs, 1) + row('mid', '매출총이익', c.gross, 1) +
     row('sub', '인건비', c.labor, 1) + row('sub', '고정비', c.fixed, 1) + row('sub', '변동비·기타', c.variable, 1) +
@@ -1422,7 +1456,19 @@ function renderSummary() {
     ? '<b>전월 대비</b><br>' + d('매출', c.sales, p.sales) + d('영업이익', c.op, p.op)
     : '전월 데이터가 없어 증감을 표시하지 않습니다.';
 }
-$('eGroups').addEventListener('click', e => { if (e.target.closest('small.link')) openDaily(); });
+function toggleAcc(h) {
+  const id = h.dataset.acc, card = h.closest('.card'), open = card.classList.toggle('closed') === false;
+  if (open) eOpen.add(id); else eOpen.delete(id);
+  h.setAttribute('aria-expanded', open);
+}
+$('eGroups').addEventListener('click', e => {
+  if (e.target.closest('small.link')) { openDaily(); return; }
+  const h = e.target.closest('h2[data-acc]'); if (h) toggleAcc(h);
+});
+$('eGroups').addEventListener('keydown', e => {
+  const h = e.target.closest && e.target.closest('h2[data-acc]');
+  if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleAcc(h); }
+});
 
 /* ---------- 일별 매출 (본사) ---------- */
 let dvCur = null;
