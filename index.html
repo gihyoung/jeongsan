@@ -541,6 +541,25 @@
     .entry { grid-template-columns: 1fr 300px; }
     .summary { position: static; }
   }
+
+  /* 12.25-2 디자인 다듬기: 가독성·간격·버튼 위계 (기존 색·구조 유지) */
+  body { line-height: 1.55; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+  header.top { box-shadow: 0 2px 14px rgba(6,0,76,.22); }
+  main { padding-top: 24px; }
+  .card { border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(20,15,60,.05); }
+  .card h2 { font-size: 16px; letter-spacing: -.015em; }
+  .bar { gap: 10px 12px; margin-bottom: 18px; }
+  select, input[type=month], input[type=date], input[type=text], input[type=password], textarea { border-radius: 9px; padding: 9px 11px; }
+  button.btn, label.btn { min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; transition: background .15s, border-color .15s, box-shadow .15s; }
+  .btn.primary { font-weight: 700; box-shadow: 0 2px 8px rgba(36,31,143,.25); }
+  button.btn:active, label.btn:active { transform: translateY(1px); }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  table.grid th, table.grid td { padding: 10px 11px; }
+  .hint { line-height: 1.75; }
+  .authcard { border-radius: 16px; padding: 32px 30px; }
+  .authcard h1 { letter-spacing: -.02em; }
+  #hTodo .todo, .hstore { border-radius: 14px; }
+  @media (max-width: 640px) { .card { padding: 16px 14px; } main { padding-top: 14px; } }
 </style>
 </head>
 <body>
@@ -738,7 +757,7 @@
     <button class="tile" data-v="pay"><i>🧾</i><span><b>매입처 결제 요청</b><small id="tPay"></small></span><em>›</em></button>
     <a class="tile" id="tCt" href="contract.html"><i>📝</i><span><b>근로계약서 (점장)</b><small>점장 비밀번호로 들어갑니다</small></span><em>›</em></a>
     <button class="btn inst" id="installStaff" style="display:block;width:100%;margin-top:22px">📱 휴대폰 홈 화면에 추가</button>
-    <div class="ver">화면 버전 12.25-1</div>
+    <div class="ver">화면 버전 12.25-2</div>
    </div>
    <div id="vInv" class="sview" hidden>
     <div id="sStart">
@@ -1040,6 +1059,33 @@ function setSession(s) {
   SESSION = s;
   try { s ? localStorage.setItem(SKEY, s) : localStorage.removeItem(SKEY); } catch (e) {}
 }
+/* 공용 기기 보호: 30분 동안 아무 조작이 없으면 자동 로그아웃 (직원용 화면은 대상 아님) */
+const IDLE_MS = 30 * 60 * 1000, IDLE_KEY = 'jeongsan-last-activity';
+let idleTimer = null, idleStamp = 0;
+function idleTouch() {
+  const now = Date.now();
+  if (now - idleStamp < 30000) return;   // 저장 과다 방지
+  idleStamp = now;
+  try { localStorage.setItem(IDLE_KEY, String(now)); } catch (e) {}
+}
+async function idleLogout() {
+  if (!SESSION) return;
+  try { await api('logout'); } catch (e) {}
+  setSession('');
+  try { localStorage.removeItem(IDLE_KEY); } catch (e) {}
+  showAuth(false);
+  $('authDesc').textContent = '30분 동안 사용하지 않아 자동으로 로그아웃됐어요. 본사 비밀번호를 다시 입력해 주세요.';
+}
+function idleCheck() {
+  if (!SESSION || /^#s=|^#staff/.test(location.hash)) return;   // 직원용 화면은 대상 아님
+  let last = 0; try { last = Number(localStorage.getItem(IDLE_KEY)) || 0; } catch (e) {}
+  if (!last) { idleTouch(); return; }    // 기존 로그인 사용자는 지금부터 계산
+  if (Date.now() - last >= IDLE_MS) idleLogout();
+}
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { if (SESSION) idleTouch(); }, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
+idleTimer = setInterval(idleCheck, 60000);
+idleCheck();
 
 /* ---------- 시작 · 로그인 ---------- */
 let authSetup = false;
@@ -1060,7 +1106,7 @@ $('authForm').addEventListener('submit', async e => {
   if (authSetup && pw !== $('authPw2').value) return $('authErr').textContent = '두 비밀번호가 서로 다릅니다.';
   $('authBtn').disabled = true; $('authErr').textContent = '';
   try {
-    setSession((await api(authSetup ? 'setup' : 'login', { password: pw })).session);
+    setSession((await api(authSetup ? 'setup' : 'login', { password: pw })).session); idleStamp = 0; idleTouch();
     await startAdmin();
   } catch (err) { $('authErr').textContent = err.message; }
   $('authBtn').disabled = false;
@@ -1557,7 +1603,7 @@ function loadSheetJS() {
     const s = document.createElement('script');
     s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
     s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
-    s.crossOrigin = 'anonymous';
+    s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
     s.onload = res; s.onerror = () => rej(new Error('xls'));
     document.head.appendChild(s);
   });

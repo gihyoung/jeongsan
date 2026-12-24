@@ -141,6 +141,19 @@
     body.printing .cdoc .date, body.printing .cdoc-tbl tr, body.printing .cdoc-agree, body.printing .cdoc-sign { break-inside: avoid; page-break-inside: avoid; }
     body.printing .cdoc-consent { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; border-top: 0; margin-top: 0; padding-top: 0; }
   }
+
+  /* 12.25-2 디자인 다듬기: 가독성·간격·버튼 위계 (기존 색·구조 유지) */
+  body { line-height: 1.55; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+  header.top { box-shadow: 0 2px 14px rgba(6,0,76,.22); }
+  main { padding-top: 22px; }
+  .card { border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(20,15,60,.05); }
+  .btn { min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s, box-shadow .15s; }
+  .btn.primary { box-shadow: 0 2px 8px rgba(36,31,143,.25); }
+  .btn:active { transform: translateY(1px); }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .list .it { padding: 14px 6px; }
+  .hint { line-height: 1.75; }
+  @media (max-width: 560px) { .card { padding: 16px 14px; } main { padding-top: 14px; } }
 </style>
 <style>
   .msg { word-break: break-all; }
@@ -592,7 +605,7 @@ function loadSheetJS() {
     if (window.XLSX) return res();
     const s = document.createElement('script');
     s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-    s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'; s.crossOrigin = 'anonymous';
+    s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
     s.onload = res; s.onerror = () => rej(new Error('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
     document.head.appendChild(s);
   });
@@ -708,10 +721,36 @@ async function exportExcel() {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+/* 공용 기기 보호: 본사 화면은 30분 미사용 시 자동 로그아웃 (직원 명세서 링크는 제외) */
+const IDLE_MS = 30 * 60 * 1000, IDLE_KEY = 'jeongsan-last-activity';
+let idleStamp = 0, idleDone = false;
+function idleTouch() {
+  const now = Date.now();
+  if (now - idleStamp < 30000) return;
+  idleStamp = now;
+  try { localStorage.setItem(IDLE_KEY, String(now)); } catch (e) {}
+}
+function idleExpired() {
+  let last = 0; try { last = Number(localStorage.getItem(IDLE_KEY)) || 0; } catch (e) {}
+  if (!last) { idleTouch(); return false; }
+  return Date.now() - last >= IDLE_MS;
+}
+async function idleLogout() {
+  if (idleDone) return; idleDone = true;
+  try { await api('logout'); } catch (e) {}
+  try { localStorage.removeItem(SKEY); localStorage.removeItem(IDLE_KEY); } catch (e) {}
+  main.innerHTML = `<div class="card center"><h3>급여명세서</h3><p>30분 동안 사용하지 않아 자동으로 로그아웃됐어요.</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`;
+}
 async function start() {
   const m = location.hash.match(/^#p=([0-9a-f]{32})$/);
   if (m) return viewStart(m[1]);
   let s = ''; try { s = localStorage.getItem(SKEY) || ''; } catch (e) {}
+  if (s && idleExpired()) { AUTH = { session: s }; return idleLogout(); }
+  if (s) {
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, idleTouch, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && idleExpired()) idleLogout(); });
+    setInterval(() => { if (idleExpired()) idleLogout(); }, 60000);
+  }
   if (!s) { main.innerHTML = `<div class="card center"><h3>급여명세서</h3><p>본사는 직영점 관리에서 먼저 로그인해 주세요.</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`; return; }
   AUTH = { session: s };
   try { await adminStart(); } catch (e) { main.innerHTML = `<div class="card center"><p>${esc(e.message)}</p><p><a class="btn primary" href="./">직영점 관리 로그인</a></p></div>`; }
