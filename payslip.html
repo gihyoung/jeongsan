@@ -10,7 +10,7 @@
 <title>급여명세서</title>
 <style>
   :root { --bg:#f6f5f9; --card:#fff; --line:#e3e0ea; --text:#1c1a26; --sub:#6b6880; --accent:#241f8f; --accent-weak:#ecebfa;
-          --good:#0a7f4f; --bad:#c62828; --warn:#b26a00; }
+          --good:#0a7f4f; --bad:#c62828; --warn:#8a5200; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: "Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
@@ -54,8 +54,8 @@
   .warns .err { background: #fdecec; color: #9b1c1c; } .warns .warn { background: #fff4df; color: #7a4a00; } .warns .info { background: #eef4ff; color: #24427a; }
   .list .it { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .list .it:hover { background: var(--accent-weak); }
-  .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12px; }
-  .st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .list .it span { flex: 1; min-width: 0; } .list .it small { display: block; color: var(--sub); font-size: 12.5px; }
+  .st { font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
   .st.draft { background: #eee; color: #555; } .st.sent { background: #fff4df; color: #7a4a00; } .st.signed { background: #e3f6ec; color: var(--good); } .st.canceled { background: #f3f3f3; color: #999; text-decoration: line-through; }
   .guide { background: #fffaf0; border-color: #f0d9a8; }
   .guide summary { cursor: pointer; font-size: 16px; }
@@ -398,7 +398,7 @@ async function showList() {
   main.innerHTML = '<div class="card center">불러오는 중…</div>';
   try { LIST = (await api('payList', { ym: YM, store_id: SID })).payslips; } catch (e) { main.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   const sum = LIST.reduce((s, p) => s + Number(p.net), 0);
-  main.innerHTML = `<div class="card"><div class="row"><div><label class="f">매장</label><select id="lStore">${BOOT.stores.map(s => `<option value="${s.id}" ${s.id === SID ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select></div>
+  main.innerHTML = `<div class="card"><div class="row"><div><label class="f">매장</label><select id="lStore">${BOOT.stores.map(s => `<option value="${esc(s.id)}" ${s.id === SID ? 'selected' : ''}>${esc(s.brand)} ${esc(s.name)}</option>`).join('')}</select></div>
       <div><label class="f">몇 월 급여</label><input type="month" id="lYm" value="${YM}"></div></div>
     <div class="bar" style="margin:12px 0 0"><button class="btn primary" id="fromCt">＋ 근로계약서에서 불러와 만들기</button><button class="btn" id="blank">＋ 직접 만들기</button></div>
     <div class="bar" style="margin:8px 0 0"><button class="btn" id="xIn">📥 세무사 엑셀 올리기</button><button class="btn" id="xOut">📤 엑셀로 받기</button><input type="file" id="xFile" accept=".xlsx,.xls" hidden></div></div>
@@ -576,6 +576,7 @@ function loadSheetJS() {
     if (window.XLSX) return res();
     const s = document.createElement('script');
     s.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'; s.crossOrigin = 'anonymous';
     s.onload = res; s.onerror = () => rej(new Error('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
     document.head.appendChild(s);
   });
