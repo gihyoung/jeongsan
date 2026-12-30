@@ -167,6 +167,7 @@
     body.printing .cdoc-consent { break-before: page; page-break-before: always; break-inside: avoid; page-break-inside: avoid; border-top: 0; margin-top: 0; padding-top: 0; }
   }
 </style>
+<link rel="stylesheet" href="workplace.css">
 </head>
 <body>
 <header class="top" id="top" hidden>
@@ -883,7 +884,7 @@ async function showList() {
     </div>
     <div class="tabs">${[['all', '전체'], ['draft', '작성 중'], ['sent', '서명 기다림'], ['signed', '서명 완료'], ['canceled', '취소됨']]
       .map(([k, l]) => `<button class="chip ${FILTER === k ? 'on' : ''}" data-f="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
-    <div class="card list">${rows.length ? rows.map(c => `<div class="it" data-id="${c.id}">
+    <div class="card list"><div class="work-search noprint"><input type="text" id="ctSearch" placeholder="직원 이름·매장 검색" aria-label="직원 이름·매장 검색" autocomplete="off"><button class="btn" id="ctReset">초기화</button><div class="work-count" id="ctResult" aria-live="polite"></div></div><p class="work-empty" id="ctEmpty" hidden>검색 조건에 맞는 계약서가 없어요.</p>${rows.length ? rows.map(c => `<div class="it" tabindex="0" role="button" data-id="${c.id}">
         <span><b>${esc(c.name) || '(이름 없음)'}</b> · ${kindOf(c.kind).label}
           <small>${admin ? esc(c.store_name) + ' · ' : ''}${c.signed_at ? '서명 ' + ymd(c.signed_at) : c.sent_at ? '보냄 ' + ymd(c.sent_at) : '만든 날 ' + ymd(c.created_at)} · ${esc(c.created_by)} 작성${c.fail_count >= 10 ? ' · <b style="color:var(--bad)">번호 잠김</b>' : ''}</small></span>
         <em class="st ${c.status}">${STATUS[c.status]}</em></div>`).join('')
@@ -891,7 +892,16 @@ async function showList() {
     <p class="hint">서명 완료된 계약서는 근로관계가 끝난 뒤 3년 동안 보관해야 해요. (근로기준법 제42조) 지우지 마세요.</p>`;
   $('newBtn').onclick = () => editor(null);
   main.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; showList(); });
-  main.querySelectorAll('.it').forEach(el => el.onclick = () => detail(el.dataset.id));
+  const contractRows = [...main.querySelectorAll('.it[data-id]')];
+  const searchContracts = () => {
+    const q = $('ctSearch').value.toLowerCase().replace(/\s/g, '');
+    let count = 0;
+    contractRows.forEach(el => { const c = rows.find(r => String(r.id) === el.dataset.id); const hay = ((c?.name || '') + ' ' + (admin ? c?.store_name || '' : '')).toLowerCase().replace(/\s/g, '');
+      el.hidden = !!q && !hay.includes(q); if (!el.hidden) count++; });
+    $('ctResult').textContent = rows.length + '건 중 ' + count + '건 표시'; $('ctEmpty').hidden = !q || count > 0;
+  };
+  $('ctSearch').oninput = searchContracts; $('ctReset').onclick = () => { $('ctSearch').value = ''; searchContracts(); }; searchContracts();
+  contractRows.forEach(el => { el.onclick = () => detail(el.dataset.id); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); detail(el.dataset.id); } }; });
   if (admin) { $('stFilter').onchange = e => { STORE_FILTER = e.target.value; showList(); }; $('setBtn').onclick = settings; }
   else $('pinBtn').onclick = async () => {
     const p = await uiPrompt('새 점장 비밀번호 (숫자 4~6자리)', '', { title: '점장 비밀번호', type: 'password', inputMode: 'numeric', maxLength: 6 }); if (!p) return;

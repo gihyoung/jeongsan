@@ -1,0 +1,66 @@
+/* 직영점 업무 화면: 화면에서만 사용, 정산서·계약서·급여명세서 인쇄에는 미적용. */
+@media screen {
+  .work-hero { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 24px; margin:0 0 22px; border-radius:17px; background:linear-gradient(115deg,#100c58,#39358d); color:#fff; box-shadow:0 8px 20px #100c581c; }
+  .work-hero small { font-size:11px; font-weight:700; letter-spacing:1.5px; color:#d3d0ff; }
+  .work-hero h2 { margin:4px 0; font-size:clamp(22px,3vw,30px); font-weight:800; }
+  .work-hero p { font-size:13px; margin:0; color:#e4e2f8; }
+  .work-hero .btn { background:#ffffff16; color:white; border-color:#ffffff70; box-shadow:none; white-space:nowrap; }
+  .work-hero .btn:hover { background:#ffffff30; }
+  .home-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:20px 0 12px; }
+  .home-tools .htitle { margin:0; font-size:18px; }
+  .home-tools .hint { margin:4px 0 0; }
+  .home-tools .month-ctl { width:min(245px,100%); min-width:0; }
+  .work-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 12px; }
+  .work-metric { min-width:0; padding:14px; background:#fff; border:1px solid #e0ddeb; border-radius:13px; box-shadow:0 2px 8px #211b5410; }
+  .work-metric > span { display:block; color:var(--sub); font-size:13px; }
+  .work-metric strong { display:block; margin:7px 0 4px; font-size:clamp(16px,2.2vw,24px); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; line-height:1.2; }
+  .work-metric small { font-size:12px; color:var(--sub); }
+  .work-filters { display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fff; border:1px solid var(--line); padding:11px 13px; border-radius:12px; margin-bottom:8px; }
+  .work-filters label { color:var(--sub); font-size:13px; }
+  .work-filters input { flex:1 1 180px; min-width:0; }
+  .work-filters button { margin-left:auto; font-size:13px; }
+  .work-count { color:var(--sub); font-size:13px; margin:0 0 10px; line-height:1.5; }
+  .hstore { transition:box-shadow .16s,border-color .16s; min-width:0; }
+  .hstore:not(.sum):hover { box-shadow:0 4px 14px #211b541a; }
+  .hstore .hnum { gap:8px; }
+  .hstore .hnum strong { text-align:right; }
+  .authcard { box-shadow:0 12px 38px #100c5815; }
+  #staff .s-head { border-radius:0 0 18px 18px; box-shadow:0 4px 12px #100c581a; padding:18px max(16px,env(safe-area-inset-left)); }
+  #staff .tile { border-color:var(--line); padding:16px; min-height:95px; }
+  #staff .tile small.todo { color:var(--accent); }
+  #staff .paybox button.on { outline:3px solid var(--accent); outline-offset:-2px; }
+  #staff .paybox button { min-height:74px; }
+  #staff .s-body { padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+  .work-search { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .work-search input { flex:1 1 200px; min-width:0; width:auto; }
+  .work-search .work-count { flex-basis:100%; margin:0; }
+  .work-search .btn { min-height:40px; }
+  .list .it:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .list .it:hover { background:#f7f6fb; }
+  .work-empty { padding:12px 0; color:var(--sub); text-align:center; }
+  .top .right #saveState { font-weight:600; }
+  .top .right #saveState.err { color:#ffe59b; }
+  @media (max-width:760px) { .work-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:640px) {
+    .work-hero { padding:15px 13px; gap:7px; margin-bottom:16px; }
+    .work-hero h2 { font-size:20px; }
+    .work-hero p { font-size:12px; }
+    .work-hero .btn { font-size:12px; padding:8px; min-height:40px; }
+    .home-tools { flex-wrap:wrap; }
+    .home-tools .month-ctl { width:100%; }
+    .work-metric { padding:11px 10px; }
+    .work-metric strong { font-size:clamp(16px,4.4vw,21px); }
+    .work-metric small { font-size:11px; }
+    .work-filters { gap:8px; padding:10px; }
+    .work-filters select { flex:1 1 110px; min-width:0; }
+    .work-filters button { margin-left:0; flex:1 1 auto; }
+    #iTable tr:first-child:has(td),#pTable tr:first-child:has(td) { display:block; }
+    /* 거래명세서 표 8개 열: 6=결제 구분, 7=합계 금액, 8=올린 시각 */
+    #iTable tr[data-id] td:nth-child(6) { order:7; margin-left:0; font-size:13px; font-weight:400; flex-basis:auto; }
+    #iTable tr[data-id] td:nth-child(7) { order:2; margin-left:auto; flex-basis:auto; font-size:16px; font-weight:800; color:var(--text); }
+    #iTable tr[data-id] td:nth-child(7)::before { content:none; }
+    #iTable tr[data-id] td:nth-child(8) { order:8; flex-basis:100%; font-size:12px; }
+    #iTable tr[data-id] td:nth-child(8)::before { content:'올림 '; }
+    #iTable tr[data-id] td:nth-child(7)::after,#pTable tr[data-id] td:nth-child(7)::after { content:'원'; font-size:12px; }
+  }
+}
