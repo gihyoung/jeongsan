@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#06004c">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.json" id="mf">
 <link rel="icon" type="image/png" href="icon-jogae.png" id="icoFav">
 <link rel="apple-touch-icon" href="icon-jogae.png" id="icoApple">
@@ -12,6 +13,7 @@
 <title>직영점 관리</title>
 <style>
   :root {
+    color-scheme: light; color-scheme: only light;
     --bg: #f6f5f9; --card: #fff; --line: #e3e0ea; --text: #1c1a26; --sub: #6b6880;
     --accent: #241f8f; --accent-weak: #ecebfa; --good: #0a7f4f; --bad: #c62828; --warn: #8a5200;
   }
@@ -482,51 +484,8 @@
   .scroll table.grid tr.best td:first-child { background: #f0faf4 !important; }
   .scroll table.grid tr.worst td:first-child { background: #fdf3f2 !important; }
   .delta .arrow { font-weight: 800; }
-  /* 다크모드: 기기 설정을 따른다. 인쇄는 아래 print 규칙에서 밝게 강제 */
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #14131c; --card: #1e1c2b; --line: #37334d; --text: #eceaf6; --sub: #a7a3c0;
-            --accent: #9d97f5; --accent-weak: #2a2750; --good: #3ecf8e; --bad: #ff8a80; --warn: #ffb74d; }
-    body { background: var(--bg); color: var(--text); }
-    select, input[type=month], input[type=date], input[type=text], input[type=password], textarea,
-    button.btn, label.btn, .authcard, .modal, .ui-dlg, .tile, .slist li, .datebox,
-    .et-store select, .month-ctl, #eGroups .row input, .paybox button { background: var(--card); color: var(--text); }
-    button.btn:hover, .tile:active { background: #2a2750; }
-    .btn.primary { background: #4b44c6; border-color: #4b44c6; color: #fff; }
-    button.btn.primary:hover { background: #3d37a8; }
-    button.btn.danger { background: #3a1f22; border-color: #6e3438; }
-    button.btn.danger:hover { background: #47262a; }
-    .card, #hTodo .todo, .hstore, .entry-tools { background: var(--card); border-color: var(--line); }
-    .hstore.sum { background: var(--accent-weak); }
-    table.grid { background: var(--card); }
-    table.grid th { background: #2a2750; color: var(--text); }
-    table.grid tr:nth-child(even):not(.total):not(.subtotal) td { background: #232136; }
-    table.grid tr.total td, .summary tr.mid td { background: #2a2750; }
-    table.grid tr.subtotal td { background: #2f2b57; }
-    .scroll table.grid td:first-child { background: var(--card); }
-    .scroll table.grid tr:nth-child(even):not(.total):not(.subtotal) td:first-child { background: #232136; }
-    .scroll table.grid tr.total td:first-child { background: #2a2750; }
-    .scroll table.grid tr.subtotal td:first-child { background: #2f2b57; }
-    table.grid tr.best td, .scroll table.grid tr.best td:first-child { background: #173528 !important; }
-    table.grid tr.worst td, .scroll table.grid tr.worst td:first-child { background: #3a2027 !important; }
-    .row label, #eGroups .card > h2, .store-add h3 { color: var(--text); }
-    #eGroups .card { --sec-soft: #26233f; --sec-line: #37334d; }
-    #eGroups .card.sales, #eGroups .card.cogs, #eGroups .card.labor, #eGroups .card.fixed, #eGroups .card.variable { --sec-soft: #26233f; --sec-line: #37334d; }
-    .stores li { background: #232136; border-color: var(--line); }
-    .stores input.link { background: #171625; color: var(--sub); }
-    .store-add, #tab-entry .et-copy, #tab-entry .et-print { background: #232136; color: var(--text); }
-    .notice { background: #33290f; border-color: #6b5518; color: #f2d492; }
-    .notice.dup { background: #3a1f22; border-color: #6e3438; color: #ffb3ab; }
-    .ivimg, #staff .preview { background: #26233f; }
-    .ui-dlg .ui-dlg-msg { color: var(--text); }
-    .ui-dlg button { background: var(--card); color: var(--text); }
-    .ui-dlg button:hover { background: #2a2750; }
-    .authcard .brand { color: #e0b48f; }
-    #tab-entry.on .mini { background: rgba(30,28,43,.96); }
-    @media (max-width: 640px) {
-      #iTable tr[data-id], #pTable tr[data-id] { background: var(--card); }
-      #iTable tr.total, #pTable tr.total { background: #2a2750; }
-    }
-  }
+  /* 업무용 화면은 기기 설정과 관계없이 밝은 색상으로 표시한다. */
+
   @media print {
     @page { size: A4; margin: 14mm; }
     :root { --bg: #fff; --card: #fff; --line: #999; --text: #000; --sub: #333; --accent: #241f8f; }
@@ -587,7 +546,7 @@
   @media (max-width: 900px) { .entry { grid-template-columns: 1fr; } .hero-op b { font-size: 30px; } }
   @media print { .entry { grid-template-columns: 300px 1fr; } #eGroups .card.closed .rows { display: block; } #eGroups .card > h2::after { display: none; } }
 </style>
-<link rel="stylesheet" href="workplace.css?v=20261231-2">
+<link rel="stylesheet" href="workplace.css?v=20261231-3">
 </head>
 <body>
 

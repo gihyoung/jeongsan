@@ -65,53 +65,6 @@
   }
 }
 
-/* Dark-mode accessibility pass for the settlement application (screen only).
-   Keep the light mode and contract/payslip print styles unchanged. */
-@media screen and (prefers-color-scheme: dark) {
-  body:has(#app) { color-scheme:dark; }
-  #eGroups .row label { color:var(--text); }
-  #eGroups .card > h2, #eGroups .card > h2 span { color:var(--text); }
-  #eGroups .row input { color:var(--text); background:var(--card); border-color:#77718e; }
-  #eGroups .row input::placeholder, #eGroups .row .inp i { color:#bcb8d0; opacity:1; }
-  #eGroups .row + .row, #tab-entry .summary-foot, #tab-entry .summary h2, .summary td, .pvlist div { border-color:var(--line); }
-  #tab-entry .summary { border-color:var(--line); }
-  #tab-entry .et-copy, #tab-entry .et-print { color:var(--text); background:#26233f; border-color:#625b7e; }
-  #tab-entry .et-copy:hover, #tab-entry .et-print:hover { background:#322e50; }
-  #tab-entry .et-clear { color:#ffb3ab; border-color:#81505a; }
-  #tab-entry .et-clear:hover { background:#47262a; }
-  #app .month-ctl button { background:#29263c; color:#c9c4ff; }
-  #app .month-ctl button:hover, #app .month-ctl button:active { background:#3b355d; }
-  #app .work-metric, #app .work-filters { background:var(--card); color:var(--text); border-color:var(--line); box-shadow:none; }
-  #app .work-metric > span, #app .work-metric small, #app .work-count { color:var(--sub); }
-  #app .work-hero .btn { background:#ffffff16; color:#fff; border-color:#ffffff70; }
-  #app .work-hero .btn:hover { background:#ffffff30; }
-  #app .work-filters select, #app .work-filters input { border-color:#77718e; }
-  #app table.grid tr.click:hover td, #app table.grid tr.click:nth-child(even):hover td { background:#34304a; }
-  #app table.grid td.empty { color:#bcb8d0; }
-  #app .stores input.name:hover, #app .stores input.name:focus, #app .stores input.link:focus { background:#26233f; color:var(--text); }
-  #app .stores .acts button.danger { color:#ffb3ab; background:#3a1f22; border-color:#81505a; }
-  #app .stores .acts button.danger:hover { background:#47262a; }
-  #app .stores li.kind-jj select { background:#3a2027; color:#ffb3ab; border-color:#81505a; }
-  #app .stores li.kind-jogae select { background:#2a2750; color:#d5d0ff; border-color:#68628d; }
-  #app .stores li.kind-none select { background:#29263c; color:#ddd9eb; border-color:#68628d; }
-  #app .mini .mi-val em { background:#173528; color:#70e5b0; }
-  #app .mini .mi-val em.down { background:#44252c; color:#ffb3ab; }
-  body:has(#app) .tag.pend { background:#3b2e13; color:#ffd18c; }
-  body:has(#app) .tag.done { background:#173528; color:#70e5b0; }
-  body:has(#app) .tag.card { background:#233450; color:#a9cfff; }
-  body:has(#app) .tag.unpaid { background:#332e46; color:#e2dff1; }
-  #staff { --accent:#bcb5ff; --accent-weak:#332d54; }
-  #staff .tile small.todo, #staff .pick { color:#d2cdff; }
-  #staff .paybox button.on { background:#332d54; border-color:#bcb5ff; color:var(--text); }
-  #staff .tag.ask { background:#4b44c6; color:#fff; }
-  body:has(#app) .modal tr.auto td { background:#263550; color:#c4dbff; }
-  body:has(#app) .modal td .why { color:#a9cfff; }
-  body:has(#app) .modal tr.un td { background:#382b13; color:#ffdf9f; }
-  body:has(#app) .ui-dlg .ui-dlg-input { background:#1e1c2b; color:var(--text); border-color:#77718e; }
-  body:has(#app) .ui-dlg button.ui-dlg-ok { background:#4b44c6; color:#fff; border-color:#8279ef; }
-  body:has(#app) .ui-dlg button.ui-dlg-ok.ui-dlg-danger { background:#87363d; color:#fff; border-color:#b55a62; }
-  @media (max-width:640px) {
-    #app #iTable tr[data-id], #app #pTable tr[data-id] { background:var(--card); border-color:var(--line); }
-    #app #iTable tr.total, #app #pTable tr.total { background:#2a2750; border-color:var(--line); }
-  }
-}
+/* Always use the light theme, including browser-native controls. */
+@media screen { :root { color-scheme:light; color-scheme:only light; } }
+
