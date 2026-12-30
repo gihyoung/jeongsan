@@ -155,6 +155,7 @@
   .hint { line-height: 1.75; }
   @media (max-width: 560px) { .card { padding: 16px 14px; } main { padding-top: 14px; } }
 </style>
+<link rel="stylesheet" href="workplace.css">
 <style>
   .msg { word-break: break-all; }
   .slip { font-family: "Malgun Gothic", serif; color: #111; font-size: 14px; line-height: 1.6; max-width: 720px; margin: 0 auto; background: #fff; padding: 22px; border-radius: 10px; border: 1px solid var(--line); }
@@ -432,11 +433,11 @@ async function showList() {
       <li>보낸 뒤에 고쳐도 같은 링크에서 고친 내용이 보여요.</li></ol></details>
     <div class="card"><h3>${ymText(YM)} 급여명세서 ${LIST.length}명 <small style="font-weight:400;color:var(--sub)">· 실지급 합계 ${won(sum)}</small></h3>
       <label class="chk"><input type="checkbox" id="unviewed" ${UNVIEWED_ONLY ? 'checked' : ''}> 안 본 직원만 보기 <small style="color:var(--sub)">(${LIST.filter(p => p.status === 'sent' && !p.viewed_at).length}명)</small></label>
-      <div class="list">${(() => { const rows = UNVIEWED_ONLY ? LIST.filter(p => p.status === 'sent' && !p.viewed_at) : LIST;
+      <div class="work-search noprint"><input type="text" id="psSearch" placeholder="직원 이름 검색" aria-label="직원 이름 검색" autocomplete="off"><button class="btn" id="psReset">초기화</button><div class="work-count" id="psResult" aria-live="polite"></div></div><p class="work-empty" id="psEmpty" hidden>검색 조건에 맞는 급여명세서가 없어요.</p><div class="list">${(() => { const rows = UNVIEWED_ONLY ? LIST.filter(p => p.status === 'sent' && !p.viewed_at) : LIST;
         return rows.length ? rows.map(p => { const canSend = p.status === 'sent' && p.token;
-          return `<div class="it ${canSend ? 'has-send' : ''}" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>지급 ${won(p.total_pay)} · 공제 ${won(p.total_ded)} · <b>실지급 ${won(p.net)}</b></small></span>
+          return `<div class="it ${canSend ? 'has-send' : ''}" tabindex="0" role="button" data-id="${esc(p.id)}"><span><b>${esc(p.name)}</b><small>지급 ${won(p.total_pay)} · 공제 ${won(p.total_ded)} · <b>실지급 ${won(p.net)}</b></small></span>
         <span class="st ${p.status === 'draft' ? 'draft' : p.viewed_at ? 'viewed' : 'sent'}" style="flex:none">${p.status === 'draft' ? '작성 중' : p.viewed_at ? '직원이 봤어요' : '보냄'}</span></div>
-        ${canSend ? `<div class="sendrow"><button class="btn" data-share="${esc(p.id)}">공유</button>${digits(p.phone).length >= 10 ? `<a class="btn" href="${esc(smsHref(p))}">문자</a>` : ''}<button class="btn" data-copy="${esc(p.id)}">복사</button></div>` : ''}`; }).join('')
+        ${canSend ? `<div class="sendrow" data-for="${esc(p.id)}"><button class="btn" data-share="${esc(p.id)}">공유</button>${digits(p.phone).length >= 10 ? `<a class="btn" href="${esc(smsHref(p))}">문자</a>` : ''}<button class="btn" data-copy="${esc(p.id)}">복사</button></div>` : ''}`; }).join('')
         : `<p class="hint">${UNVIEWED_ONLY ? '안 본 직원이 없어요.' : '아직 만든 명세서가 없어요.'}</p>`; })()}</div></div>`;
   $('lStore').onchange = e => { SID = e.target.value; showList(); };
   $('lYm').onchange = e => { if (/^\d{4}-\d{2}$/.test(e.target.value)) { YM = e.target.value; showList(); } };
@@ -446,7 +447,17 @@ async function showList() {
   $('xOut').onclick = exportExcel;
   $('blank').onclick = () => editor({ store_id: SID, ym: YM, name: '', phone: '', birth: '', data: { calc: { src: { type: 'hourly', wage: BOOT.min_wage[YM.slice(0, 4)] || 0, five: true, week_h: 0, allow: [] } }, items: [], deds: [], pay_date: defaultPayDate() } });
   $('unviewed').onchange = e => { UNVIEWED_ONLY = e.target.checked; showList(); };
-  main.querySelectorAll('.it[data-id]').forEach(el => el.onclick = () => editor(LIST.find(p => p.id === el.dataset.id)));
+  const slipRows = [...main.querySelectorAll('.it[data-id]')];
+  const searchSlips = () => {
+    const q = $('psSearch').value.toLowerCase().replace(/\s/g,'');
+    let count = 0;
+    const visible = new Set();
+    slipRows.forEach(el => { const p = LIST.find(r => String(r.id) === el.dataset.id); el.hidden = !!q && !String(p?.name || '').toLowerCase().replace(/\s/g,'').includes(q); if (!el.hidden) { count++; visible.add(el.dataset.id); } });
+    main.querySelectorAll('.sendrow[data-for]').forEach(el => { el.hidden = !visible.has(el.dataset.for); });
+    $('psResult').textContent = slipRows.length + '명 중 ' + count + '명 표시 · 실지급 합계는 전체 명세서 기준'; $('psEmpty').hidden = !q || count > 0;
+  };
+  $('psSearch').oninput = searchSlips; $('psReset').onclick = () => { $('psSearch').value = ''; searchSlips(); }; searchSlips();
+  slipRows.forEach(el => { el.onclick = () => editor(LIST.find(p => p.id === el.dataset.id)); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } }; });
   main.querySelectorAll('[data-share]').forEach(el => el.onclick = e => { e.stopPropagation(); shareMsg(LIST.find(p => p.id === el.dataset.share)); });
   main.querySelectorAll('[data-copy]').forEach(el => el.onclick = e => { e.stopPropagation(); copy(msgOf(LIST.find(p => p.id === el.dataset.copy))); });
 }
